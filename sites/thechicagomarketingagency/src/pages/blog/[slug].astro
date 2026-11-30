@@ -3,6 +3,7 @@ import { getEmDashEntry, getEmDashCollection } from "emdash";
 import { PortableText, emdashComponents } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
 import { scrubAgencyResultClaims, scrubContentTree } from "../../lib/proof";
+import { faqsFromPortableText } from "../../lib/faqFromPortableText";
 
 export const cacheHint = 3600;
 
@@ -30,6 +31,7 @@ const related = allPostsTyped.filter((p) => p.slug !== slug).slice(0, 3);
 const pageTitle = data.meta_title || data.title;
 const pageDesc = scrubAgencyResultClaims(data.meta_description || data.excerpt || "");
 const body = scrubContentTree(data.body);
+const faqs = faqsFromPortableText(body);
 
 const publishDate = (() => {
 	const val = data.publishedAt;
@@ -79,6 +81,17 @@ const publishDate = (() => {
 			{ "@type": "ListItem", "position": 3, "name": data.title, "item": `https://thechicagomarketingagency.com/blog/${slug}/` }
 		]
 	})} />
+	{faqs.length > 0 && (
+	<script type="application/ld+json" set:html={JSON.stringify({
+		"@context": "https://schema.org",
+		"@type": "FAQPage",
+		"mainEntity": faqs.map((faq) => ({
+			"@type": "Question",
+			"name": faq.question,
+			"acceptedAnswer": { "@type": "Answer", "text": faq.answer }
+		}))
+	})} />
+	)}
 
 	<!-- ── ARTICLE HEADER ── -->
 	<section class="post-header">
