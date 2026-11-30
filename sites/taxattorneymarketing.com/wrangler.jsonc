@@ -1,0 +1,47 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "taxattorneymarketing",
+  "account_id": "239e9d015c7a3a39cdc2e9400312f553",
+  "main": "./src/worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "taxattorneymarketing.com", "custom_domain": true },
+    { "pattern": "www.taxattorneymarketing.com", "custom_domain": true }
+  ],
+  "vars": {
+    "CANONICAL_HOST": "taxattorneymarketing.com",
+    "ENVIRONMENT": "production",
+    "CONTACT_DELIVERY_MODE": "cloudflare_email",
+    "CONTACT_CF_SENDER": "hello@taxattorneymarketing.com",
+    "CONTACT_RECIPIENT_EMAIL": "cameron@bidviewmarketing.com",
+    "ANALYTICS_ENABLED": "true"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "taxattorneymarketing-db",
+      "database_id": "b1698a5d-6e78-4f9d-bae7-4fe2a0833412"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "cameron@bidviewmarketing.com"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "CONTACT_RATE_LIMIT",
+      "namespace_id": "2611301",
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

@@ -1,0 +1,158 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { SITE, buildCanonicalUrl } from '../src/config/site.mjs';
+import { getApprovedCaseStudies } from '../src/config/proof-staging.mjs';
+import { renderHomePage } from '../src/pages/home.mjs';
+import { renderVideoContentPage } from '../src/pages/video-content.mjs';
+import { renderSeoPage } from '../src/pages/seo.mjs';
+import { renderGoogleAdsPage } from '../src/pages/google-ads.mjs';
+import { renderAiVisibilityPage } from '../src/pages/ai-visibility.mjs';
+import { renderIntakeTrackingPage } from '../src/pages/intake-tracking.mjs';
+import { renderAboutPage } from '../src/pages/about.mjs';
+import { renderContactPage } from '../src/pages/contact.mjs';
+import { renderPrivacyPage } from '../src/pages/privacy.mjs';
+import { renderTermsPage } from '../src/pages/terms.mjs';
+import { renderNotFoundPage } from '../src/pages/not-found.mjs';
+import { renderResultsPage } from '../src/pages/results.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const PUBLIC_DIR = path.join(ROOT, 'public');
+
+export function getRouteManifest() {
+  const routes = [
+    { pathname: '/', outFile: 'index.html', render: renderHomePage, indexable: true, priority: '1.0' },
+    { pathname: '/video-content/', outFile: 'video-content/index.html', render: renderVideoContentPage, indexable: true, priority: '0.9' },
+    { pathname: '/seo/', outFile: 'seo/index.html', render: renderSeoPage, indexable: true, priority: '0.8' },
+    { pathname: '/google-ads/', outFile: 'google-ads/index.html', render: renderGoogleAdsPage, indexable: true, priority: '0.8' },
+    { pathname: '/ai-visibility/', outFile: 'ai-visibility/index.html', render: renderAiVisibilityPage, indexable: true, priority: '0.9' },
+    { pathname: '/intake-tracking/', outFile: 'intake-tracking/index.html', render: renderIntakeTrackingPage, indexable: true, priority: '0.8' },
+    { pathname: '/about/', outFile: 'about/index.html', render: renderAboutPage, indexable: true, priority: '0.7' },
+    { pathname: '/contact/', outFile: 'contact/index.html', render: renderContactPage, indexable: true, priority: '0.8' },
+    { pathname: '/privacy/', outFile: 'privacy/index.html', render: renderPrivacyPage, indexable: true, priority: '0.3' },
+    { pathname: '/terms/', outFile: 'terms/index.html', render: renderTermsPage, indexable: true, priority: '0.3' },
+    { pathname: '/404.html', outFile: '404.html', render: renderNotFoundPage, indexable: false, priority: '0.0' },
+  ];
+
+  if (SITE.features.resultsApproved) {
+    routes.splice(6, 0, {
+      pathname: '/results/',
+      outFile: 'results/index.html',
+      render: () => renderResultsPage(getApprovedCaseStudies()),
+      indexable: true,
+      priority: '0.8',
+    });
+  }
+
+  return routes;
+}
+
+function buildSitemapXml(routes) {
+  const urls = routes
+    .filter((r) => r.indexable)
+    .map(
+      (r) => `  <url>
+    <loc>${buildCanonicalUrl(r.pathname)}</loc>
+    <priority>${r.priority}</priority>
+  </url>`
+    )
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`;
+}
+
+function buildRobotsTxt() {
+  return `User-agent: *
+Allow: /
+
+Sitemap: ${SITE.canonicalOrigin}/sitemap.xml
+`;
+}
+
+function buildLlmsTxt() {
+  return `# ${SITE.brandName}
+
+> Standalone B2B marketing engineering and attorney-led video growth program operated by Bidview Marketing (${SITE.operatorUrl}) for independent U.S. tax law firms handling IRS and state tax disputes.
+
+## Operator & Audience Boundaries
+- Operator: Bidview Marketing (${SITE.operatorUrl}), founded in 2019 by Cameron LiButti (${SITE.founderUrl}).
+- Audience: Managing partners, firm owners, and marketing leaders at U.S. tax controversy and tax law firms.
+- Important exclusion: ${SITE.brandName} is a B2B marketing services provider, never a law firm, consumer tax helpline, directory, or lead-resale business.
+
+## Core Program & Capabilities
+- [Overview & Attorney-Led Growth Program](${SITE.canonicalOrigin}/): Integrated monthly engagement combining guided partner video recording (~45 minutes per cycle), search visibility, AI assistant monitoring, and consultation tracking.
+- [Video Marketing for Tax Attorneys](${SITE.canonicalOrigin}/video-content/): Guided partner interviews turned into approved YouTube videos, short clips, captions, reviewed transcripts, and practice-page placements. Zero synthetic voice or likeness.
+- [SEO for Tax Attorneys](${SITE.canonicalOrigin}/seo/): Matter-specific federal IRS defense pages, state revenue dispute pages, verified attorney credentials, and eligible local visibility.
+- [AI Visibility for Tax Attorneys](${SITE.canonicalOrigin}/ai-visibility/): Multi-run fixed prompt testing across ChatGPT, Google AI Mode, and Perplexity, citation and credential accuracy checks, and entity remediation.
+- [Google Ads for Tax Attorneys](${SITE.canonicalOrigin}/google-ads/): Optional scoped paid search matching ads and video-backed landing pages to high-stakes disputes while screening out DIY tax relief queries.
+- [Intake & Consultation Tracking](${SITE.canonicalOrigin}/intake-tracking/): Deduplicated tracking from inquiry to owner-qualified tax dispute, booked consultation, held consultation, and retained client, with unknown sources separated honestly.
+- [About the Bidview Team](${SITE.canonicalOrigin}/about/): Engineering roots, editorial review governance, and senior account accountability.
+- [Contact Bidview](${SITE.canonicalOrigin}/contact/): B2B inquiry form for law firms seeking marketing services.
+`;
+}
+
+async function writeOrCheckFile(targetPath, expectedContent, checkMode, mismatches) {
+  const normalizedExpected = expectedContent.replace(/\r\n/g, '\n');
+  if (checkMode) {
+    try {
+      const actual = (await fs.readFile(targetPath, 'utf8')).replace(/\r\n/g, '\n');
+      if (actual !== normalizedExpected) {
+        mismatches.push(path.relative(ROOT, targetPath));
+      }
+    } catch {
+      mismatches.push(path.relative(ROOT, targetPath));
+    }
+    return;
+  }
+  await fs.mkdir(path.dirname(targetPath), { recursive: true });
+  await fs.writeFile(targetPath, normalizedExpected, 'utf8');
+}
+
+async function main() {
+  const checkMode = process.argv.includes('--check');
+  const mismatches = [];
+  const routes = getRouteManifest();
+
+  // Copy stylesheet into public/assets/main.css
+  const cssSource = await fs.readFile(path.join(ROOT, 'src/styles/main.css'), 'utf8');
+  await writeOrCheckFile(path.join(PUBLIC_DIR, 'assets/main.css'), cssSource, checkMode, mismatches);
+
+  // Render every route
+  for (const route of routes) {
+    const html = route.render();
+    await writeOrCheckFile(path.join(PUBLIC_DIR, route.outFile), html, checkMode, mismatches);
+  }
+
+  // Ensure gated /results/ directory does not linger when resultsApproved is false
+  if (!SITE.features.resultsApproved && !checkMode) {
+    await fs.rm(path.join(PUBLIC_DIR, 'results'), { recursive: true, force: true });
+  }
+
+  // Write sitemap.xml, robots.txt, and llms.txt
+  await writeOrCheckFile(path.join(PUBLIC_DIR, 'sitemap.xml'), buildSitemapXml(routes), checkMode, mismatches);
+  await writeOrCheckFile(path.join(PUBLIC_DIR, 'robots.txt'), buildRobotsTxt(), checkMode, mismatches);
+  await writeOrCheckFile(path.join(PUBLIC_DIR, 'llms.txt'), buildLlmsTxt(), checkMode, mismatches);
+
+  if (checkMode) {
+    if (mismatches.length > 0) {
+      console.error('Build output out of sync for:', mismatches.join(', '));
+      process.exit(1);
+    }
+    console.log(`Verified ${routes.length} routes + assets in sync.`);
+  } else {
+    console.log(`Built ${routes.length} routes, assets, sitemap.xml, robots.txt, and llms.txt into public/.`);
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
