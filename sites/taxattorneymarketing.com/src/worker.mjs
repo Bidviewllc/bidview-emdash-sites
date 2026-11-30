@@ -3,17 +3,33 @@
 // 1. Canonical host redirect (www -> apex) on production host.
 // 2. Preview indexing shield: sets X-Robots-Tag: noindex, nofollow and serves Disallow: / robots.txt on any preview hostname.
 // 3. Server-validated B2B intake at POST /api/contact:
-//    - Rejects accidental taxpayer SSNs/EINs/tax-notice dumps before persistence
+//    - Rejects accidental taxpayer SSNs/EINs before persistence
 //    - Flags honeypot spam separately without routing to inbox or counting as a clean lead
-//    - Persists legitimate leads to D1 (env.DB) BEFORE returning HTTP 200
-//    - Enforces idempotent submissionId retries so network retries never create duplicates
-//    - Routes to staging test sink in preview/staging, or Resend only when explicitly enabled
+//    - Keeps strictly one inquiry row per submissionId in D1 (env.DB)
+//    - Distinguishes "saved in D1" from "notification accepted by provider":
+//      * Uses an atomic D1 lease to block overlapping concurrent retries
+//      * Recovers failed deliveries from the stored D1 inquiry without inserting a second row
+//      * Handles ambiguous provider timeouts via status reconciliation and per-submission Idempotency-Key
+//        (and refuses blind re-sends on transports without idempotency guarantees)
+//      * Returns HTTP 200 (delivered: true) ONLY after provider acceptance is recorded
 
 const MAX_BODY_BYTES = 24000;
 const UUID_RE = /^[a-f0-9-]{36}$/i;
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const SSN_RE = /\b\d{3}-\d{2}-\d{4}\b/;
 const EIN_RE = /\b\d{2}-\d{7}\b/;
+
+const DEFAULT_SEND_LEASE_MS = 15_000;
+const DEFAULT_AMBIGUOUS_COOLDOWN_MS = 3_000;
+
+export const DELIVERY_STATUS = Object.freeze({
+  SUPPRESSED_SPAM: 'suppressed_spam',
+  SAVED_PENDING: 'saved_pending',
+  SENDING: 'sending',
+  FAILED_RETRYABLE: 'failed_retryable',
+  AMBIGUOUS_TIMEOUT: 'ambiguous_timeout',
+  ACCEPTED: 'accepted',
+});
 
 function jsonReply(status, payload) {
   return Response.json(payload, {
@@ -87,6 +103,548 @@ async function readBoundedJson(request) {
     return { data };
   } catch {
     return { errorStatus: 400, error: 'Invalid JSON body.' };
+  }
+}
+
+function parseStoredMatters(matterTypesJson) {
+  try {
+    const parsed = JSON.parse(matterTypesJson || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function buildNotificationMessageFromRow(row) {
+  const matters = parseStoredMatters(row.matter_types_json);
+  const text = [
+    `New B2B Law Firm Inquiry | Tax Attorney Marketing by Bidview`,
+    `Receipt ID: ${row.id}`,
+    `Firm: ${row.firm_name}`,
+    `Website: ${row.firm_website}`,
+    `Contact: ${row.contact_name} <${row.work_email}>`,
+    `Priority Matters: ${matters.length ? matters.join('; ') : 'Not specified'}`,
+    `Bottleneck: ${row.bottleneck || 'Not specified'}`,
+    `Landing Page: ${row.landing_page} | Source Bucket: ${row.source_bucket}`,
+    `UTMs: source=${row.utm_source || '-'} medium=${row.utm_medium || '-'} campaign=${row.utm_campaign || '-'} contentId=${row.content_id || '-'}`,
+    ``,
+    `Firm Context:`,
+    row.problem_note || '(None provided)',
+  ].join('\n');
+
+  return {
+    subject: `Tax Law Firm Inquiry: ${row.firm_name}`,
+    replyTo: row.work_email,
+    text,
+    matters,
+  };
+}
+
+function isAcceptedRow(row) {
+  return Boolean(
+    row &&
+      row.delivery_status === DELIVERY_STATUS.ACCEPTED &&
+      typeof row.delivery_receipt_id === 'string' &&
+      row.delivery_receipt_id.length > 0
+  );
+}
+
+function isAmbiguousTransportError(err) {
+  if (!err || typeof err !== 'object') return true;
+  if (err.beforeDispatch === true || err.retryable === true && err.ambiguous === false) {
+    return false;
+  }
+  if (err.ambiguous === true) return true;
+  const name = String(err.name || '');
+  if (name === 'TimeoutError' || name === 'AbortError') return true;
+  return true;
+}
+
+async function markAccepted(db, leadId, providerReceiptId, nowIso) {
+  await db
+    .prepare(
+      `UPDATE lead_submissions
+       SET delivery_status = ?,
+           delivery_receipt_id = ?,
+           delivered_at = ?,
+           delivery_lease_until_ms = 0,
+           delivery_last_error = ''
+       WHERE id = ?`
+    )
+    .bind(DELIVERY_STATUS.ACCEPTED, providerReceiptId, nowIso, leadId)
+    .run();
+}
+
+async function markFailedRetryable(db, leadId, errorCode) {
+  await db
+    .prepare(
+      `UPDATE lead_submissions
+       SET delivery_status = ?,
+           delivery_lease_until_ms = 0,
+           delivery_last_error = ?
+       WHERE id = ? AND delivery_status != ?`
+    )
+    .bind(DELIVERY_STATUS.FAILED_RETRYABLE, String(errorCode || 'send_failed').slice(0, 160), leadId, DELIVERY_STATUS.ACCEPTED)
+    .run();
+}
+
+async function markAmbiguousTimeout(db, leadId, cooldownUntilMs, errorCode) {
+  await db
+    .prepare(
+      `UPDATE lead_submissions
+       SET delivery_status = ?,
+           delivery_lease_until_ms = ?,
+           delivery_last_error = ?
+       WHERE id = ? AND delivery_status != ?`
+    )
+    .bind(
+      DELIVERY_STATUS.AMBIGUOUS_TIMEOUT,
+      cooldownUntilMs,
+      String(errorCode || 'ambiguous_timeout').slice(0, 160),
+      leadId,
+      DELIVERY_STATUS.ACCEPTED
+    )
+    .run();
+}
+
+function getTransportCapabilities(env, deliveryMode) {
+  if (deliveryMode === 'staging_sink') {
+    const customFn = env.SEND_NOTIFICATION || env.ON_STAGING_DELIVERY;
+    // Default staging sink (or a sender declaring supportsIdempotencyKey !== false when using SEND_STAGING_NOTIFICATION)
+    if (env.SEND_NOTIFICATION) {
+      return {
+        supportsIdempotencyKey: env.SEND_NOTIFICATION.supportsIdempotencyKey === true,
+      };
+    }
+    if (customFn && customFn.supportsIdempotencyKey === false) {
+      return { supportsIdempotencyKey: false };
+    }
+    return { supportsIdempotencyKey: true };
+  }
+
+  // Production / Resend mode: Resend enforces Idempotency-Key natively; raw Cloudflare EMAIL does not.
+  if (env.RESEND_API_KEY && env.CONTACT_FROM_EMAIL && env.CONTACT_RECIPIENT_EMAIL) {
+    return { supportsIdempotencyKey: true };
+  }
+  return { supportsIdempotencyKey: false };
+}
+
+async function dispatchToProvider(row, env, { sendFetch, idempotencyKey, attempt }) {
+  const deliveryMode = env.CONTACT_DELIVERY_MODE || 'staging_sink';
+  const msg = buildNotificationMessageFromRow(row);
+
+  if (deliveryMode === 'staging_sink') {
+    const inquiryPayload = {
+      leadId: row.id,
+      submissionId: row.submission_id,
+      idempotencyKey,
+      attempt,
+      firmName: row.firm_name,
+      firmWebsite: row.firm_website,
+      contactName: row.contact_name,
+      workEmail: row.work_email,
+      matterTypes: msg.matters,
+      bottleneck: row.bottleneck,
+      problemNote: row.problem_note,
+      sourceBucket: row.source_bucket,
+      landingPage: row.landing_page,
+      contentId: row.content_id,
+    };
+
+    if (typeof env.SEND_NOTIFICATION === 'function') {
+      const res = await env.SEND_NOTIFICATION(inquiryPayload);
+      if (!res || res.accepted !== true || !res.receiptId) {
+        if (res && res.inFlight === true) {
+          return { outcome: 'in_flight', errorCode: 'provider_in_flight' };
+        }
+        if (res && res.ambiguous === true) {
+          return { outcome: 'ambiguous', errorCode: res.errorCode || 'staging_ambiguous' };
+        }
+        return { outcome: 'rejected', errorCode: (res && res.errorCode) || 'staging_rejected' };
+      }
+      return { outcome: 'accepted', receiptId: String(res.receiptId) };
+    }
+
+    if (typeof env.ON_STAGING_DELIVERY === 'function') {
+      const res = await env.ON_STAGING_DELIVERY(inquiryPayload);
+      if (res && res.accepted === false) {
+        return { outcome: 'rejected', errorCode: res.errorCode || 'staging_sink_rejected' };
+      }
+      const receiptId = (res && res.receiptId) || `staging_sink_${row.submission_id.slice(0, 8)}`;
+      return { outcome: 'accepted', receiptId };
+    }
+
+    return {
+      outcome: 'accepted',
+      receiptId: `staging_sink_${row.submission_id.slice(0, 8)}`,
+    };
+  }
+
+  // Resend HTTP transport (supports Idempotency-Key deduplication on retries)
+  if (env.RESEND_API_KEY && env.CONTACT_FROM_EMAIL && env.CONTACT_RECIPIENT_EMAIL) {
+    const emailRes = await sendFetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify({
+        from: env.CONTACT_FROM_EMAIL,
+        to: [env.CONTACT_RECIPIENT_EMAIL],
+        reply_to: msg.replyTo,
+        subject: msg.subject,
+        text: msg.text,
+      }),
+      signal: AbortSignal.timeout(12_000),
+    });
+
+    // Resend returns 409 when an identical Idempotency-Key request is still in-flight upstream
+    if (emailRes.status === 409) {
+      return { outcome: 'in_flight', errorCode: 'resend_concurrent_in_flight' };
+    }
+
+    if (!emailRes.ok) {
+      return { outcome: 'rejected', errorCode: `resend_http_${emailRes.status}` };
+    }
+
+    let receipt;
+    try {
+      receipt = await emailRes.json();
+    } catch {
+      return { outcome: 'ambiguous', errorCode: 'resend_2xx_invalid_json' };
+    }
+
+    if (!receipt || typeof receipt.id !== 'string' || !receipt.id.trim()) {
+      return { outcome: 'ambiguous', errorCode: 'resend_2xx_missing_receipt_id' };
+    }
+
+    return { outcome: 'accepted', receiptId: receipt.id.trim() };
+  }
+
+  // Optional Cloudflare Email Routing binding (non-idempotent transport)
+  if (env.EMAIL && env.CONTACT_RECIPIENT_EMAIL) {
+    const senderAddr = env.CONTACT_CF_SENDER || 'hello@taxattorneymarketing.com';
+    const recipientAddr = env.CONTACT_RECIPIENT_EMAIL;
+    const rawMime = [
+      `From: Tax Attorney Marketing by Bidview <${senderAddr}>`,
+      `To: ${recipientAddr}`,
+      `Reply-To: ${msg.replyTo}`,
+      `Message-ID: <${row.submission_id}@taxattorneymarketing.com>`,
+      `Subject: ${msg.subject}`,
+      `MIME-Version: 1.0`,
+      `Content-Type: text/plain; charset=UTF-8`,
+      ``,
+      msg.text,
+    ].join('\r\n');
+
+    const { EmailMessage } = await import('cloudflare:email');
+    try {
+      await env.EMAIL.send(new EmailMessage(senderAddr, recipientAddr, rawMime));
+      return { outcome: 'accepted', receiptId: `cf_email_${row.submission_id.slice(0, 8)}` };
+    } catch (cfErr) {
+      const msgText = String((cfErr && cfErr.message) || '');
+      const isTimeout =
+        (cfErr && (cfErr.name === 'TimeoutError' || cfErr.name === 'AbortError')) ||
+        /timed?\s*out/i.test(msgText);
+      return isTimeout
+        ? { outcome: 'ambiguous', errorCode: 'cf_email_timeout' }
+        : { outcome: 'rejected', errorCode: 'cf_email_rejected' };
+    }
+  }
+
+  return { outcome: 'missing_config', errorCode: 'missing_notification_provider_config' };
+}
+
+async function deliverStoredInquiry(row, env, { sendFetch, nowMs, isRetry }) {
+  if (isAcceptedRow(row)) {
+    return jsonReply(200, {
+      ok: true,
+      saved: true,
+      delivered: true,
+      duplicate: true,
+      receiptId: row.id,
+      message: `Received. Your firm inquiry (${row.id}) has already been recorded.`,
+    });
+  }
+
+  const leaseDurationMs = Number(env.CONTACT_SEND_LEASE_MS ?? DEFAULT_SEND_LEASE_MS);
+  const ambiguousCooldownMs = Number(env.CONTACT_AMBIGUOUS_COOLDOWN_MS ?? DEFAULT_AMBIGUOUS_COOLDOWN_MS);
+  const leaseExpiresAt = nowMs + leaseDurationMs;
+
+  // If another request holds an active send lease (or ambiguous timeout grace cooldown), do not send concurrently.
+  if (Number(row.delivery_lease_until_ms || 0) > nowMs) {
+    return jsonReply(409, {
+      ok: false,
+      saved: true,
+      delivered: false,
+      inFlight: true,
+      receiptId: row.id,
+      error:
+        'Your inquiry is saved and notification delivery is currently in progress. Please wait a few seconds before retrying.',
+    });
+  }
+
+  const priorAttemptWasAmbiguous =
+    row.delivery_status === DELIVERY_STATUS.AMBIGUOUS_TIMEOUT ||
+    row.delivery_status === DELIVERY_STATUS.SENDING;
+
+  // Atomically claim the send lease in D1 so overlapping retries cannot both dispatch.
+  let claimRes;
+  try {
+    claimRes = await env.DB.prepare(
+      `UPDATE lead_submissions
+       SET delivery_status = ?,
+           delivery_lease_until_ms = ?,
+           delivery_attempts = delivery_attempts + 1
+       WHERE id = ?
+         AND delivery_status IN (?, ?, ?, ?)
+         AND delivery_lease_until_ms <= ?`
+    )
+      .bind(
+        DELIVERY_STATUS.SENDING,
+        leaseExpiresAt,
+        row.id,
+        DELIVERY_STATUS.SAVED_PENDING,
+        DELIVERY_STATUS.FAILED_RETRYABLE,
+        DELIVERY_STATUS.AMBIGUOUS_TIMEOUT,
+        DELIVERY_STATUS.SENDING,
+        nowMs
+      )
+      .run();
+  } catch {
+    return jsonReply(503, {
+      ok: false,
+      saved: true,
+      delivered: false,
+      receiptId: row.id,
+      error: 'Could not coordinate notification delivery right now. Please retry.',
+    });
+  }
+
+  const claimedChanges = Number(claimRes?.meta?.changes ?? 0);
+  if (claimedChanges === 0) {
+    const latest = await env.DB.prepare('SELECT * FROM lead_submissions WHERE id = ? LIMIT 1')
+      .bind(row.id)
+      .first();
+
+    if (isAcceptedRow(latest)) {
+      return jsonReply(200, {
+        ok: true,
+        saved: true,
+        delivered: true,
+        duplicate: true,
+        receiptId: latest.id,
+        message: `Received. Your firm inquiry (${latest.id}) has been recorded.`,
+      });
+    }
+
+    return jsonReply(409, {
+      ok: false,
+      saved: true,
+      delivered: false,
+      inFlight: true,
+      receiptId: row.id,
+      error:
+        'Your inquiry is saved and notification delivery is currently in progress. Please wait a few seconds before retrying.',
+    });
+  }
+
+  const attemptNumber = Number(row.delivery_attempts || 0) + 1;
+  const idempotencyKey = row.delivery_idempotency_key || `tam-contact-${row.submission_id}`;
+  const deliveryMode = env.CONTACT_DELIVERY_MODE || 'staging_sink';
+
+  // If the prior attempt ended ambiguously (timeout / dropped response / expired in-flight lease):
+  // 1. Reconcile against provider status lookup first if available.
+  // 2. Otherwise only replay if the active transport enforces Idempotency-Key deduplication.
+  if (priorAttemptWasAmbiguous) {
+    if (typeof env.CHECK_DELIVERY_STATUS === 'function') {
+      try {
+        const check = await env.CHECK_DELIVERY_STATUS({
+          leadId: row.id,
+          submissionId: row.submission_id,
+          idempotencyKey,
+        });
+
+        if (check && check.status === 'accepted' && check.receiptId) {
+          await markAccepted(env.DB, row.id, String(check.receiptId), new Date(nowMs).toISOString());
+          return jsonReply(200, {
+            ok: true,
+            saved: true,
+            delivered: true,
+            recovered: true,
+            receiptId: row.id,
+            message: `Received. Your firm inquiry (${row.id}) has been recorded.`,
+          });
+        }
+
+        if (check && check.status === 'in_flight') {
+          await markAmbiguousTimeout(env.DB, row.id, nowMs + ambiguousCooldownMs, 'reconcile_still_in_flight');
+          return jsonReply(409, {
+            ok: false,
+            saved: true,
+            delivered: false,
+            inFlight: true,
+            receiptId: row.id,
+            error:
+              'Your inquiry is saved and notification delivery is still processing. Please wait a moment and retry.',
+          });
+        }
+
+        if (!check || check.status !== 'not_found') {
+          const { supportsIdempotencyKey } = getTransportCapabilities(env, deliveryMode);
+          if (!supportsIdempotencyKey) {
+            await markAmbiguousTimeout(
+              env.DB,
+              row.id,
+              nowMs + ambiguousCooldownMs,
+              'ambiguous_unverified_non_idempotent_transport'
+            );
+            return jsonReply(502, {
+              ok: false,
+              saved: true,
+              delivered: false,
+              ambiguous: true,
+              receiptId: row.id,
+              error:
+                'Your inquiry is saved, but the prior delivery attempt could not be verified yet. Automatic duplicate resend was blocked.',
+            });
+          }
+        }
+      } catch {
+        // Fall through to idempotency capability check below
+        const { supportsIdempotencyKey } = getTransportCapabilities(env, deliveryMode);
+        if (!supportsIdempotencyKey) {
+          await markAmbiguousTimeout(env.DB, row.id, nowMs + ambiguousCooldownMs, 'reconcile_check_failed');
+          return jsonReply(502, {
+            ok: false,
+            saved: true,
+            delivered: false,
+            ambiguous: true,
+            receiptId: row.id,
+            error:
+              'Your inquiry is saved, but delivery confirmation is still unavailable. Automatic duplicate resend was blocked.',
+          });
+        }
+      }
+    } else {
+      const { supportsIdempotencyKey } = getTransportCapabilities(env, deliveryMode);
+      if (!supportsIdempotencyKey) {
+        await markAmbiguousTimeout(
+          env.DB,
+          row.id,
+          nowMs + ambiguousCooldownMs,
+          'ambiguous_prior_attempt_non_idempotent_transport'
+        );
+        return jsonReply(502, {
+          ok: false,
+          saved: true,
+          delivered: false,
+          ambiguous: true,
+          receiptId: row.id,
+          error:
+            'Your inquiry is saved, but the prior notification attempt timed out without confirmation. Automatic duplicate resend was blocked.',
+        });
+      }
+    }
+  }
+
+  try {
+    const dispatchResult = await dispatchToProvider(row, env, {
+      sendFetch,
+      idempotencyKey,
+      attempt: attemptNumber,
+    });
+
+    if (dispatchResult.outcome === 'accepted') {
+      await markAccepted(env.DB, row.id, dispatchResult.receiptId, new Date(nowMs).toISOString());
+      return jsonReply(200, {
+        ok: true,
+        saved: true,
+        delivered: true,
+        recovered: isRetry,
+        environment: row.environment,
+        receiptId: row.id,
+        message: `Received. Your firm inquiry (${row.id}) has been recorded.`,
+      });
+    }
+
+    if (dispatchResult.outcome === 'missing_config') {
+      await markFailedRetryable(env.DB, row.id, dispatchResult.errorCode);
+      return jsonReply(503, {
+        ok: false,
+        saved: true,
+        delivered: false,
+        receiptId: row.id,
+        error:
+          'Your inquiry is saved, but notification routing is not configured yet. Please retry shortly.',
+      });
+    }
+
+    if (dispatchResult.outcome === 'in_flight') {
+      await markAmbiguousTimeout(env.DB, row.id, nowMs + ambiguousCooldownMs, dispatchResult.errorCode);
+      return jsonReply(409, {
+        ok: false,
+        saved: true,
+        delivered: false,
+        inFlight: true,
+        receiptId: row.id,
+        error:
+          'Your inquiry is saved and notification delivery is still in progress. Please wait a moment and retry.',
+      });
+    }
+
+    if (dispatchResult.outcome === 'ambiguous') {
+      await markAmbiguousTimeout(env.DB, row.id, nowMs + ambiguousCooldownMs, dispatchResult.errorCode);
+      return jsonReply(502, {
+        ok: false,
+        saved: true,
+        delivered: false,
+        ambiguous: true,
+        receiptId: row.id,
+        error:
+          'Your inquiry is saved, but we could not confirm notification acceptance. Click Retry Firm Inquiry to verify.',
+      });
+    }
+
+    // Explicit non-acceptance ('rejected')
+    await markFailedRetryable(env.DB, row.id, dispatchResult.errorCode);
+    return jsonReply(502, {
+      ok: false,
+      saved: true,
+      delivered: false,
+      receiptId: row.id,
+      error:
+        'Your inquiry is saved, but notification delivery failed. Click Retry Firm Inquiry to send again.',
+    });
+  } catch (err) {
+    if (isAmbiguousTransportError(err)) {
+      await markAmbiguousTimeout(
+        env.DB,
+        row.id,
+        nowMs + ambiguousCooldownMs,
+        (err && (err.code || err.name)) || 'transport_timeout'
+      );
+      return jsonReply(504, {
+        ok: false,
+        saved: true,
+        delivered: false,
+        ambiguous: true,
+        receiptId: row.id,
+        error:
+          'Your inquiry is saved, but the notification service timed out before confirming receipt. Click Retry Firm Inquiry to confirm.',
+      });
+    }
+
+    await markFailedRetryable(env.DB, row.id, (err && (err.code || err.name)) || 'pre_dispatch_error');
+    return jsonReply(502, {
+      ok: false,
+      saved: true,
+      delivered: false,
+      receiptId: row.id,
+      error:
+        'Your inquiry is saved, but notification delivery could not be completed. Click Retry Firm Inquiry to try again.',
+    });
   }
 }
 
@@ -175,24 +733,40 @@ export async function handleContactRequest(request, env, sendFetch = fetch) {
     return jsonReply(400, { error: 'Valid submission identifier required.' });
   }
 
-  // Idempotent retry check FIRST: if this submissionId was already persisted, return the existing receipt cleanly.
+  const nowMs = typeof env.NOW_MS === 'function' ? Number(env.NOW_MS()) : Date.now();
+
+  // Check if this submissionId was already saved in D1.
+  // If found, check whether notification was actually accepted; if unresolved, recover delivery using the stored row.
+  let existing;
   try {
-    const existing = await env.DB.prepare(
-      'SELECT id, moderation_status, delivery_receipt_id FROM lead_submissions WHERE submission_id = ? LIMIT 1'
-    )
+    existing = await env.DB.prepare('SELECT * FROM lead_submissions WHERE submission_id = ? LIMIT 1')
       .bind(submissionId)
       .first();
-
-    if (existing) {
-      return jsonReply(200, {
-        ok: true,
-        duplicate: true,
-        receiptId: existing.id,
-        message: 'Inquiry already recorded. No duplicate submission was created.',
-      });
-    }
   } catch {
     return jsonReply(503, { error: 'Unable to verify submission state. Please retry.' });
+  }
+
+  if (existing) {
+    if (
+      existing.moderation_status === 'flagged_honeypot' ||
+      existing.delivery_status === DELIVERY_STATUS.SUPPRESSED_SPAM
+    ) {
+      return jsonReply(202, {
+        ok: true,
+        flagged: true,
+        saved: true,
+        delivered: false,
+        duplicate: true,
+        receiptId: existing.id,
+        message: 'Submission logged for review.',
+      });
+    }
+
+    return deliverStoredInquiry(existing, env, {
+      sendFetch,
+      nowMs,
+      isRetry: true,
+    });
   }
 
   // Block accidental taxpayer PII (SSNs / EINs) before anything touches storage or email.
@@ -233,23 +807,29 @@ export async function handleContactRequest(request, env, sendFetch = fetch) {
 
   const isFlaggedSpam = Boolean(fax_number.trim());
   const environment = env.ENVIRONMENT || 'staging';
-  const deliveryMode = env.CONTACT_DELIVERY_MODE || 'staging_sink';
-  const nowIso = new Date().toISOString();
+  const nowIso = new Date(nowMs).toISOString();
   const leadId = `tam_${submissionId.slice(0, 8)}`;
+  const idempotencyKey = `tam-contact-${submissionId}`;
   const sourceBucket = classifySourceBucket({ utmSource, utmMedium, contentId });
   const leadStage = isFlaggedSpam ? 'flagged_spam' : 'unique_submission';
   const moderationStatus = isFlaggedSpam ? 'flagged_honeypot' : 'clean';
+  const initialDeliveryStatus = isFlaggedSpam
+    ? DELIVERY_STATUS.SUPPRESSED_SPAM
+    : DELIVERY_STATUS.SAVED_PENDING;
 
-  // Persist to D1 BEFORE acknowledging receipt to user.
+  // Insert once per submission_id (ON CONFLICT DO NOTHING prevents racing initial inserts from failing or duplicating).
+  let insertChanges = 0;
   try {
-    await env.DB.prepare(
+    const insertRes = await env.DB.prepare(
       `INSERT INTO lead_submissions (
         id, submission_id, firm_name, firm_website, contact_name, work_email,
         matter_types_json, bottleneck, problem_note, landing_page, submitted_from_page,
         utm_source, utm_medium, utm_campaign, utm_term, utm_content, content_id,
         source_bucket, lead_stage, moderation_status, environment, delivery_status,
-        delivery_receipt_id, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        delivery_receipt_id, created_at, delivery_attempts, delivery_lease_until_ms,
+        delivery_idempotency_key, delivery_last_error, delivered_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, '', '')
+      ON CONFLICT(submission_id) DO NOTHING`
     )
       .bind(
         leadId,
@@ -273,164 +853,55 @@ export async function handleContactRequest(request, env, sendFetch = fetch) {
         leadStage,
         moderationStatus,
         environment,
-        isFlaggedSpam ? 'suppressed_spam' : 'persisted_pending_route',
+        initialDeliveryStatus,
         '',
-        nowIso
+        nowIso,
+        idempotencyKey
       )
       .run();
+    insertChanges = Number(insertRes?.meta?.changes ?? 0);
   } catch {
     return jsonReply(503, {
       error: 'Could not store your inquiry right now. Please retry.',
     });
   }
 
+  let storedRow;
+  try {
+    storedRow = await env.DB.prepare('SELECT * FROM lead_submissions WHERE submission_id = ? LIMIT 1')
+      .bind(submissionId)
+      .first();
+  } catch {
+    return jsonReply(503, {
+      error: 'Could not load stored inquiry state. Please retry.',
+    });
+  }
+
+  if (!storedRow) {
+    return jsonReply(503, {
+      error: 'Could not confirm inquiry persistence. Please retry.',
+    });
+  }
+
   // Flagged honeypot submissions stop here: stored as flagged for audit, never routed to inbox.
-  if (isFlaggedSpam) {
+  if (
+    storedRow.moderation_status === 'flagged_honeypot' ||
+    storedRow.delivery_status === DELIVERY_STATUS.SUPPRESSED_SPAM
+  ) {
     return jsonReply(202, {
       ok: true,
       flagged: true,
-      receiptId: leadId,
+      saved: true,
+      delivered: false,
+      receiptId: storedRow.id,
       message: 'Submission logged for review.',
     });
   }
 
-  // Staging sink mode (default until Cameron approves production inbox cutover)
-  if (deliveryMode === 'staging_sink') {
-    const sinkReceipt = `staging_sink_${submissionId.slice(0, 8)}`;
-    if (typeof env.ON_STAGING_DELIVERY === 'function') {
-      await env.ON_STAGING_DELIVERY({
-        leadId,
-        submissionId,
-        firmName: cleanFirm,
-        firmWebsite: normalizedSite,
-        contactName: cleanName,
-        workEmail: cleanEmail,
-        matterTypes: cleanMatters,
-        bottleneck: cleanBottleneck,
-        problemNote: cleanProblem,
-        sourceBucket,
-        landingPage,
-        contentId,
-      });
-    }
-    await env.DB.prepare(
-      `UPDATE lead_submissions SET delivery_status = 'delivered_staging_sink', delivery_receipt_id = ? WHERE id = ?`
-    )
-      .bind(sinkReceipt, leadId)
-      .run();
-
-    return jsonReply(200, {
-      ok: true,
-      receiptId: leadId,
-      environment,
-      message: `Received. Your firm inquiry (${leadId}) has been recorded.`,
-    });
-  }
-
-  // Production delivery mode: lead is already durably stored in D1 above.
-  // Route notification via Resend (if RESEND_API_KEY is configured) or Cloudflare Email Routing (env.EMAIL).
-  const textLines = [
-    `New B2B Law Firm Inquiry | Tax Attorney Marketing by Bidview`,
-    `Receipt ID: ${leadId}`,
-    `Firm: ${cleanFirm}`,
-    `Website: ${normalizedSite}`,
-    `Contact: ${cleanName} <${cleanEmail}>`,
-    `Priority Matters: ${cleanMatters.length ? cleanMatters.join('; ') : 'Not specified'}`,
-    `Bottleneck: ${cleanBottleneck || 'Not specified'}`,
-    `Landing Page: ${landingPage} | Source Bucket: ${sourceBucket}`,
-    `UTMs: source=${utmSource || '-'} medium=${utmMedium || '-'} campaign=${utmCampaign || '-'} contentId=${contentId || '-'}`,
-    ``,
-    `Firm Context:`,
-    cleanProblem || '(None provided)',
-  ].join('\n');
-
-  if (env.RESEND_API_KEY && env.CONTACT_FROM_EMAIL && env.CONTACT_RECIPIENT_EMAIL) {
-    try {
-      const emailRes = await sendFetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${env.RESEND_API_KEY}`,
-          'Content-Type': 'application/json',
-          'Idempotency-Key': `tam-contact-${submissionId}`,
-        },
-        body: JSON.stringify({
-          from: env.CONTACT_FROM_EMAIL,
-          to: [env.CONTACT_RECIPIENT_EMAIL],
-          reply_to: cleanEmail,
-          subject: `Tax Law Firm Inquiry: ${cleanFirm}`,
-          text: textLines,
-        }),
-        signal: AbortSignal.timeout(10000),
-      });
-
-      if (emailRes.ok) {
-        const receipt = await emailRes.json().catch(() => ({}));
-        await env.DB.prepare(
-          `UPDATE lead_submissions SET delivery_status = 'delivered_resend', delivery_receipt_id = ? WHERE id = ?`
-        )
-          .bind(receipt?.id || 'resend_ok', leadId)
-          .run();
-        return jsonReply(200, {
-          ok: true,
-          receiptId: leadId,
-          message: `Received. Your firm inquiry (${leadId}) has been recorded and routed to Bidview.`,
-        });
-      }
-    } catch {
-      // Fall through to Cloudflare Email Routing or durable D1 confirmation
-    }
-  }
-
-  if (env.EMAIL && env.CONTACT_RECIPIENT_EMAIL) {
-    try {
-      const senderAddr = env.CONTACT_CF_SENDER || 'hello@taxattorneymarketing.com';
-      const recipientAddr = env.CONTACT_RECIPIENT_EMAIL;
-      const rawMime = [
-        `From: Tax Attorney Marketing by Bidview <${senderAddr}>`,
-        `To: ${recipientAddr}`,
-        `Reply-To: ${cleanEmail}`,
-        `Message-ID: <${submissionId}@taxattorneymarketing.com>`,
-        `Subject: Tax Law Firm Inquiry: ${cleanFirm}`,
-        `MIME-Version: 1.0`,
-        `Content-Type: text/plain; charset=UTF-8`,
-        ``,
-        textLines,
-      ].join('\r\n');
-
-      const { EmailMessage } = await import('cloudflare:email');
-      await env.EMAIL.send(new EmailMessage(senderAddr, recipientAddr, rawMime));
-
-      await env.DB.prepare(
-        `UPDATE lead_submissions SET delivery_status = 'delivered_cf_email', delivery_receipt_id = ? WHERE id = ?`
-      )
-        .bind(`cf_email_${submissionId.slice(0, 8)}`, leadId)
-        .run();
-
-      return jsonReply(200, {
-        ok: true,
-        receiptId: leadId,
-        message: `Received. Your firm inquiry (${leadId}) has been recorded and routed to Bidview.`,
-      });
-    } catch {
-      // Lead remains durably stored in D1; mark notification pending rather than dropping or failing user receipt
-      await env.DB.prepare(
-        `UPDATE lead_submissions SET delivery_status = 'persisted_d1_email_pending' WHERE id = ?`
-      )
-        .bind(leadId)
-        .run();
-    }
-  } else {
-    await env.DB.prepare(
-      `UPDATE lead_submissions SET delivery_status = 'persisted_d1_only' WHERE id = ?`
-    )
-      .bind(leadId)
-      .run();
-  }
-
-  return jsonReply(200, {
-    ok: true,
-    receiptId: leadId,
-    message: `Received. Your firm inquiry (${leadId}) has been recorded.`,
+  return deliverStoredInquiry(storedRow, env, {
+    sendFetch,
+    nowMs,
+    isRetry: insertChanges === 0,
   });
 }
 
@@ -460,7 +931,7 @@ export default {
     }
 
     if (url.pathname === '/api/contact') {
-      const apiRes = await handleContactRequest(request, env);
+      const apiRes = await handleContactRequest(request, env, env.SEND_FETCH || fetch);
       if (!isProductionHost) {
         const headers = new Headers(apiRes.headers);
         headers.set('X-Robots-Tag', 'noindex, nofollow');

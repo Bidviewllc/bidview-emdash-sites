@@ -12,7 +12,7 @@ import worker from '../src/worker.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const MIGRATION_PATH = path.join(ROOT, 'migrations/0001_lead_submissions.sql');
+const MIGRATIONS_DIR = path.join(ROOT, 'migrations');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -24,12 +24,79 @@ const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8',
 };
 
-export async function createLocalWorkerEnv({ dbPath = ':memory:', rateLimitPerMin = 5 } = {}) {
-  const sqlite = new DatabaseSync(dbPath);
-  const schemaSql = await fs.readFile(MIGRATION_PATH, 'utf8');
-  sqlite.exec(schemaSql);
+export function createFakeNotificationSender({ behavior } = {}) {
+  const acceptedByIdempotencyKey = new Map();
+  const acceptedNotifications = [];
+  let rawDispatchCalls = 0;
 
-  const stagingSinkDeliveries = [];
+  const sendNotification = async (payload) => {
+    rawDispatchCalls += 1;
+
+    // Provider-side Idempotency-Key replay check (mirrors Resend's 24h Idempotency-Key cache)
+    if (acceptedByIdempotencyKey.has(payload.idempotencyKey)) {
+      return {
+        accepted: true,
+        replayed: true,
+        receiptId: acceptedByIdempotencyKey.get(payload.idempotencyKey),
+      };
+    }
+
+    if (typeof behavior === 'function') {
+      const custom = await behavior({
+        payload,
+        callNumber: rawDispatchCalls,
+        recordAccepted(receiptId = `fake_msg_${acceptedNotifications.length + 1}`) {
+          acceptedByIdempotencyKey.set(payload.idempotencyKey, receiptId);
+          acceptedNotifications.push({ ...payload, receiptId });
+          return receiptId;
+        },
+      });
+      return custom;
+    }
+
+    const receiptId = `staging_sink_${payload.submissionId.slice(0, 8)}`;
+    acceptedByIdempotencyKey.set(payload.idempotencyKey, receiptId);
+    acceptedNotifications.push({ ...payload, receiptId });
+    return { accepted: true, receiptId };
+  };
+
+  sendNotification.supportsIdempotencyKey = true;
+
+  const checkDeliveryStatus = async ({ idempotencyKey }) => {
+    if (acceptedByIdempotencyKey.has(idempotencyKey)) {
+      return { status: 'accepted', receiptId: acceptedByIdempotencyKey.get(idempotencyKey) };
+    }
+    return { status: 'not_found' };
+  };
+
+  return {
+    sendNotification,
+    checkDeliveryStatus,
+    acceptedNotifications,
+    acceptedByIdempotencyKey,
+    get rawDispatchCalls() {
+      return rawDispatchCalls;
+    },
+  };
+}
+
+export async function createLocalWorkerEnv({
+  dbPath = ':memory:',
+  rateLimitPerMin = 5,
+  senderBehavior,
+  sendLeaseMs = 15_000,
+  ambiguousCooldownMs = 3_000,
+} = {}) {
+  const sqlite = new DatabaseSync(dbPath);
+  const migrationFiles = (await fs.readdir(MIGRATIONS_DIR))
+    .filter((f) => f.endsWith('.sql'))
+    .sort();
+  for (const file of migrationFiles) {
+    const schemaSql = await fs.readFile(path.join(MIGRATIONS_DIR, file), 'utf8');
+    sqlite.exec(schemaSql);
+  }
+
+  const fakeSender = createFakeNotificationSender({ behavior: senderBehavior });
   const rateBuckets = new Map();
 
   const d1Adapter = {
@@ -116,13 +183,15 @@ export async function createLocalWorkerEnv({ dbPath = ':memory:', rateLimitPerMi
     CONTACT_DELIVERY_MODE: 'staging_sink',
     CONTACT_FROM_EMAIL: 'Tax Attorney Marketing by Bidview <contact@bidviewmedia.com>',
     CONTACT_RECIPIENT_EMAIL: 'cameron@bidviewmarketing.com',
+    CONTACT_SEND_LEASE_MS: sendLeaseMs,
+    CONTACT_AMBIGUOUS_COOLDOWN_MS: ambiguousCooldownMs,
     DB: d1Adapter,
     ASSETS: assetsAdapter,
     CONTACT_RATE_LIMIT: rateLimiter,
-    ON_STAGING_DELIVERY: async (payload) => {
-      stagingSinkDeliveries.push(payload);
-    },
-    _stagingSinkDeliveries: stagingSinkDeliveries,
+    SEND_NOTIFICATION: fakeSender.sendNotification,
+    CHECK_DELIVERY_STATUS: fakeSender.checkDeliveryStatus,
+    _fakeSender: fakeSender,
+    _stagingSinkDeliveries: fakeSender.acceptedNotifications,
   };
 }
 

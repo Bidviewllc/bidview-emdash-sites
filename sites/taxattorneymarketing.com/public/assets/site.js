@@ -163,6 +163,8 @@
 
   var statusEl = document.getElementById('form-status');
   var submitBtn = document.getElementById('contact-submit-btn');
+  var defaultSubmitLabel = submitBtn ? submitBtn.textContent : 'Submit Firm Inquiry';
+  var submitInFlight = false;
 
   function showStatus(kind, message) {
     if (!statusEl) return;
@@ -178,7 +180,7 @@
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
-    if (!submitBtn) return;
+    if (!submitBtn || submitInFlight) return;
 
     var contactName = (form.contactName.value || '').trim();
     var workEmail = (form.workEmail.value || '').trim();
@@ -231,8 +233,8 @@
       contentId: form.contentId.value || '',
     };
 
+    submitInFlight = true;
     submitBtn.disabled = true;
-    var originalLabel = submitBtn.textContent;
     submitBtn.textContent = 'Recording Firm Inquiry...';
     if (statusEl) statusEl.hidden = true;
 
@@ -253,13 +255,21 @@
         body = {};
       }
 
-      if (!res.ok) {
+      var isDeliveryConfirmed =
+        res.ok &&
+        body &&
+        body.ok === true &&
+        (body.delivered === true || body.flagged === true);
+
+      if (!isDeliveryConfirmed) {
         showStatus(
           'error',
-          body.error || 'We could not record your inquiry right now. Your entries are still here so you can retry.'
+          (body && body.error) ||
+            'We could not confirm delivery of your inquiry right now. Your entries are still here so you can retry.'
         );
         submitBtn.disabled = false;
         submitBtn.textContent = 'Retry Firm Inquiry';
+        submitInFlight = false;
         return;
       }
 
@@ -274,7 +284,8 @@
       // Issue a fresh submissionId for any distinct future inquiry
       submissionIdField.value = makeUuid();
       submitBtn.disabled = false;
-      submitBtn.textContent = originalLabel;
+      submitBtn.textContent = defaultSubmitLabel;
+      submitInFlight = false;
     } catch (_netErr) {
       showStatus(
         'error',
@@ -282,6 +293,7 @@
       );
       submitBtn.disabled = false;
       submitBtn.textContent = 'Retry Firm Inquiry';
+      submitInFlight = false;
     }
   });
 })();

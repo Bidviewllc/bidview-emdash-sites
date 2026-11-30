@@ -6,10 +6,10 @@ Standalone B2B acquisition website operated by **Bidview Marketing** (`https://b
 
 - **Location:** `bidview-emdash-sites/sites/taxattorneymarketing.com/` (keeps `thechicagomarketingagency` and `cameronlibutti.com` untouched).
 - **Pre-rendered HTML + Modular ESM Compiler (`scripts/build.mjs`):** Zero third-party build bloat; compiles all routes, `sitemap.xml`, `robots.txt`, and `llms.txt` from centralized config (`src/config/site.mjs`) and copy governance (`CONTENT.md`).
-- **Cloudflare Workers + D1 Lead Persistence (`src/worker.mjs` + `migrations/0001_lead_submissions.sql`):**
+- **Cloudflare Workers + D1 Lead Persistence (`src/worker.mjs` + `migrations/0001_lead_submissions.sql` + `migrations/0002_delivery_state.sql`):**
   - Enforces `X-Robots-Tag: noindex, nofollow` and `Disallow: /` on `robots.txt` whenever served on a preview host (`*.workers.dev` or `localhost`) or when `ENVIRONMENT !== "production"`.
   - Redirects `www.taxattorneymarketing.com` to `https://taxattorneymarketing.com` (`301`).
-  - Validates `POST /api/contact` on the server, blocks accidental taxpayer SSNs/EINs (`422`) before persistence, separates honeypot-flagged spam (`202`), persists every legitimate inquiry into D1 (`lead_submissions`) **before** returning `200 OK`, deduplicates retries via `submissionId`, and routes to `staging_sink` until production inbox delivery is explicitly enabled.
+  - Validates `POST /api/contact` on the server, blocks accidental taxpayer SSNs/EINs (`422`) before persistence, separates honeypot-flagged spam (`202`), keeps one inquiry row per `submissionId` in D1 (`lead_submissions`), separates row persistence from provider notification acceptance (`saved_pending` -> `sending` lease -> `accepted` / `failed_retryable` / `ambiguous_timeout`), recovers failed notifications from the stored inquiry on retry, and prevents duplicate sends across overlapping retries and ambiguous provider timeouts.
 
 ## Routes
 
