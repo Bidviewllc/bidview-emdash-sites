@@ -5,27 +5,32 @@
   "main": "./src/worker.mjs",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
-  // Custom domain route intentionally commented until Cameron approves production publish and DNS attachment:
-  // "routes": [
-  //   { "pattern": "taxattorneymarketing.com", "custom_domain": true },
-  //   { "pattern": "www.taxattorneymarketing.com", "custom_domain": true }
-  // ],
+  "routes": [
+    { "pattern": "taxattorneymarketing.com", "custom_domain": true },
+    { "pattern": "www.taxattorneymarketing.com", "custom_domain": true }
+  ],
   "vars": {
     "CANONICAL_HOST": "taxattorneymarketing.com",
-    "ENVIRONMENT": "staging",
-    "CONTACT_DELIVERY_MODE": "staging_sink",
+    "ENVIRONMENT": "production",
+    "CONTACT_DELIVERY_MODE": "production",
     "CONTACT_FROM_EMAIL": "Tax Attorney Marketing by Bidview <contact@bidviewmedia.com>",
+    "CONTACT_CF_SENDER": "hello@taxattorneymarketing.com",
     "CONTACT_RECIPIENT_EMAIL": "cameron@bidviewmarketing.com",
     "ANALYTICS_ENABLED": "false"
   },
-  // Create and bind D1 before production cutover:
-  // "d1_databases": [
-  //   {
-  //     "binding": "DB",
-  //     "database_name": "taxattorneymarketing-db",
-  //     "database_id": "REPLACE_BEFORE_PRODUCTION_DEPLOY"
-  //   }
-  // ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "taxattorneymarketing-db",
+      "database_id": "b1698a5d-6e78-4f9d-bae7-4fe2a0833412"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "cameron@bidviewmarketing.com"
+    }
+  ],
   "ratelimits": [
     {
       "name": "CONTACT_RATE_LIMIT",

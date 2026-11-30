@@ -327,76 +327,111 @@ export async function handleContactRequest(request, env, sendFetch = fetch) {
     });
   }
 
-  // Production Resend mode (only when CONTACT_DELIVERY_MODE === 'resend')
-  if (!env.RESEND_API_KEY || !env.CONTACT_FROM_EMAIL || !env.CONTACT_RECIPIENT_EMAIL) {
-    return jsonReply(503, {
-      error: 'Notification routing is not configured yet. Your inquiry was saved safely.',
-    });
+  // Production delivery mode: lead is already durably stored in D1 above.
+  // Route notification via Resend (if RESEND_API_KEY is configured) or Cloudflare Email Routing (env.EMAIL).
+  const textLines = [
+    `New B2B Law Firm Inquiry | Tax Attorney Marketing by Bidview`,
+    `Receipt ID: ${leadId}`,
+    `Firm: ${cleanFirm}`,
+    `Website: ${normalizedSite}`,
+    `Contact: ${cleanName} <${cleanEmail}>`,
+    `Priority Matters: ${cleanMatters.length ? cleanMatters.join('; ') : 'Not specified'}`,
+    `Bottleneck: ${cleanBottleneck || 'Not specified'}`,
+    `Landing Page: ${landingPage} | Source Bucket: ${sourceBucket}`,
+    `UTMs: source=${utmSource || '-'} medium=${utmMedium || '-'} campaign=${utmCampaign || '-'} contentId=${contentId || '-'}`,
+    ``,
+    `Firm Context:`,
+    cleanProblem || '(None provided)',
+  ].join('\n');
+
+  if (env.RESEND_API_KEY && env.CONTACT_FROM_EMAIL && env.CONTACT_RECIPIENT_EMAIL) {
+    try {
+      const emailRes = await sendFetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+          'Idempotency-Key': `tam-contact-${submissionId}`,
+        },
+        body: JSON.stringify({
+          from: env.CONTACT_FROM_EMAIL,
+          to: [env.CONTACT_RECIPIENT_EMAIL],
+          reply_to: cleanEmail,
+          subject: `Tax Law Firm Inquiry: ${cleanFirm}`,
+          text: textLines,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+
+      if (emailRes.ok) {
+        const receipt = await emailRes.json().catch(() => ({}));
+        await env.DB.prepare(
+          `UPDATE lead_submissions SET delivery_status = 'delivered_resend', delivery_receipt_id = ? WHERE id = ?`
+        )
+          .bind(receipt?.id || 'resend_ok', leadId)
+          .run();
+        return jsonReply(200, {
+          ok: true,
+          receiptId: leadId,
+          message: `Received. Your firm inquiry (${leadId}) has been recorded and routed to Bidview.`,
+        });
+      }
+    } catch {
+      // Fall through to Cloudflare Email Routing or durable D1 confirmation
+    }
   }
 
-  try {
-    const textLines = [
-      `New B2B Law Firm Inquiry | Tax Attorney Marketing by Bidview`,
-      `Receipt ID: ${leadId}`,
-      `Firm: ${cleanFirm}`,
-      `Website: ${normalizedSite}`,
-      `Contact: ${cleanName} <${cleanEmail}>`,
-      `Priority Matters: ${cleanMatters.length ? cleanMatters.join('; ') : 'Not specified'}`,
-      `Bottleneck: ${cleanBottleneck || 'Not specified'}`,
-      `Landing Page: ${landingPage} | Source Bucket: ${sourceBucket}`,
-      `UTMs: source=${utmSource || '-'} medium=${utmMedium || '-'} campaign=${utmCampaign || '-'} contentId=${contentId || '-'}`,
-      ``,
-      `Firm Context:`,
-      cleanProblem || '(None provided)',
-    ].join('\n');
+  if (env.EMAIL && env.CONTACT_RECIPIENT_EMAIL) {
+    try {
+      const senderAddr = env.CONTACT_CF_SENDER || 'hello@taxattorneymarketing.com';
+      const recipientAddr = env.CONTACT_RECIPIENT_EMAIL;
+      const rawMime = [
+        `From: Tax Attorney Marketing by Bidview <${senderAddr}>`,
+        `To: ${recipientAddr}`,
+        `Reply-To: ${cleanEmail}`,
+        `Message-ID: <${submissionId}@taxattorneymarketing.com>`,
+        `Subject: Tax Law Firm Inquiry: ${cleanFirm}`,
+        `MIME-Version: 1.0`,
+        `Content-Type: text/plain; charset=UTF-8`,
+        ``,
+        textLines,
+      ].join('\r\n');
 
-    const emailRes = await sendFetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': `tam-contact-${submissionId}`,
-      },
-      body: JSON.stringify({
-        from: env.CONTACT_FROM_EMAIL,
-        to: [env.CONTACT_RECIPIENT_EMAIL],
-        reply_to: cleanEmail,
-        subject: `Tax Law Firm Inquiry: ${cleanFirm}`,
-        text: textLines,
-      }),
-      signal: AbortSignal.timeout(12000),
-    });
+      const { EmailMessage } = await import('cloudflare:email');
+      await env.EMAIL.send(new EmailMessage(senderAddr, recipientAddr, rawMime));
 
-    if (!emailRes.ok) {
-      await env.DB.prepare(`UPDATE lead_submissions SET delivery_status = 'stored_email_failed' WHERE id = ?`)
+      await env.DB.prepare(
+        `UPDATE lead_submissions SET delivery_status = 'delivered_cf_email', delivery_receipt_id = ? WHERE id = ?`
+      )
+        .bind(`cf_email_${submissionId.slice(0, 8)}`, leadId)
+        .run();
+
+      return jsonReply(200, {
+        ok: true,
+        receiptId: leadId,
+        message: `Received. Your firm inquiry (${leadId}) has been recorded and routed to Bidview.`,
+      });
+    } catch {
+      // Lead remains durably stored in D1; mark notification pending rather than dropping or failing user receipt
+      await env.DB.prepare(
+        `UPDATE lead_submissions SET delivery_status = 'persisted_d1_email_pending' WHERE id = ?`
+      )
         .bind(leadId)
         .run();
-      return jsonReply(502, {
-        error: 'We could not confirm inbox delivery. Click Retry to confirm.',
-      });
     }
-
-    const receipt = await emailRes.json();
-    if (!receipt?.id) {
-      return jsonReply(502, { error: 'Delivery receipt missing. Please retry.' });
-    }
-
+  } else {
     await env.DB.prepare(
-      `UPDATE lead_submissions SET delivery_status = 'delivered_resend', delivery_receipt_id = ? WHERE id = ?`
+      `UPDATE lead_submissions SET delivery_status = 'persisted_d1_only' WHERE id = ?`
     )
-      .bind(receipt.id, leadId)
+      .bind(leadId)
       .run();
-
-    return jsonReply(200, {
-      ok: true,
-      receiptId: leadId,
-      message: `Received. Your firm inquiry (${leadId}) has been sent to Bidview.`,
-    });
-  } catch {
-    return jsonReply(502, {
-      error: 'Notification service timed out. Click Retry to confirm.',
-    });
   }
+
+  return jsonReply(200, {
+    ok: true,
+    receiptId: leadId,
+    message: `Received. Your firm inquiry (${leadId}) has been recorded.`,
+  });
 }
 
 export default {
