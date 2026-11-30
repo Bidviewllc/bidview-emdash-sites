@@ -22,6 +22,7 @@ const data = entry.data as {
 	meta_title?: string;
 	meta_description?: string;
 	publishedAt?: Date | string | null;
+	updatedAt?: Date | string | null;
 };
 
 // Fetch related posts (latest 3 excluding current, sorted latest first)
@@ -35,15 +36,27 @@ const pageDesc = scrubAgencyResultClaims(data.meta_description || data.excerpt |
 const body = scrubContentTree(data.body);
 const faqs = faqsFromPortableText(body);
 
-const publishDate = (() => {
-	const val = data.publishedAt;
-	if (!val) return "";
-	try {
-		const d = val instanceof Date ? val : new Date(String(val));
-		if (isNaN(d.getTime())) return "";
-		return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-	} catch { return ""; }
-})();
+function asDate(val: Date | string | null | undefined): Date | null {
+	if (!val) return null;
+	const d = val instanceof Date ? val : new Date(String(val));
+	return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function formatLong(d: Date): string {
+	return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+}
+
+const publishedDate = asDate(data.publishedAt);
+const updatedDate = asDate(data.updatedAt);
+const modifiedDate = updatedDate ?? publishedDate;
+const publishDate = publishedDate ? formatLong(publishedDate) : "";
+const DAY_MS = 24 * 60 * 60 * 1000;
+const updatedLabel =
+	publishedDate && updatedDate && updatedDate.getTime() - publishedDate.getTime() > DAY_MS
+		? formatLong(updatedDate)
+		: "";
+const datePublishedIso = (publishedDate ?? new Date()).toISOString();
+const dateModifiedIso = (modifiedDate ?? publishedDate ?? new Date()).toISOString();
 ---
 
 <Base title={pageTitle} description={pageDesc} image={data.featured_image?.src}>
@@ -54,8 +67,8 @@ const publishDate = (() => {
 		"headline": data.title,
 		"description": pageDesc,
 		"image": data.featured_image?.src,
-		"datePublished": data.publishedAt ? (data.publishedAt instanceof Date ? data.publishedAt.toISOString() : String(data.publishedAt)) : new Date().toISOString(),
-		"dateModified": data.publishedAt ? (data.publishedAt instanceof Date ? data.publishedAt.toISOString() : String(data.publishedAt)) : new Date().toISOString(),
+		"datePublished": datePublishedIso,
+		"dateModified": dateModifiedIso,
 		"author": {
 			"@type": "Organization",
 			"name": "The Chicago Marketing Agency",
@@ -114,6 +127,7 @@ const publishDate = (() => {
 					8 min read
 				</span>
 			</div>
+			{updatedLabel && <p class="post-updated">Updated {updatedLabel}</p>}
 		</div>
 	</section>
 
@@ -275,6 +289,11 @@ const publishDate = (() => {
 }
 
 .post-meta-sep { opacity: 0.4; }
+.post-updated {
+	margin-top: 8px;
+	font-size: 0.8125rem;
+	color: var(--text-muted);
+}
 
 /* ── FEATURED IMAGE ── */
 .post-featured-image {
