@@ -418,3 +418,103 @@ export function renderMatterScreeningMatrix() {
     </div>
   </div>`;
 }
+
+export function renderFounderTeardownModule(founderVideo, contactPath) {
+  const hasRecordedVideo = Boolean(founderVideo && founderVideo.videoUrl);
+
+  const mediaColumn = hasRecordedVideo
+    ? `
+      <div class="dossier-box">
+        <div class="dossier-header">
+          <span>${founderVideo.speakerLabel}</span>
+          <span class="dossier-status-dot">${founderVideo.durationLabel} &middot; No Autoplay</span>
+        </div>
+        <div style="padding:18px;background:#0D1219;">
+          <video controls preload="none"${founderVideo.posterUrl ? ` poster="${founderVideo.posterUrl}"` : ''} style="width:100%;border-radius:3px;display:block;background:#000;">
+            <source src="${founderVideo.videoUrl}" type="video/mp4" />
+            ${founderVideo.captionsUrl ? `<track kind="captions" src="${founderVideo.captionsUrl}" srclang="en" label="English captions" default />` : ''}
+            Your browser does not support HTML5 video. Read the transcript summary below.
+          </video>
+          <details style="margin-top:14px;border-top:1px solid var(--slate-border);padding-top:12px;color:#CBD3E1;">
+            <summary style="cursor:pointer;font-family:var(--font-mono);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;">Read Accessible Transcript Summary</summary>
+            <p style="margin-top:10px;font-size:0.85rem;color:#B8C2D4;">${founderVideo.transcriptSummary}</p>
+          </details>
+        </div>
+      </div>`
+    : `
+      <div class="sheet-card slate-top">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <span class="mono-tag">Founder Diagnostic Outline</span>
+          <span style="font-family:var(--font-mono);font-size:0.71rem;color:var(--muted);">${founderVideo.speakerLabel}</span>
+        </div>
+        <h3 style="margin-bottom:12px;">${founderVideo.headline}</h3>
+        <ul class="trace-chain" style="margin-bottom:16px;">
+          ${founderVideo.chapters
+            .map(
+              (ch) => `
+            <li style="background:var(--paper);border-color:var(--rule);color:var(--ink);">
+              <span>${ch.title}</span>
+              <code style="color:var(--vermilion);">${ch.time}</code>
+            </li>`
+            )
+            .join('')}
+        </ul>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">
+          Want to see how Google and ChatGPT currently handle your firm&rsquo;s top dispute pages? Send your firm URL and we walk through it live on your 25-minute fit call.
+        </p>
+        <a class="btn btn-secondary btn-sm" href="${contactPath}">Request a live walkthrough for your firm &rarr;</a>
+      </div>`;
+
+  return mediaColumn;
+}
+
+export function renderApprovedCaseProofSection(approvedCases) {
+  if (!approvedCases || approvedCases.length === 0) return '';
+  const item = approvedCases[0];
+
+  return `
+  <section class="section section-paper-warm" aria-labelledby="case-proof-heading">
+    <div class="wrap">
+      <div class="section-header-split">
+        <div>
+          <div class="eyebrow">Reviewed Case Proof</div>
+          <h2 id="case-proof-heading">${item.title}</h2>
+        </div>
+        <div>
+          <p style="font-size:0.9rem;">
+            <strong>Verified window:</strong> ${item.period}<br />
+            <strong>Source:</strong> ${item.source}
+          </p>
+          <p style="margin-top:10px;"><a href="/results/" style="font-weight:600;">Inspect full methodology &amp; limitations on /results/ &rarr;</a></p>
+        </div>
+      </div>
+
+      <div class="deliverables-grid" style="margin-top:0;">
+        ${(item.statsStrip || [])
+          .map(
+            (st) => `
+          <div class="sheet-card accent-top" style="padding:20px;">
+            <div style="font-family:var(--font-serif);font-size:1.85rem;color:var(--ink);margin-bottom:6px;">${st.value}</div>
+            <p style="font-size:0.82rem;color:var(--muted);margin:0;">${st.label}</p>
+          </div>`
+          )
+          .join('')}
+      </div>
+
+      ${
+        item.clientQuote
+          ? `<blockquote class="sheet-card" style="margin:20px 0 0;font-family:var(--font-serif);font-size:1.2rem;color:var(--ink);">
+              &ldquo;${item.clientQuote}&rdquo;
+              <footer style="margin-top:10px;font-family:var(--font-mono);font-size:0.73rem;color:var(--muted);text-transform:uppercase;">
+                ${item.attorneyName} &middot; ${item.firmName}
+              </footer>
+            </blockquote>`
+          : ''
+      }
+
+      <p style="margin-top:16px;font-size:0.81rem;color:var(--muted);">
+        <strong>What this data does not prove:</strong> ${item.limitations}
+      </p>
+    </div>
+  </section>`;
+}

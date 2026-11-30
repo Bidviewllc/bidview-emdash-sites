@@ -1,6 +1,9 @@
 import { SITE, getServiceNavItems } from '../config/site.mjs';
+import { getApprovedCaseStudies } from '../config/proof-staging.mjs';
 import { escapeHtml, renderClosingCta, renderLayout } from '../components/layout.mjs';
 import {
+  renderApprovedCaseProofSection,
+  renderFounderTeardownModule,
   renderHeroLedgerExhibit,
   renderMatterScreeningMatrix,
   renderRedlineComparison,
@@ -206,6 +209,10 @@ export function renderHomePage() {
       </div>
 
       ${renderVideoStoryboardExhibit()}
+
+      <div style="margin-top:28px;">
+        ${renderFounderTeardownModule(SITE.founderVideo, SITE.contactPath)}
+      </div>
     </div>
   </section>
 
@@ -280,6 +287,9 @@ export function renderHomePage() {
       </div>
     </div>
   </section>
+
+  <!-- 6B. CASE PROOF (RENDERED ONLY WHEN APPROVED IN PROOF-STAGING) -->
+  ${SITE.features.resultsApproved ? renderApprovedCaseProofSection(getApprovedCaseStudies()) : ''}
 
   <!-- 7. CLOSING CTA -->
   ${renderClosingCta({

@@ -5,6 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { SITE, buildCanonicalUrl } from '../src/config/site.mjs';
+import { STAGED_CASE_STUDIES } from '../src/config/proof-staging.mjs';
+import { renderResultsPage } from '../src/pages/results.mjs';
 import { getRouteManifest } from '../scripts/build.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -181,4 +183,26 @@ test('Bidview voice & PRD compliance: zero em dashes, banned buzzwords, 10/80/10
   assert.match(sitemap, /https:\/\/taxattorneymarketing\.com\/ai-visibility\//);
   assert.equal(sitemap.includes('/results/'), false);
   assert.equal(sitemap.includes('404.html'), false);
+});
+
+test('staged Michael Raff case study never leaks before approval, and renders cleanly once cleared', async () => {
+  const routes = getRouteManifest();
+  for (const route of routes) {
+    const html = await fs.readFile(path.join(PUBLIC_DIR, route.outFile), 'utf8');
+    assert.equal(/Michael Raff|rafflawllc/i.test(html), false, `Unapproved client name leaked onto ${route.pathname}`);
+  }
+
+  // Simulate post-clearance rendering of /results/
+  const prevFlag = SITE.features.resultsApproved;
+  try {
+    SITE.features.resultsApproved = true;
+    const clearedCases = STAGED_CASE_STUDIES.map((c) => ({ ...c, approvedForPublicSite: true }));
+    const resultsHtml = renderResultsPage(clearedCases);
+    assert.match(resultsHtml, /35 to 145/);
+    assert.match(resultsHtml, /2,829 to 26,257/);
+    assert.match(resultsHtml, /What This Data Does Not Prove/);
+    assert.equal(resultsHtml.includes('\u2014'), false, 'Rendered /results/ must contain zero em dashes');
+  } finally {
+    SITE.features.resultsApproved = prevFlag;
+  }
 });

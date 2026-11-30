@@ -22,6 +22,24 @@ export const SITE = {
     resultsApproved: false,
     productionAnalytics: false,
   },
+  // Founder 3-minute teardown slot (script in docs/founder-teardown-script.md).
+  // Leave videoUrl empty until recorded; setting videoUrl + captionsUrl activates the lightweight non-autoplay <video> player.
+  founderVideo: {
+    videoUrl: '',
+    captionsUrl: '',
+    posterUrl: '',
+    durationLabel: '3:00 Walkthrough',
+    speakerLabel: 'Cameron LiButti · Founder, Bidview Marketing',
+    headline: 'Why generic IRS notice blogs pull $2,500 debt callers, and what replaces them.',
+    chapters: [
+      { time: '00:00', title: 'Why textbook IRS notice articles attract free-advice callers' },
+      { time: '00:28', title: 'Live comparison: informational query vs. ChatGPT hiring prompt' },
+      { time: '01:08', title: 'How one 45-minute partner interview feeds YouTube + practice pages' },
+      { time: '01:55', title: 'Reconciling raw inquiries to held controversy consultations' },
+    ],
+    transcriptSummary:
+      'Full founder walkthrough covering how AI summaries absorb generic tax definitions, what causes ChatGPT and Google to cite specific tax controversy pages, how Bidview captures partner judgment in 45 minutes a month without synthetic avatars, and how the monthly consultation ledger separates qualified disputes from low-dollar noise.',
+  },
   // Proposed baseline from PRD: explicitly labeled on-page as a scoped planning baseline rather than a fixed public price sheet.
   offerBaseline: {
     programName: 'Attorney-Led Growth Program',

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { SITE, buildCanonicalUrl } from '../src/config/site.mjs';
+import { getApprovedCaseStudies } from '../src/config/proof-staging.mjs';
 import { renderHomePage } from '../src/pages/home.mjs';
 import { renderVideoContentPage } from '../src/pages/video-content.mjs';
 import { renderSeoPage } from '../src/pages/seo.mjs';
@@ -39,7 +40,7 @@ export function getRouteManifest() {
     routes.splice(6, 0, {
       pathname: '/results/',
       outFile: 'results/index.html',
-      render: () => renderResultsPage([]),
+      render: () => renderResultsPage(getApprovedCaseStudies()),
       indexable: true,
       priority: '0.8',
     });
