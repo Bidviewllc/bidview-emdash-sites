@@ -1,9 +1,9 @@
 ---
 // Blog archive body (template Page 12, HSNC reskin; no HSNC board). Shared by
 // /blog and /blog/category/<cat>. Light green hero → category chips (real
-// links) → featured post (All only) → grid or list → pager → the shared
-// closing band. Dropped from the template: breadcrumbs, placeholder image boxes
-// where a post has no image.
+// links) → grid or list → pager → the shared closing band. Dropped from the
+// template: breadcrumbs, placeholder image boxes where a post has no image, and
+// the featured post block above the list (Liz, 2026-11-30).
 import "../styles/hsnc-reskin.css";
 import Base from "../layouts/Base.astro";
 import { getSettings } from "../lib/settings";
@@ -49,27 +49,6 @@ const title = page > 1 ? `${heading} – Page ${page}` : heading;
 				))}
 			</nav>
 		</section>
-
-		{
-			!cat && page === 1 && featured && (
-				<section class="hs-wrap" style="padding-top:48px">
-					<article class="feat bl-feat">
-						{featured.image ? (
-							<a href={h(routes.post(featured.slug))} class="post" tabindex="-1" aria-hidden="true"><div class="img"><img class="hs-img" src={featured.image} alt="" style="aspect-ratio: 16/9" /></div></a>
-						) : (
-							<div class="hs-ph" style="aspect-ratio: 16/9" aria-hidden="true" />
-						)}
-						<div class="rs-htxt">
-							<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><span class="tag">{featured.cat}</span><span class="muted" style="font-size:16px">{featured.date}</span></div>
-							<h2 class="hs-serif">{featured.title}</h2>
-							<p>{featured.summary}</p>
-							<span><b>{featured.author}</b></span>
-							<a class="hs-btn" href={h(routes.post(featured.slug))} style="margin-top:8px">Read article<span class="sr"> {featured.title}</span></a>
-						</div>
-					</article>
-				</section>
-			)
-		}
 
 		<section class="hs-wrap rs-sec rs-stack" style="padding-top:64px">
 			{

@@ -1,22 +1,20 @@
 // Blog pagination (Liz, 2026-11-05): 10 posts per page at /blog, /blog/page/2...
 // and /blog/category/<cat>, /blog/category/<cat>/page/2... Real links, so search
-// engines can reach every post; each page is its own canonical address. On page 1
-// of "All", the featured post sits above the list and doesn't count toward the 10.
+// engines can reach every post; each page is its own canonical address. No featured
+// post block (Liz, 2026-11-30): the post ticked "featured" is listed with the rest.
 import type { Post } from "../data/types";
 
 export const PER_PAGE = 10;
 
 /**
- * The posts listed in an archive: "All" is every post but the featured one (it has
- * its own block on page 1); a category is every post filed under it, featured one
- * included, newest first.
+ * The posts listed in an archive, newest first: "All" is every post, a category is
+ * every post filed under it. The post ticked "featured" comes in `featured`, apart
+ * from `posts`, so it is put back in its place by date.
  */
-export const listed = (posts: Post[], featured: Post | undefined, catSlug?: string) =>
-	catSlug
-		? [...(featured ? [featured] : []), ...posts]
-				.filter((p) => (p.catSlugs?.length ? p.catSlugs.includes(catSlug) : p.catSlug === catSlug))
-				.sort((a, b) => (b.iso ?? "").localeCompare(a.iso ?? ""))
-		: posts;
+export const listed = (posts: Post[], featured: Post | undefined, catSlug?: string) => {
+	const all = [...(featured ? [featured] : []), ...posts].sort((a, b) => (b.iso ?? "").localeCompare(a.iso ?? ""));
+	return catSlug ? all.filter((p) => (p.catSlugs?.length ? p.catSlugs.includes(catSlug) : p.catSlug === catSlug)) : all;
+};
 
 export const pageCount = (count: number) => Math.max(1, Math.ceil(count / PER_PAGE));
 
