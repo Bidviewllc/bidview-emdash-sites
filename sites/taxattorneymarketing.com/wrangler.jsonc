@@ -1,0 +1,43 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "taxattorneymarketing",
+  "account_id": "239e9d015c7a3a39cdc2e9400312f553",
+  "main": "./src/worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // Custom domain route intentionally commented until Cameron approves production publish and DNS attachment:
+  // "routes": [
+  //   { "pattern": "taxattorneymarketing.com", "custom_domain": true },
+  //   { "pattern": "www.taxattorneymarketing.com", "custom_domain": true }
+  // ],
+  "vars": {
+    "CANONICAL_HOST": "taxattorneymarketing.com",
+    "ENVIRONMENT": "staging",
+    "CONTACT_DELIVERY_MODE": "staging_sink",
+    "CONTACT_FROM_EMAIL": "Tax Attorney Marketing by Bidview <contact@bidviewmedia.com>",
+    "CONTACT_RECIPIENT_EMAIL": "cameron@bidviewmarketing.com",
+    "ANALYTICS_ENABLED": "false"
+  },
+  // Create and bind D1 before production cutover:
+  // "d1_databases": [
+  //   {
+  //     "binding": "DB",
+  //     "database_name": "taxattorneymarketing-db",
+  //     "database_id": "REPLACE_BEFORE_PRODUCTION_DEPLOY"
+  //   }
+  // ],
+  "ratelimits": [
+    {
+      "name": "CONTACT_RATE_LIMIT",
+      "namespace_id": "2611301",
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

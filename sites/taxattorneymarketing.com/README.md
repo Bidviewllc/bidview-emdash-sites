@@ -1,0 +1,44 @@
+# Tax Attorney Marketing by Bidview (`taxattorneymarketing.com`)
+
+Standalone B2B acquisition website operated by **Bidview Marketing** (`https://bidviewmarketing.com`) targeting independent U.S. tax controversy and tax law firms.
+
+## Architecture & Stack
+
+- **Location:** `bidview-emdash-sites/sites/taxattorneymarketing.com/` (keeps `thechicagomarketingagency` and `cameronlibutti.com` untouched).
+- **Pre-rendered HTML + Modular ESM Compiler (`scripts/build.mjs`):** Zero third-party build bloat; compiles all routes, `sitemap.xml`, `robots.txt`, and `llms.txt` from centralized config (`src/config/site.mjs`) and copy governance (`CONTENT.md`).
+- **Cloudflare Workers + D1 Lead Persistence (`src/worker.mjs` + `migrations/0001_lead_submissions.sql`):**
+  - Enforces `X-Robots-Tag: noindex, nofollow` and `Disallow: /` on `robots.txt` whenever served on a preview host (`*.workers.dev` or `localhost`) or when `ENVIRONMENT !== "production"`.
+  - Redirects `www.taxattorneymarketing.com` to `https://taxattorneymarketing.com` (`301`).
+  - Validates `POST /api/contact` on the server, blocks accidental taxpayer SSNs/EINs (`422`) before persistence, separates honeypot-flagged spam (`202`), persists every legitimate inquiry into D1 (`lead_submissions`) **before** returning `200 OK`, deduplicates retries via `submissionId`, and routes to `staging_sink` until production inbox delivery is explicitly enabled.
+
+## Routes
+
+| Route | Purpose | Indexable (Prod) |
+|---|---|---|
+| `/` | Homepage: Tax Attorney Marketing & Tax Law Firm Marketing + `/#offer` | Yes |
+| `/video-content/` | Flagship service page: Attorney-led video workflow & editorial storyboard | Yes |
+| `/seo/` | Traditional & local search architecture for IRS and state disputes | Yes |
+| `/google-ads/` | Optional scoped paid search & negative-keyword screening | Yes |
+| `/ai-visibility/` | AI visibility, AEO & ChatGPT prompt benchmark + sample report | Yes |
+| `/intake-tracking/` | Five-stage inquiry-to-consultation reconciliation & deduplication | Yes |
+| `/about/` | Bidview engineering roots, senior delivery accountability, partner sign-off | Yes |
+| `/contact/` | B2B firm inquiry form with taxpayer PII shield & idempotent retry | Yes |
+| `/privacy/` | Privacy Notice identifying Bidview Marketing as operator | Yes |
+| `/terms/` | Terms of Use (B2B scope, no legal advice, commercial governance) | Yes |
+| `/404.html` | Helpful 404 directory | `noindex` |
+| `/results/` | **Gated (`resultsApproved: false`)** — omitted until a verified case study clears | Omitted |
+
+## Commands
+
+```sh
+node scripts/build.mjs          # Build static HTML, CSS, sitemap.xml, robots.txt, llms.txt
+node scripts/build.mjs --check  # Verify committed public/ output matches source modules
+node --test tests/*.test.mjs    # Run voice, SEO, canonical, and staging intake tests
+node scripts/dev-server.mjs     # Run local Worker + SQLite D1 staging preview on :4388
+```
+
+## Explicit Production Gates (Do Not Execute Without Separate Approval)
+
+1. **Commercial sign-off:** Confirm monthly retainer fee, exact video/clip cadence, revision limits, and contract term with Cameron and the delivery lead (`src/config/site.mjs`).
+2. **Case proof clearance:** Keep `SITE.features.resultsApproved = false` until a reviewed case study has written approval for numbers and attribution.
+3. **Cloudflare D1 & Resend cutover:** Create `taxattorneymarketing-db` in Cloudflare D1, apply `migrations/0001_lead_submissions.sql`, set `RESEND_API_KEY` secret, switch `ENVIRONMENT` to `"production"` and `CONTACT_DELIVERY_MODE` to `"resend"`, and uncomment `routes` for `taxattorneymarketing.com` in `wrangler.jsonc` only after Cameron approves publishing.

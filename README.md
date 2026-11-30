@@ -11,3 +11,4 @@ Monorepo for all EmDash CMS websites built by Bidview.
 - `sites/maicoaudio` — maicoaudio.com
 - `sites/rosehearinghealthcarecenters.com` — rosehearinghealthcarecenters.com
 - `sites/thechicagomarketingagency` — thechicagomarketingagency.com
+- `sites/taxattorneymarketing.com` — taxattorneymarketing.com (Tax Attorney Marketing by Bidview)

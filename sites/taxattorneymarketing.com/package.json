@@ -1,0 +1,13 @@
+{
+  "name": "taxattorneymarketing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tax Attorney Marketing by Bidview (taxattorneymarketing.com) - standalone B2B acquisition site for independent U.S. tax law firms.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check && node --test tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "preview": "node scripts/dev-server.mjs"
+  }
+}

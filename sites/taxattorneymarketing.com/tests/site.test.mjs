@@ -1,0 +1,184 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { SITE, buildCanonicalUrl } from '../src/config/site.mjs';
+import { getRouteManifest } from '../scripts/build.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const PUBLIC_DIR = path.join(ROOT, 'public');
+
+const BANNED_BUZZWORDS = [
+  'leverage',
+  'synergy',
+  'streamline',
+  'empower',
+  'holistic',
+  'game-changer',
+  'unlock',
+  'best-in-class',
+  'cutting-edge',
+  'next-level',
+  'dive deep',
+  'circle back',
+  'low-hanging fruit',
+  'move the needle',
+  'thought leader',
+  'world-class',
+  'unleash',
+  'transformative',
+  'revolutionary',
+  'paradigm',
+  'journey',
+];
+
+const BANNED_ROSTER_OR_TOOLS = ['Marj', 'Annavi', 'Ralf', 'ClickUp'];
+
+function stripHtmlToVisibleText(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+test('all expected core routes build and gated /results/ stays omitted', async () => {
+  const routes = getRouteManifest();
+  assert.equal(SITE.features.resultsApproved, false);
+  assert.equal(routes.some((r) => r.pathname === '/results/'), false);
+
+  for (const route of routes) {
+    const filePath = path.join(PUBLIC_DIR, route.outFile);
+    const stat = await fs.stat(filePath);
+    assert.ok(stat.size > 500, `Expected non-empty HTML at ${route.outFile}`);
+  }
+
+  await assert.rejects(
+    fs.stat(path.join(PUBLIC_DIR, 'results/index.html')),
+    'Expected /results/ not to exist before case proof clearance'
+  );
+});
+
+test('unique titles, descriptions, single H1, self-referencing canonicals, and valid JSON-LD', async () => {
+  const routes = getRouteManifest();
+  const seenTitles = new Set();
+  const seenDescriptions = new Set();
+
+  for (const route of routes) {
+    const html = await fs.readFile(path.join(PUBLIC_DIR, route.outFile), 'utf8');
+
+    const titleMatch = html.match(/<title>([^<]+)<\/title>/);
+    assert.ok(titleMatch, `Missing <title> on ${route.pathname}`);
+    const title = titleMatch[1].trim();
+    assert.equal(seenTitles.has(title), false, `Duplicate title "${title}" on ${route.pathname}`);
+    seenTitles.add(title);
+
+    const descMatch = html.match(/<meta name="description" content="([^"]+)"/);
+    assert.ok(descMatch, `Missing meta description on ${route.pathname}`);
+    const desc = descMatch[1].trim();
+    assert.equal(seenDescriptions.has(desc), false, `Duplicate description on ${route.pathname}`);
+    seenDescriptions.add(desc);
+
+    const h1Matches = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
+    assert.equal(h1Matches.length, 1, `Expected exactly 1 H1 on ${route.pathname}, found ${h1Matches.length}`);
+
+    const canonicalMatch = html.match(/<link rel="canonical" href="([^"]+)"/);
+    assert.ok(canonicalMatch, `Missing canonical link on ${route.pathname}`);
+    assert.equal(canonicalMatch[1], buildCanonicalUrl(route.pathname));
+
+    const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(ldMatch, `Missing JSON-LD on ${route.pathname}`);
+    const parsedLd = JSON.parse(ldMatch[1]);
+    assert.ok(Array.isArray(parsedLd) && parsedLd.length >= 2);
+    assert.equal(parsedLd[0]['@type'], 'MarketingAgency');
+    assert.equal(parsedLd[0].parentOrganization.name, 'Bidview Marketing');
+
+    // Verify no autoplay video
+    assert.equal(/<video\b[^>]*autoplay/i.test(html), false, `Autoplay video prohibited on ${route.pathname}`);
+  }
+});
+
+test('all internal links and homepage #offer anchor resolve cleanly', async () => {
+  const routes = getRouteManifest();
+  const validPaths = new Set(routes.map((r) => r.pathname));
+  validPaths.add('/favicon.svg');
+  validPaths.add('/assets/main.css');
+  validPaths.add('/assets/site.js');
+  validPaths.add('/sitemap.xml');
+  validPaths.add('/robots.txt');
+  validPaths.add('/llms.txt');
+  validPaths.add('/api/contact');
+
+  const homeHtml = await fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+  assert.match(homeHtml, /id="offer"/, 'Homepage must expose #offer section');
+  assert.match(homeHtml, /<h1[^>]*>Marketing for tax attorneys\.<\/h1>/);
+
+  for (const route of routes) {
+    const html = await fs.readFile(path.join(PUBLIC_DIR, route.outFile), 'utf8');
+    const hrefs = [...html.matchAll(/\bhref="([^"]+)"/g)].map((m) => m[1]);
+
+    for (const href of hrefs) {
+      if (href.startsWith('http://') || href.startsWith('https://') || href.startsWith('#')) {
+        continue;
+      }
+      const [pathnamePart, hashPart] = href.split('#');
+      const targetPath = pathnamePart || route.pathname;
+      assert.ok(
+        validPaths.has(targetPath),
+        `Broken internal link "${href}" found on ${route.pathname}`
+      );
+      if (targetPath === '/' && hashPart === 'offer') {
+        assert.match(homeHtml, /id="offer"/);
+      }
+    }
+  }
+});
+
+test('Bidview voice & PRD compliance: zero em dashes, banned buzzwords, 10/80/10, or unapproved stats', async () => {
+  const routes = getRouteManifest();
+
+  for (const route of routes) {
+    const html = await fs.readFile(path.join(PUBLIC_DIR, route.outFile), 'utf8');
+    const visible = stripHtmlToVisibleText(html);
+
+    assert.equal(
+      html.includes('\u2014') || html.includes('&mdash;') || html.includes('&#8212;'),
+      false,
+      `Found prohibited em dash on ${route.pathname}`
+    );
+    assert.equal(
+      visible.includes(' -- '),
+      false,
+      `Found prohibited double-hyphen separator in visible prose on ${route.pathname}`
+    );
+
+    for (const word of BANNED_BUZZWORDS) {
+      const re = new RegExp(`\\b${word.replace('-', '\\-')}\\b`, 'i');
+      assert.equal(re.test(visible), false, `Found banned buzzword "${word}" on ${route.pathname}`);
+    }
+
+    assert.equal(/10\s*\/\s*80\s*\/\s*10/.test(visible), false, `Internal 10/80/10 ratio must not appear on ${route.pathname}`);
+    assert.equal(/\b40%/.test(visible), false, `Unverified founder stat 40% must not appear on ${route.pathname}`);
+    assert.equal(/\$3,500/.test(visible), false, `Informal $3,500 anchor must not appear on ${route.pathname}`);
+
+    for (const token of BANNED_ROSTER_OR_TOOLS) {
+      const re = new RegExp(`\\b${token}\\b`, 'i');
+      assert.equal(re.test(visible), false, `Prohibited token "${token}" found on ${route.pathname}`);
+    }
+  }
+
+  const llmsTxt = await fs.readFile(path.join(PUBLIC_DIR, 'llms.txt'), 'utf8');
+  assert.equal(llmsTxt.includes('\u2014'), false, 'llms.txt must not contain em dashes');
+  assert.equal(llmsTxt.includes('/results/'), false, 'llms.txt must not link gated /results/');
+
+  const sitemap = await fs.readFile(path.join(PUBLIC_DIR, 'sitemap.xml'), 'utf8');
+  assert.match(sitemap, /https:\/\/taxattorneymarketing\.com\/video-content\//);
+  assert.match(sitemap, /https:\/\/taxattorneymarketing\.com\/ai-visibility\//);
+  assert.equal(sitemap.includes('/results/'), false);
+  assert.equal(sitemap.includes('404.html'), false);
+});
