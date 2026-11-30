@@ -9,7 +9,8 @@ Standalone B2B acquisition website operated by **Bidview Marketing** (`https://b
 - **Cloudflare Workers + D1 Lead Persistence (`src/worker.mjs` + `migrations/0001_lead_submissions.sql` + `migrations/0002_delivery_state.sql`):**
   - Enforces `X-Robots-Tag: noindex, nofollow` and `Disallow: /` on `robots.txt` whenever served on a preview host (`*.workers.dev` or `localhost`) or when `ENVIRONMENT !== "production"`.
   - Redirects `www.taxattorneymarketing.com` to `https://taxattorneymarketing.com` (`301`).
-  - Validates `POST /api/contact` on the server, blocks accidental taxpayer SSNs/EINs (`422`) before persistence, separates honeypot-flagged spam (`202`), keeps one inquiry row per `submissionId` in D1 (`lead_submissions`), separates row persistence from provider notification acceptance (`saved_pending` -> `sending` lease -> `accepted` / `failed_retryable` / `ambiguous_timeout`), recovers failed notifications from the stored inquiry on retry, and prevents duplicate sends across overlapping retries and ambiguous provider timeouts.
+  - Validates `POST /api/contact` on the server, blocks accidental taxpayer SSNs/EINs (`422`) before persistence, separates honeypot-flagged spam (`202`), keeps one inquiry row per `submissionId` in D1 (`lead_submissions`), separates row persistence from provider notification acceptance (`saved_pending` -> `sending` lease -> `accepted` / `failed_retryable` / `ambiguous_timeout`), recovers failed notifications from the stored inquiry on retry, and prevents duplicate sends across overlapping retries.
+  - Sends the inquiry notification through the Cloudflare Email Routing `EMAIL` binding (`CONTACT_DELIVERY_MODE = "cloudflare_email"`). The binding has no idempotency key, so a send that ends without a confirmed outcome is replayed up to 3 total sends, all with the same `Message-ID`. Resend stays in the Worker as an optional transport (`CONTACT_DELIVERY_MODE = "resend"` plus `RESEND_API_KEY` and `CONTACT_FROM_EMAIL`); production does not use it.
 
 ## Routes
 
@@ -41,4 +42,4 @@ node scripts/dev-server.mjs     # Run local Worker + SQLite D1 staging preview o
 
 1. **Commercial sign-off:** Confirm monthly retainer fee, exact video/clip cadence, revision limits, and contract term with Cameron and the delivery lead (`src/config/site.mjs`).
 2. **Case proof clearance:** Keep `SITE.features.resultsApproved = false` until a reviewed case study has written approval for numbers and attribution.
-3. **Cloudflare D1 & Resend cutover:** Create `taxattorneymarketing-db` in Cloudflare D1, apply `migrations/0001_lead_submissions.sql`, set `RESEND_API_KEY` secret, switch `ENVIRONMENT` to `"production"` and `CONTACT_DELIVERY_MODE` to `"resend"`, and uncomment `routes` for `taxattorneymarketing.com` in `wrangler.jsonc` only after Cameron approves publishing.
+3. **Production delivery (live):** D1 `taxattorneymarketing-db` is bound with both migrations applied, `ENVIRONMENT` is `"production"`, the custom domains serve the Worker, and notifications use the Cloudflare `EMAIL` binding. Email Routing must stay enabled on the zone, with `cameron@bidviewmarketing.com` as a verified destination address.

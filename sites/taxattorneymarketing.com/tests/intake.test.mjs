@@ -623,3 +623,84 @@ test('honeypot flagged submission is quarantined from inbox sink and rate limite
   );
   assert.equal(limitedRes.status, 429);
 });
+
+test('cloudflare_email mode: sends once through the EMAIL binding with a stable Message-ID, never calls Resend, and caps ambiguous replays', async () => {
+  class FakeEmailMessage {
+    constructor(from, to, raw) {
+      this.from = from;
+      this.to = to;
+      this.raw = raw;
+    }
+  }
+
+  // Part A: accepted send
+  const sent = [];
+  let fetchCalls = 0;
+  const baseEnv = await createLocalWorkerEnv({ rateLimitPerMin: 20 });
+  const cfEnv = {
+    ...baseEnv,
+    CONTACT_DELIVERY_MODE: 'cloudflare_email',
+    CONTACT_RECIPIENT_EMAIL: 'cameron@bidviewmarketing.com',
+    CONTACT_CF_SENDER: 'hello@taxattorneymarketing.com',
+    // A leftover Resend key must not change the transport in cloudflare_email mode.
+    RESEND_API_KEY: 're_test_key_only',
+    CONTACT_FROM_EMAIL: 'Tax Attorney Marketing by Bidview <contact@bidviewmedia.com>',
+    SEND_FETCH: async () => {
+      fetchCalls += 1;
+      return new Response('{}', { status: 500 });
+    },
+    EMAIL_MESSAGE_CLASS: FakeEmailMessage,
+    EMAIL: { send: async (msg) => { sent.push(msg); } },
+  };
+
+  const subId = 'eeeeeeee-1111-4222-8333-444444444444';
+  const okRes = await worker.fetch(makePostRequest(buildSamplePayload(subId)), cfEnv);
+  assert.equal(okRes.status, 200);
+  const okJson = await okRes.json();
+  assert.equal(okJson.delivered, true);
+  assert.equal(sent.length, 1);
+  assert.equal(fetchCalls, 0, 'Resend must not be called in cloudflare_email mode');
+  assert.equal(sent[0].from, 'hello@taxattorneymarketing.com');
+  assert.equal(sent[0].to, 'cameron@bidviewmarketing.com');
+  assert.match(sent[0].raw, new RegExp(`Message-ID: <${subId}@taxattorneymarketing\.com>`));
+
+  const dupRes = await worker.fetch(makePostRequest(buildSamplePayload(subId)), cfEnv);
+  assert.equal(dupRes.status, 200);
+  assert.equal(sent.length, 1, 'An accepted inquiry must never send again');
+
+  // Part B: every send times out. Replays stop at the hard cap of 3 total sends.
+  let clock = 1_700_000_200_000;
+  let timeoutSends = 0;
+  const timeoutBase = await createLocalWorkerEnv({ rateLimitPerMin: 20, ambiguousCooldownMs: 1_000 });
+  const timeoutEnv = {
+    ...timeoutBase,
+    CONTACT_DELIVERY_MODE: 'cloudflare_email',
+    CONTACT_RECIPIENT_EMAIL: 'cameron@bidviewmarketing.com',
+    EMAIL_MESSAGE_CLASS: FakeEmailMessage,
+    EMAIL: {
+      send: async () => {
+        timeoutSends += 1;
+        const err = new Error('send timed out');
+        err.name = 'TimeoutError';
+        throw err;
+      },
+    },
+    CHECK_DELIVERY_STATUS: undefined,
+    NOW_MS: () => clock,
+  };
+
+  const timeoutSubId = 'ffffffff-1111-4222-8333-444444444444';
+  for (let i = 0; i < 5; i += 1) {
+    const res = await worker.fetch(makePostRequest(buildSamplePayload(timeoutSubId)), timeoutEnv);
+    assert.equal(res.status, 502);
+    const json = await res.json();
+    assert.equal(json.saved, true);
+    assert.equal(json.delivered, false);
+    clock += 2_000;
+  }
+  assert.equal(timeoutSends, 3, 'Cloudflare email replays must stop at 3 total sends');
+
+  const rows = timeoutEnv.DB._sqlite.prepare('SELECT * FROM lead_submissions WHERE submission_id = ?').all(timeoutSubId);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].delivery_status, DELIVERY_STATUS.AMBIGUOUS_TIMEOUT);
+});

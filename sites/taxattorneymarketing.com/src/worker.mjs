@@ -11,6 +11,10 @@
 //      * Recovers failed deliveries from the stored D1 inquiry without inserting a second row
 //      * Handles ambiguous provider timeouts via status reconciliation and per-submission Idempotency-Key
 //        (and refuses blind re-sends on transports without idempotency guarantees)
+//      * Production transport is the Cloudflare Email Routing binding (CONTACT_DELIVERY_MODE = "cloudflare_email").
+//        It has no idempotency key, so a send that ends ambiguously is replayed up to a hard cap of
+//        MAX_CLOUDFLARE_EMAIL_ATTEMPTS total sends. Every send carries the same Message-ID (submissionId),
+//        so mail clients thread a duplicate with the first copy.
 //      * Returns HTTP 200 (delivered: true) ONLY after provider acceptance is recorded
 
 const MAX_BODY_BYTES = 24000;
@@ -21,6 +25,7 @@ const EIN_RE = /\b\d{2}-\d{7}\b/;
 
 const DEFAULT_SEND_LEASE_MS = 15_000;
 const DEFAULT_AMBIGUOUS_COOLDOWN_MS = 3_000;
+const MAX_CLOUDFLARE_EMAIL_ATTEMPTS = 3;
 
 export const DELIVERY_STATUS = Object.freeze({
   SUPPRESSED_SPAM: 'suppressed_spam',
@@ -222,11 +227,24 @@ function getTransportCapabilities(env, deliveryMode) {
     return { supportsIdempotencyKey: true };
   }
 
-  // Production / Resend mode: Resend enforces Idempotency-Key natively; raw Cloudflare EMAIL does not.
+  // Production default: Cloudflare Email Routing binding. No idempotency key, bounded replay after ambiguity.
+  if (deliveryMode === 'cloudflare_email') {
+    return { supportsIdempotencyKey: false, ambiguousReplayLimit: MAX_CLOUDFLARE_EMAIL_ATTEMPTS };
+  }
+
+  // Optional Resend mode: Resend enforces Idempotency-Key natively.
   if (env.RESEND_API_KEY && env.CONTACT_FROM_EMAIL && env.CONTACT_RECIPIENT_EMAIL) {
     return { supportsIdempotencyKey: true };
   }
   return { supportsIdempotencyKey: false };
+}
+
+// True when a send may be repeated after a prior attempt ended without a confirmed outcome.
+function canReplayAfterAmbiguity(env, deliveryMode, row) {
+  const caps = getTransportCapabilities(env, deliveryMode);
+  if (caps.supportsIdempotencyKey) return true;
+  const limit = Number(caps.ambiguousReplayLimit || 0);
+  return limit > 0 && Number(row.delivery_attempts || 0) < limit;
 }
 
 async function dispatchToProvider(row, env, { sendFetch, idempotencyKey, attempt }) {
@@ -280,8 +298,9 @@ async function dispatchToProvider(row, env, { sendFetch, idempotencyKey, attempt
     };
   }
 
-  // Resend HTTP transport (supports Idempotency-Key deduplication on retries)
-  if (env.RESEND_API_KEY && env.CONTACT_FROM_EMAIL && env.CONTACT_RECIPIENT_EMAIL) {
+  // Optional Resend HTTP transport (supports Idempotency-Key deduplication on retries).
+  // Skipped when CONTACT_DELIVERY_MODE is "cloudflare_email".
+  if (deliveryMode !== 'cloudflare_email' && env.RESEND_API_KEY && env.CONTACT_FROM_EMAIL && env.CONTACT_RECIPIENT_EMAIL) {
     const emailRes = await sendFetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -322,7 +341,7 @@ async function dispatchToProvider(row, env, { sendFetch, idempotencyKey, attempt
     return { outcome: 'accepted', receiptId: receipt.id.trim() };
   }
 
-  // Optional Cloudflare Email Routing binding (non-idempotent transport)
+  // Cloudflare Email Routing binding (production transport; non-idempotent, stable Message-ID per submission)
   if (env.EMAIL && env.CONTACT_RECIPIENT_EMAIL) {
     const senderAddr = env.CONTACT_CF_SENDER || 'hello@taxattorneymarketing.com';
     const recipientAddr = env.CONTACT_RECIPIENT_EMAIL;
@@ -338,7 +357,7 @@ async function dispatchToProvider(row, env, { sendFetch, idempotencyKey, attempt
       msg.text,
     ].join('\r\n');
 
-    const { EmailMessage } = await import('cloudflare:email');
+    const EmailMessage = env.EMAIL_MESSAGE_CLASS || (await import('cloudflare:email')).EmailMessage;
     try {
       await env.EMAIL.send(new EmailMessage(senderAddr, recipientAddr, rawMime));
       return { outcome: 'accepted', receiptId: `cf_email_${row.submission_id.slice(0, 8)}` };
@@ -349,7 +368,7 @@ async function dispatchToProvider(row, env, { sendFetch, idempotencyKey, attempt
         /timed?\s*out/i.test(msgText);
       return isTimeout
         ? { outcome: 'ambiguous', errorCode: 'cf_email_timeout' }
-        : { outcome: 'rejected', errorCode: 'cf_email_rejected' };
+        : { outcome: 'rejected', errorCode: `cf_email_rejected: ${msgText}`.slice(0, 160) };
     }
   }
 
@@ -492,8 +511,7 @@ async function deliverStoredInquiry(row, env, { sendFetch, nowMs, isRetry }) {
         }
 
         if (!check || check.status !== 'not_found') {
-          const { supportsIdempotencyKey } = getTransportCapabilities(env, deliveryMode);
-          if (!supportsIdempotencyKey) {
+          if (!canReplayAfterAmbiguity(env, deliveryMode, row)) {
             await markAmbiguousTimeout(
               env.DB,
               row.id,
@@ -513,8 +531,7 @@ async function deliverStoredInquiry(row, env, { sendFetch, nowMs, isRetry }) {
         }
       } catch {
         // Fall through to idempotency capability check below
-        const { supportsIdempotencyKey } = getTransportCapabilities(env, deliveryMode);
-        if (!supportsIdempotencyKey) {
+        if (!canReplayAfterAmbiguity(env, deliveryMode, row)) {
           await markAmbiguousTimeout(env.DB, row.id, nowMs + ambiguousCooldownMs, 'reconcile_check_failed');
           return jsonReply(502, {
             ok: false,
@@ -528,8 +545,7 @@ async function deliverStoredInquiry(row, env, { sendFetch, nowMs, isRetry }) {
         }
       }
     } else {
-      const { supportsIdempotencyKey } = getTransportCapabilities(env, deliveryMode);
-      if (!supportsIdempotencyKey) {
+      if (!canReplayAfterAmbiguity(env, deliveryMode, row)) {
         await markAmbiguousTimeout(
           env.DB,
           row.id,
