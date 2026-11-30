@@ -1,139 +1,100 @@
 import { SITE } from '../config/site.mjs';
 import {
   escapeHtml,
-  renderBreadcrumb,
   renderClosingCta,
   renderLayout,
   renderRelatedServices,
 } from '../components/layout.mjs';
-import { renderMatterScreeningMatrix } from '../components/exhibits.mjs';
 
 export function renderSeoPage() {
   const bodyHtml = `
-  <section class="page-hero" aria-labelledby="seo-h1">
-    <div class="wrap">
-      ${renderBreadcrumb([
-        { label: 'Home', href: '/' },
-        { label: 'SEO for Tax Attorneys' },
-      ])}
-      <div class="page-hero-grid">
-        <div>
-          <div class="eyebrow">Traditional &amp; Local Search &middot; 02</div>
-          <h1 id="seo-h1">SEO for tax attorneys.</h1>
-          <p class="lead">
-            Build practice pages structured around the IRS and state tax disputes your firm actually wants to take.
-          </p>
-          <p class="subhead">
-            Tax law search differs from neighborhood personal injury SEO. Federal IRS representation reaches across state lines under Circular 230 and U.S. Tax Court admission, while state revenue disputes and local office searches depend on state licensure and verified physical offices. Bidview structures both cleanly and tracks what turns into qualified inquiries.
-          </p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="${SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
-            <a class="btn btn-secondary" href="/video-content/">See how video strengthens pages</a>
-          </div>
+  <section class="interior-hero" aria-labelledby="seo-h1">
+    <div class="wrap split-7-5">
+      <div>
+        <div class="kicker">Traditional &amp; local search</div>
+        <h1 id="seo-h1">SEO for tax attorneys.</h1>
+        <p class="hero-lead">
+          Build commercial practice pages around the federal IRS and state tax disputes your firm actually wants to represent.
+        </p>
+        <p class="prose-note">
+          Tax controversy search does not work like neighborhood personal injury SEO. Federal IRS practice crosses state lines under Circular 230 and U.S. Tax Court admission, while state revenue disputes and local map visibility depend on state licensure and verified physical offices.
+        </p>
+        <div class="action-group">
+          <a class="btn-primary" href="${SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
+          <a class="text-link" href="/video-content/">See how partner video supports SEO &rarr;</a>
         </div>
-
-        <aside class="sheet-card slate-top" aria-label="Search architecture principles">
-          <span class="mono-tag" style="margin-bottom:12px;">Search Engineering Standards</span>
-          <h3>What We Build (And Refuse to Build)</h3>
-          <ul class="check-list" style="margin-top:14px;">
-            <li><strong>Dedicated dispute pages:</strong> Distinct pages for payroll tax (&sect; 6672), civil/eggshell audits, IRS Appeals, Tax Court, and state DOR disputes.</li>
-            <li><strong>Verified attorney credentials:</strong> Bar admissions, U.S. Tax Court bar status, LL.M. credentials, and prior government experience clearly tied to authorship.</li>
-            <li><strong>Eligible local visibility only:</strong> Real office Google Business Profile optimization where your firm staffs a legitimate office. Zero fake suites or doorway city pages.</li>
-          </ul>
-        </aside>
       </div>
+
+      <aside class="editorial-excerpt" aria-label="Search measurement discipline">
+        <div class="excerpt-label">How we measure search work</div>
+        <p style="font-size:0.95rem;color:var(--ink);margin-bottom:12px;">
+          <strong>Rankings and impressions are diagnostics. Qualified controversy inquiries are the metric.</strong>
+        </p>
+        <p class="excerpt-annotation">
+          A generic article on IRS refund delays can bring thousands of visits and zero legal clients. We track commercial visibility on priority dispute pages and reconcile organic inquiries through <a href="/intake-tracking/">Intake Tracking</a>.
+        </p>
+      </aside>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="seo-architecture-heading">
+  <!-- THREE-LAYER ARCHITECTURE -->
+  <section class="band band-surface" aria-labelledby="seo-layers-heading">
     <div class="wrap">
-      <div class="section-header">
-        <div class="eyebrow">Service-Page Architecture</div>
-        <h2 id="seo-architecture-heading">Separating federal IRS controversy authority from state and local tax intent.</h2>
-        <p>
-          Most law firm websites lump every tax problem onto a single &ldquo;Tax Resolution&rdquo; page, then publish dozens of thin blog posts defining IRS form numbers. That structure fails to rank for competitive commercial searches and attracts DIY callers. We rebuild site architecture around three layers.
+      <h2 id="seo-layers-heading">Three-layer search architecture for tax law firms.</h2>
+      <p class="prose-note" style="margin-bottom:32px;">
+        Lumping every tax problem onto one &ldquo;Tax Resolution&rdquo; page fails to rank for specific dispute searches and pulls low-balance callers. We separate your site into distinct commercial layers.
+      </p>
+
+      <ol class="ruled-list">
+        <li class="ruled-row-numbered">
+          <span class="row-num">01</span>
+          <h3 class="row-title">Matter-specific federal IRS pages</h3>
+          <p class="row-body">
+            Dedicated pages for Trust Fund Recovery Penalty defense (&sect; 6672), business and high-net-worth civil examinations, Collection Due Process hearings, U.S. Tax Court petitions, and eggshell or criminal tax referrals.
+          </p>
+        </li>
+        <li class="ruled-row-numbered">
+          <span class="row-num">02</span>
+          <h3 class="row-title">State Department of Revenue dispute pages</h3>
+          <p class="row-body">
+            Separate pages for the state tax agencies where your attorneys hold bar admission and handle audits, such as state residency exams, sales and use tax assessments, and responsible-officer penalties.
+          </p>
+        </li>
+        <li class="ruled-row-numbered">
+          <span class="row-num">03</span>
+          <h3 class="row-title">Verified attorney credentials &amp; eligible local visibility</h3>
+          <p class="row-body">
+            Explicit bar admissions, U.S. Tax Court bar status, LL.M. degrees, and prior government service tied to page authorship, paired with clean Google Business Profile management only where your firm staffs a real physical office (never fake suites or doorway city pages).
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- VIDEO PLACEMENT & AI BRIDGE -->
+  <section class="band" aria-labelledby="seo-video-heading">
+    <div class="wrap split-6-6">
+      <div>
+        <h2 id="seo-video-heading" style="font-size:clamp(1.65rem,2.6vw,2.25rem);">Where reviewed video and transcripts fit on practice pages.</h2>
+        <p class="prose-note">
+          Ranking a commercial tax page gets the click; showing how your partner evaluates the dispute earns the consultation. Embedding approved <a href="/video-content/">Video Content</a> and structured Q&amp;A transcripts directly on priority practice pages replaces generic freelance copy with your firm&rsquo;s actual issue-spotting reasoning.
         </p>
       </div>
 
-      <div class="grid-3">
-        <article class="sheet-card accent-top">
-          <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--vermilion);margin-bottom:8px;">LAYER 01 &middot; FEDERAL DISPUTES</div>
-          <h3>Matter-Specific IRS Pages</h3>
-          <p style="font-size:0.9rem;">
-            Dedicated commercial pages for Trust Fund Recovery Penalty defense, corporate and partnership examinations, Collection Due Process hearings, Offers in Compromise where legally viable, and criminal/eggshell tax representation.
-          </p>
-        </article>
-
-        <article class="sheet-card accent-top">
-          <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--vermilion);margin-bottom:8px;">LAYER 02 &middot; STATE CONTROVERSY</div>
-          <h3>State Revenue Agency Pages</h3>
-          <p style="font-size:0.9rem;">
-            Focused pages for the exact state tax agencies where your attorneys hold licensure and handle audits, such as state residency investigations, sales and use tax assessments, and responsible-officer penalties.
-          </p>
-        </article>
-
-        <article class="sheet-card accent-top">
-          <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--vermilion);margin-bottom:8px;">LAYER 03 &middot; ELIGIBLE LOCAL PACK</div>
-          <h3>Verified Office &amp; Attorney Entities</h3>
-          <p style="font-size:0.9rem;">
-            Clean Google Business Profile management, truthful JSON-LD attorney schema, and bar/directory consistency for firms with eligible physical offices, without fabricated virtual-office listings.
-          </p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section-paper-warm" aria-labelledby="video-seo-heading">
-    <div class="wrap">
-      <div class="section-header-split">
-        <div>
-          <div class="eyebrow">Video + Practice Page Integration</div>
-          <h2 id="video-seo-heading">Where reviewed partner videos and transcripts strengthen organic pages.</h2>
-        </div>
-        <div>
-          <p>
-            Ranking a tax attorney page is half the job; convincing a skeptical business owner or CFO to submit their information is the other half. Embedding approved <a href="/video-content/">Video Content</a> directly on commercial practice pages solves both problems at once.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="sheet-card">
-          <h3>Substantive Firsthand Proof on the Page</h3>
-          <p style="font-size:0.92rem;">
-            Instead of generic copy written by a generalist freelancer, each priority practice page features a lightweight, non-autoplay video of your attorney walking through how the firm evaluates that specific dispute, paired with structured Q&amp;A sections derived from the partner-approved transcript.
-          </p>
-        </div>
-        <div class="sheet-card">
-          <h3>How Traditional Search Connects to AI Visibility</h3>
-          <p style="font-size:0.92rem;">
-            Clean HTML structure, explicit attorney credential markup, and reviewed Q&amp;A transcripts also help AI assistants cite your firm accurately when prospects ask conversational questions. We cover assistant prompt testing and citation tracking in detail on our standalone <a href="/ai-visibility/">AI Visibility for Tax Attorneys</a> page.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="seo-measurement-heading">
-    <div class="wrap">
-      <div class="section-header">
-        <div class="eyebrow">Search Quality &amp; Measurement</div>
-        <h2 id="seo-measurement-heading">Impressions and rankings are diagnostics. Qualified inquiries are the metric.</h2>
-        <p>
-          A blog post about IRS refund delays can generate 10,000 Search Console clicks and zero viable legal clients. We track non-branded commercial visibility on priority practice pages and connect organic landing sessions to <a href="/intake-tracking/">Intake Tracking</a> so your firm sees which pages produce qualified controversy consultations.
+      <div>
+        <h2 style="font-size:clamp(1.65rem,2.6vw,2.25rem);">Traditional search versus AI visibility.</h2>
+        <p class="prose-note">
+          This page covers organic Google rankings and eligible local pack visibility. Clean page structure, verified attorney bios, and reviewed transcripts also give AI assistants attributable facts when prospective clients ask conversational hiring prompts. See our standalone <a href="/ai-visibility/">AI Visibility for Tax Attorneys</a> page for how we test and track assistant recommendations.
         </p>
       </div>
-
-      ${renderMatterScreeningMatrix()}
     </div>
   </section>
 
   ${renderRelatedServices('/seo/')}
 
   ${renderClosingCta({
-    eyebrow: 'Search Architecture + Partner Video',
-    heading: 'See which practice pages your firm should build or upgrade first.',
-    body: 'Share your firm website and priority IRS or state tax matters. On our fit call, we review gaps in your current practice-page structure and show how Month 1 video and search work fit together.',
+    heading: 'See which practice pages your firm should upgrade first.',
+    body: 'Send over your firm website and priority IRS or state tax matters. On a 25-minute working call, we walk through gaps in your current page structure and show how Month 1 video and SEO fit together.',
   })}
   `;
 
@@ -141,7 +102,7 @@ export function renderSeoPage() {
     pathname: '/seo/',
     title: 'SEO for Tax Attorneys & Tax Law Firms | Bidview',
     description:
-      'Practice-page architecture, verified attorney credentials, local office visibility, and consultation-level SEO measurement for independent U.S. tax law firms.',
+      'Service-page architecture, verified attorney credentials, eligible local office visibility, and consultation-level SEO measurement for independent U.S. tax law firms.',
     bodyHtml,
   });
 }

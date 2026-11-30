@@ -1,7 +1,6 @@
 import { SITE } from '../config/site.mjs';
 import {
   escapeHtml,
-  renderBreadcrumb,
   renderLayout,
 } from '../components/layout.mjs';
 
@@ -25,39 +24,34 @@ const BOTTLENECK_OPTIONS = [
 
 export function renderContactPage() {
   const bodyHtml = `
-  <section class="page-hero" aria-labelledby="contact-h1">
+  <section class="interior-hero" aria-labelledby="contact-h1">
     <div class="wrap">
-      ${renderBreadcrumb([
-        { label: 'Home', href: '/' },
-        { label: 'Contact' },
-      ])}
-      <div style="max-width:780px;">
-        <div class="eyebrow">Start a Working Conversation</div>
+      <div style="max-width:740px;">
+        <div class="kicker">Working conversation</div>
         <h1 id="contact-h1">Talk to Bidview about your firm.</h1>
-        <p class="lead">
-          Tell us where your firm practices and which tax controversy matters you want more of.
+        <p class="hero-lead">
+          Share your firm website and the tax controversy matters your partners want more of.
         </p>
-        <p class="subhead">
-          We review your current practice pages, search footprint, and video presence before our call so we can agree on one priority matter type and walk through a concrete Month 1 plan. No generic free audit gate and no multi-step sales script.
+        <p class="prose-note">
+          Ahead of a 25-minute fit call, we inspect your practice pages, video presence, and AI assistant visibility so we can agree on one priority matter type and review an example Month 1 plan. No generic free audit gate.
         </p>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="intake-form-heading">
-    <div class="wrap contact-layout">
-      <div class="sheet-card slate-top">
-        <div class="b2b-warning-banner" role="note" aria-label="Law firm marketing notice">
-          <strong>For Law Firms Seeking Marketing Services Only</strong>
+  <section class="band band-surface" aria-labelledby="intake-form-heading">
+    <div class="wrap split-7-5">
+      <div>
+        <div class="b2b-notice" role="note" aria-label="Law firm marketing notice">
+          <strong>For law firms seeking marketing services only (not a law firm)</strong>
           <p>
-            Tax Attorney Marketing is operated by Bidview Marketing, a B2B marketing agency. We are not a law firm and cannot help individuals with IRS or state tax problems. Do not submit tax notices, Social Security numbers, EINs, case narratives, or confidential client records.
+            Tax Attorney Marketing is operated by Bidview Marketing, a B2B marketing agency. We cannot assist taxpayers with IRS or state tax disputes. Do not submit tax notices, Social Security numbers, EINs, case narratives, or confidential client records.
           </p>
         </div>
 
-        <h2 id="intake-form-heading" style="font-size:1.65rem;margin-bottom:20px;">Firm Inquiry Details</h2>
+        <h2 id="intake-form-heading" style="font-size:1.6rem;margin-bottom:20px;">Firm inquiry</h2>
 
         <form id="firm-contact-form" class="intake-form" method="post" action="/api/contact" novalidate>
-          <!-- Honeypot field for automated spam traps -->
           <div class="hp-trap" aria-hidden="true">
             <label for="fax_number">Leave this field blank</label>
             <input type="text" id="fax_number" name="fax_number" tabindex="-1" autocomplete="off" />
@@ -74,30 +68,30 @@ export function renderContactPage() {
 
           <div class="field-row">
             <div class="field-group">
-              <label class="field-label" for="contactName">Your Name &amp; Role <span class="req" aria-hidden="true">*</span></label>
-              <input class="text-input" type="text" id="contactName" name="contactName" required maxlength="120" autocomplete="name" placeholder="e.g., Jordan Ellis, Managing Partner" />
+              <label class="field-label" for="contactName">Your name &amp; role <span class="req" aria-hidden="true">*</span></label>
+              <input class="text-input" type="text" id="contactName" name="contactName" required maxlength="120" autocomplete="name" placeholder="Jordan Ellis, Managing Partner" />
             </div>
 
             <div class="field-group">
-              <label class="field-label" for="workEmail">Work Email <span class="req" aria-hidden="true">*</span></label>
+              <label class="field-label" for="workEmail">Work email <span class="req" aria-hidden="true">*</span></label>
               <input class="text-input" type="email" id="workEmail" name="workEmail" required maxlength="254" autocomplete="email" placeholder="partner@yourtaxlawfirm.com" />
             </div>
           </div>
 
           <div class="field-row">
             <div class="field-group">
-              <label class="field-label" for="firmName">Law Firm Name <span class="req" aria-hidden="true">*</span></label>
-              <input class="text-input" type="text" id="firmName" name="firmName" required maxlength="160" autocomplete="organization" placeholder="e.g., Ellis &amp; Vance Tax Law PLLC" />
+              <label class="field-label" for="firmName">Law firm name <span class="req" aria-hidden="true">*</span></label>
+              <input class="text-input" type="text" id="firmName" name="firmName" required maxlength="160" autocomplete="organization" placeholder="Ellis &amp; Vance Tax Law PLLC" />
             </div>
 
             <div class="field-group">
-              <label class="field-label" for="firmWebsite">Firm Website <span class="req" aria-hidden="true">*</span></label>
+              <label class="field-label" for="firmWebsite">Firm website <span class="req" aria-hidden="true">*</span></label>
               <input class="text-input" type="url" id="firmWebsite" name="firmWebsite" required maxlength="240" autocomplete="url" placeholder="https://yourtaxlawfirm.com" />
             </div>
           </div>
 
           <fieldset style="border:0;padding:0;margin:0;" class="field-group">
-            <legend class="field-label" style="margin-bottom:6px;">Priority Matter Types Your Firm Wants More Of <span style="font-weight:400;color:var(--muted);">(optional)</span></legend>
+            <legend class="field-label" style="margin-bottom:6px;">Priority matter types <span style="font-weight:400;color:var(--muted);">(optional)</span></legend>
             <div class="matter-chips">
               ${MATTER_OPTIONS.map(
                 (matter, idx) => `
@@ -110,7 +104,7 @@ export function renderContactPage() {
           </fieldset>
 
           <div class="field-group">
-            <label class="field-label" for="bottleneck">Primary Marketing Problem <span style="font-weight:400;color:var(--muted);">(optional)</span></label>
+            <label class="field-label" for="bottleneck">Primary marketing problem <span style="font-weight:400;color:var(--muted);">(optional)</span></label>
             <select class="select-input" id="bottleneck" name="bottleneck">
               ${BOTTLENECK_OPTIONS.map(
                 (opt) => `<option value="${escapeHtml(opt.value)}">${escapeHtml(opt.label)}</option>`
@@ -119,42 +113,31 @@ export function renderContactPage() {
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="problemNote">Short Context for Our Call <span style="font-weight:400;color:var(--muted);">(optional, max 600 chars)</span></label>
-            <span class="field-hint">Share active jurisdictions, approximate partner count, or what you want to fix first. Do not include taxpayer names, SSNs, EINs, or confidential matter facts.</span>
-            <textarea class="textarea-input" id="problemNote" name="problemNote" maxlength="600" placeholder="e.g., Two-partner controversy firm in Chicago &amp; Milwaukee. Strong CPA referrals, looking to grow § 6672 payroll defense and state audit inquiries."></textarea>
+            <label class="field-label" for="problemNote">Short context for our call <span style="font-weight:400;color:var(--muted);">(optional, max 600 chars)</span></label>
+            <span class="field-hint">Share active jurisdictions, partner count, or what you want to solve first. Exclude taxpayer names, SSNs, EINs, or client facts.</span>
+            <textarea class="textarea-input" id="problemNote" name="problemNote" maxlength="600" placeholder="Two-partner controversy firm in Houston and Austin looking to grow § 6672 payroll defense and audit consultations."></textarea>
           </div>
 
           <div id="form-status" class="form-status" role="status" aria-live="polite" hidden></div>
 
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
-            <button type="submit" class="btn btn-primary" id="contact-submit-btn">
-              <span>Submit Firm Inquiry</span>
-            </button>
-            <span style="font-size:0.79rem;color:var(--muted);">
-              Reviewed directly by Bidview leadership. See our <a href="/privacy/">Privacy Notice</a>.
-            </span>
+          <div class="action-group" style="margin-top:4px;">
+            <button type="submit" class="btn-primary" id="contact-submit-btn">Submit Firm Inquiry</button>
+            <span class="sample-caption">Reviewed directly by Bidview leadership. See our <a href="/privacy/">Privacy Notice</a>.</span>
           </div>
         </form>
       </div>
 
-      <aside style="display:grid;gap:22px;">
-        <div class="sheet-card accent-top">
-          <span class="mono-tag specimen" style="margin-bottom:10px;">What Happens Next</span>
-          <h3>How the 25-Minute Fit Call Works</h3>
-          <ol class="check-list" style="margin-top:14px;">
-            <li><strong>Pre-call review:</strong> We inspect your current practice pages, YouTube/video footprint, and AI assistant responses for your primary dispute types.</li>
-            <li><strong>Pick one priority matter:</strong> Together we agree on the single highest-value controversy area to build around first.</li>
-            <li><strong>Inspect a Month 1 plan:</strong> You see example partner interview prompts, target page updates, and how consultation tracking connects to your intake flow.</li>
-            <li><strong>Written commercial scope:</strong> If both sides see a strong fit, we confirm production cadence, revision limits, ownership terms, and monthly fee in writing.</li>
-          </ol>
-        </div>
-
-        <div class="sheet-card">
-          <h4>Operator Disclosure</h4>
-          <p style="font-size:0.88rem;">
-            Tax Attorney Marketing is operated by <a href="${escapeHtml(SITE.operatorUrl)}">Bidview Marketing</a>. We work exclusively with business owners, managing partners, and marketing leaders at professional firms.
-          </p>
-        </div>
+      <aside class="editorial-excerpt" aria-label="What happens on the fit call">
+        <div class="excerpt-label">What happens after you submit</div>
+        <ol class="editorial-list" style="margin-top:0;">
+          <li><strong>Pre-call review:</strong> Cameron and the Bidview search team inspect your current dispute pages, video footprint, and assistant visibility.</li>
+          <li><strong>Agree on one priority matter:</strong> On a 25-minute call, we pick the single highest-value controversy area to build around first.</li>
+          <li><strong>Review an example Month 1 plan:</strong> Inspect proposed interview prompts, practice-page updates, and consultation tracking setup.</li>
+          <li><strong>Written scope before signature:</strong> Production cadence, revision limits, ownership terms, and monthly fee are confirmed in writing.</li>
+        </ol>
+        <p class="excerpt-annotation" style="margin-top:16px;">
+          Operated by <a href="${escapeHtml(SITE.operatorUrl)}">Bidview Marketing</a>. B2B inquiries from licensed law firms only.
+        </p>
       </aside>
     </div>
   </section>

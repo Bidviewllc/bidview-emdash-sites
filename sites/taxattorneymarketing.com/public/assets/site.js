@@ -81,6 +81,13 @@
       mobileDrawer.setAttribute('data-open', open ? 'false' : 'true');
       mobileToggle.setAttribute('aria-expanded', open ? 'false' : 'true');
     });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && mobileDrawer.getAttribute('data-open') === 'true') {
+        mobileDrawer.setAttribute('data-open', 'false');
+        mobileToggle.setAttribute('aria-expanded', 'false');
+        mobileToggle.focus();
+      }
+    });
   }
 
   // 4. Interactive Hero Exhibit Tabs (Click + Arrow Keys)

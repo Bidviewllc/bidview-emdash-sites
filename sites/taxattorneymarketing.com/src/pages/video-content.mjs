@@ -1,163 +1,126 @@
 import { SITE } from '../config/site.mjs';
 import {
-  escapeHtml,
-  renderBreadcrumb,
   renderClosingCta,
   renderLayout,
   renderRelatedServices,
 } from '../components/layout.mjs';
-import { renderVideoStoryboardExhibit } from '../components/exhibits.mjs';
+import { renderVideoStoryboard } from '../components/exhibits.mjs';
 
 export function renderVideoContentPage() {
   const bodyHtml = `
-  <section class="page-hero" aria-labelledby="video-h1">
+  <section class="interior-hero" aria-labelledby="video-h1">
+    <div class="wrap split-7-5">
+      <div>
+        <div class="kicker">Flagship service</div>
+        <h1 id="video-h1">Video marketing for tax attorneys.</h1>
+        <p class="hero-lead">
+          Roughly 45 minutes of guided partner conversation a month, turned into approved video and practice-page authority.
+        </p>
+        <p class="prose-note">
+          Partners at tax controversy firms rarely struggle to explain an audit or collection notice across a conference table. They stall when asked to write scripts or manage freelance editors. Bidview prepares the questions, directs the remote recording, edits the batch, and publishes only after your attorney signs off.
+        </p>
+        <div class="action-group">
+          <a class="btn-primary" href="${SITE.contactPath}">Discuss video and marketing for your firm</a>
+          <a class="text-link" href="/#offer">See the full monthly program &rarr;</a>
+        </div>
+      </div>
+
+      <aside class="editorial-excerpt" aria-label="Partner time and approval rules">
+        <div class="excerpt-label">Partner time &amp; publication approval gate</div>
+        <p style="font-size:0.95rem;color:var(--ink);margin-bottom:12px;">
+          <strong>Nothing goes live without written attorney approval.</strong> Your firm reviews one consolidated batch containing the flagship cut, short clips, captions, and companion page text.
+        </p>
+        <p class="excerpt-annotation">
+          Real attorney voice and likeness only. We never synthesize voices or avatars, never disclose identifiable client matter facts, never invent endorsements, and frame every explanation as educational commentary rather than individual legal advice.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- PARTNER TIME & DIVISION OF WORK FIRST -->
+  <section class="band band-surface" aria-labelledby="partner-role-heading">
     <div class="wrap">
-      ${renderBreadcrumb([
-        { label: 'Home', href: '/' },
-        { label: 'Video Content' },
-      ])}
-      <div class="page-hero-grid">
-        <div>
-          <div class="eyebrow">Flagship Capability &middot; 01</div>
-          <h1 id="video-h1">Video marketing for tax attorneys.</h1>
-          <p class="lead">
-            Put your partners&rsquo; real issue-spotting judgment on camera without turning content production into a second job.
-          </p>
-          <p class="subhead">
-            Bidview researches the questions business owners, taxpayers, and referring CPAs actually ask, guides a ~45-minute remote interview, edits long-form and short-form cuts, prepares captions and reviewed transcripts, and places the finished work onto your priority practice pages.
-          </p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="${SITE.contactPath}">Discuss video and marketing for your firm</a>
-            <a class="btn btn-secondary" href="/#offer">See the integrated program</a>
-          </div>
+      <h2 id="partner-role-heading">What your attorney does versus what Bidview handles.</h2>
+      <div class="passage-pair" style="margin-top:28px;">
+        <div class="passage-col">
+          <h3 style="font-size:1.3rem;margin-bottom:6px;">Your firm&rsquo;s commitment (~45 minutes + review)</h3>
+          <ul class="editorial-list">
+            <li><strong>Choose priority dispute types:</strong> Point us at the IRS or state tax matters your partners want more of each quarter.</li>
+            <li><strong>Speak naturally in one guided session:</strong> Answer real prospect questions in your own words without memorizing a script.</li>
+            <li><strong>Approve accuracy and disclaimers:</strong> Sign off on legal precision and state bar advertising compliance before anything publishes.</li>
+          </ul>
         </div>
 
-        <aside class="sheet-card accent-top" aria-label="Bar-aware editorial guardrails">
-          <span class="mono-tag specimen" style="margin-bottom:12px;">Editorial &amp; Bar Rule Guardrails</span>
-          <h3>Authentic Partner Judgment Only</h3>
-          <ul class="check-list" style="margin-top:14px;">
-            <li><strong>Mandatory partner sign-off:</strong> Nothing publishes to YouTube, social channels, or your website without written attorney approval.</li>
-            <li><strong>Zero synthetic voice or likeness:</strong> We never clone an attorney&rsquo;s voice, generate AI avatars, or fabricate case stories.</li>
-            <li><strong>Traceable claims:</strong> Every substantive statement on the companion page traces back to the approved interview or verified firm source.</li>
-            <li><strong>Privilege &amp; Rule 7.1 discipline:</strong> Zero client-identifying matter facts, zero individual legal advice, and zero uncertified &ldquo;specialist&rdquo; claims.</li>
+        <div class="passage-col">
+          <h3 style="font-size:1.3rem;margin-bottom:6px;">Bidview&rsquo;s production &amp; placement work</h3>
+          <ul class="editorial-list">
+            <li><strong>Question research:</strong> Pull actual search queries, AI assistant prompts, and intake questions around your priority matters.</li>
+            <li><strong>Editing, captions &amp; reviewed transcript:</strong> Cut the flagship YouTube video and short clips with accurate IRC and procedural captions.</li>
+            <li><strong>Practice-page integration:</strong> Embed lightweight non-autoplay video and structured Q&amp;A copy onto your commercial pages and track inquiries.</li>
           </ul>
-        </aside>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="video-process-heading">
-    <div class="wrap">
-      <div class="section-header">
-        <div class="eyebrow">End-to-End Production Workflow</div>
-        <h2 id="video-process-heading">How a 45-minute guided interview becomes a full monthly asset batch.</h2>
-        <p>
-          Tax controversy partners rarely struggle to explain an audit or collection issue across a conference table. They stall when asked to write scripts or manage freelance editors. Our workflow extracts what you already explain to prospective clients every week.
+  <!-- ILLUSTRATIVE STORYBOARD SPECIMEN -->
+  <section class="band" aria-labelledby="storyboard-heading">
+    <div class="wrap split-5-7">
+      <div>
+        <div class="kicker">Example monthly batch</div>
+        <h2 id="storyboard-heading">How one audit question becomes three working assets.</h2>
+        <p class="prose-note">
+          Every substantive claim on the companion page traces directly back to the recorded interview or an approved firm source. Video views are reported as reach diagnostics, while <a href="/intake-tracking/">Intake Tracking</a> measures whether visitors turn into held consultations.
         </p>
       </div>
 
-      <ol class="step-list">
-        <li class="step-item">
-          <div class="step-num">01</div>
-          <div>
-            <h3>Select Questions High-Value Prospects Actually Ask</h3>
-            <p>
-              Before each recording session, Bidview maps real search queries, AI assistant prompts, and intake questions tied to the disputes you want, such as Form 4180 payroll interviews, 30-day Collection Due Process deadlines, Eggshell audit indicators, or state residency audits. You review short talking-point prompts rather than memorizing a teleprompter script.
-            </p>
-          </div>
+      ${renderVideoStoryboard()}
+    </div>
+  </section>
+
+  <!-- STEP-BY-STEP PRODUCTION SEQUENCE -->
+  <section class="band band-surface" aria-labelledby="workflow-steps-heading">
+    <div class="wrap">
+      <h2 id="workflow-steps-heading">The monthly recording and publishing workflow.</h2>
+      <ol class="ruled-list" style="margin-top:28px;">
+        <li class="ruled-row-numbered">
+          <span class="row-num">01</span>
+          <h3 class="row-title">Select real buyer and referral questions</h3>
+          <p class="row-body">
+            We map questions prospects ask before hiring counsel on payroll tax assessments, civil and eggshell audits, Collection Due Process hearings, Tax Court petitions, and state revenue audits.
+          </p>
         </li>
-        <li class="step-item">
-          <div class="step-num">02</div>
-          <div>
-            <h3>Record the Attorney&rsquo;s Answers in Their Own Words</h3>
-            <p>
-              A producer guides your attorney through a structured remote session targeting roughly 45 minutes per cycle. We check framing, audio clarity, and follow-up questions in real time so your attorney speaks naturally about how they evaluate a notice, what documents they request first, and when a common tactic backfires.
-            </p>
-          </div>
+        <li class="ruled-row-numbered">
+          <span class="row-num">02</span>
+          <h3 class="row-title">Record a guided remote interview</h3>
+          <p class="row-body">
+            A producer checks framing and audio, then interviews your attorney on what facts they request first and why the answers change strategy.
+          </p>
         </li>
-        <li class="step-item">
-          <div class="step-num">03</div>
-          <div>
-            <h3>Edit Long-Form YouTube Video, Short Clips, Captions, and Transcript</h3>
-            <p>
-              Bidview edits the approved conversation into a flagship horizontal YouTube video and short vertical excerpts, generates accurate legal terminology captions (IRC sections, notice numbers, Tax Court procedures), and prepares a clean, readable transcript stripped of filler words while preserving the attorney&rsquo;s exact legal meaning.
-            </p>
-          </div>
+        <li class="ruled-row-numbered">
+          <span class="row-num">03</span>
+          <h3 class="row-title">Edit, caption, and submit one consolidated review</h3>
+          <p class="row-body">
+            AI assists internally with raw transcription and rough cuts; human editors verify legal terminology and package the flagship video, clips, captions, and transcript for your attorney&rsquo;s sign-off.
+          </p>
         </li>
-        <li class="step-item">
-          <div class="step-num">04</div>
-          <div>
-            <h3>Consolidated Attorney Approval Before Anything Publishes</h3>
-            <p>
-              Your firm receives one organized review batch containing the flagship cut, short clips, captions, titles, disclaimers, and practice-page excerpt. Nothing goes live until the designated partner approves accuracy and compliance. Revision limits and turnaround windows are defined clearly in your engagement scope.
-            </p>
-          </div>
-        </li>
-        <li class="step-item">
-          <div class="step-num">05</div>
-          <div>
-            <h3>Publish to YouTube &amp; Embed Directly on Priority Practice Pages</h3>
-            <p>
-              Approved videos publish with lightweight, non-autoplay players, full captions, and accessible transcripts directly on your core <a href="/seo/">SEO practice pages</a>, strengthening conversion for visitors from traditional search, <a href="/ai-visibility/">AI visibility</a> citations, and CPA referrals, with inquiries reconciled through <a href="/intake-tracking/">Intake Tracking</a>.
-            </p>
-          </div>
+        <li class="ruled-row-numbered">
+          <span class="row-num">04</span>
+          <h3 class="row-title">Publish to YouTube and priority practice pages</h3>
+          <p class="row-body">
+            Approved videos go live with captions and accessible transcripts on your <a href="/seo/">SEO practice pages</a>, supporting both human conversion and accurate <a href="/ai-visibility/">AI visibility</a> citations.
+          </p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <section class="section section-paper-warm" aria-labelledby="storyboard-heading">
-    <div class="wrap">
-      <div class="section-header">
-        <div class="eyebrow">Published Asset Structure</div>
-        <h2 id="storyboard-heading">Example: Turning one audit-defense question into multi-surface proof.</h2>
-        <p>
-          Below is a clearly labeled editorial storyboard illustrating how a single tax controversy prompt translates into long-form video, short clips, and practice-page copy without disclosing client facts or promising outcomes.
-        </p>
-      </div>
-
-      ${renderVideoStoryboardExhibit()}
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="roles-heading">
-    <div class="wrap">
-      <div class="section-header">
-        <div class="eyebrow">Clear Accountability</div>
-        <h2 id="roles-heading">Division of responsibility between your firm and Bidview.</h2>
-      </div>
-
-      <div class="grid-2">
-        <div class="sheet-card">
-          <h3>Your Firm&rsquo;s Role</h3>
-          <ul class="check-list" style="margin-top:14px;">
-            <li>Designate which tax controversy matters take priority each quarter</li>
-            <li>Bring real attorney perspective to one guided ~45-minute recording session</li>
-            <li>Verify legal accuracy, state bar disclaimer compliance, and final batch sign-off</li>
-            <li>Retain full ownership of your YouTube channel, website copy, and approved recordings per agreement terms</li>
-          </ul>
-        </div>
-        <div class="sheet-card">
-          <h3>Bidview&rsquo;s Role</h3>
-          <ul class="check-list" style="margin-top:14px;">
-            <li>Research search intent, AI prompts, and intake friction to draft session questions</li>
-            <li>Direct remote recording setup, editing, motion titles, captions, and transcript cleanup</li>
-            <li>Publish approved assets across YouTube, short-form channels, and target practice pages</li>
-            <li>Separate diagnostic video engagement from actual <a href="/intake-tracking/">booked and held consultations</a></li>
-          </ul>
-        </div>
-      </div>
     </div>
   </section>
 
   ${renderRelatedServices('/video-content/')}
 
   ${renderClosingCta({
-    eyebrow: 'Attorney-Led Video + Search',
     heading: 'Discuss video and marketing for your firm.',
-    body: 'Tell us which IRS or state tax disputes your partners want to grow. On our fit call, we will map the first three recording prompts and show how they connect to your practice pages and intake tracking.',
+    body: 'Share the IRS or state tax disputes your partners want to grow. On a 25-minute call, we walk through the first three interview prompts we would record with your firm and how they connect to your practice pages.',
     primaryLabel: 'Discuss video and marketing for your firm',
-    primaryHref: SITE.contactPath,
   })}
   `;
 
@@ -165,7 +128,7 @@ export function renderVideoContentPage() {
     pathname: '/video-content/',
     title: 'Video Marketing for Tax Attorneys | Tax Attorney Marketing by Bidview',
     description:
-      'Turn roughly 45 minutes of guided partner recording into approved YouTube videos, short clips, reviewed transcripts, and higher-converting tax law practice pages.',
+      'Turn roughly 45 minutes of guided partner recording into attorney-approved YouTube videos, short clips, reviewed transcripts, and higher-converting tax law practice pages.',
     bodyHtml,
   });
 }

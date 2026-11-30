@@ -138,6 +138,21 @@ test('all internal links and homepage #offer anchor resolve cleanly', async () =
         assert.match(homeHtml, /id="offer"/);
       }
     }
+
+    // Verify any local <img> exists on disk and declares explicit width + height (preventing CLS)
+    const imgTags = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
+    for (const tag of imgTags) {
+      const srcMatch = tag.match(/\bsrc="([^"]+)"/);
+      assert.ok(srcMatch, `<img> missing src on ${route.pathname}`);
+      const src = srcMatch[1];
+      assert.match(tag, /\bwidth="\d+"/, `<img> missing explicit width on ${route.pathname}`);
+      assert.match(tag, /\bheight="\d+"/, `<img> missing explicit height on ${route.pathname}`);
+      if (src.startsWith('/')) {
+        const diskPath = path.join(PUBLIC_DIR, src);
+        const stat = await fs.stat(diskPath);
+        assert.ok(stat.size > 0, `Image ${src} is empty on ${route.pathname}`);
+      }
+    }
   }
 });
 

@@ -5,30 +5,29 @@ export function renderNotFoundPage() {
   const services = getServiceNavItems();
 
   const bodyHtml = `
-  <section class="section" aria-labelledby="not-found-h1">
-    <div class="wrap" style="max-width:860px;">
-      <div class="eyebrow">HTTP 404 &middot; Route Not Found</div>
+  <section class="band" aria-labelledby="not-found-h1">
+    <div class="wrap">
+      <div class="kicker">404 &middot; Page not found</div>
       <h1 id="not-found-h1">That page does not exist on ${escapeHtml(SITE.shortBrand)}.</h1>
-      <p class="lead">
-        If you followed an old link or mistyped a URL, use the program directory below to reach the right page.
+      <p class="hero-lead">
+        Use the links below to reach the program overview or a specific service page.
       </p>
-      <div class="cta-row" style="margin-bottom:44px;">
-        <a class="btn btn-primary" href="/">Return to Homepage</a>
-        <a class="btn btn-secondary" href="${SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
+      <div class="action-group" style="margin-bottom:44px;">
+        <a class="btn-primary" href="/">Return to homepage</a>
+        <a class="text-link" href="${SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)} &rarr;</a>
       </div>
 
-      <div class="grid-2">
+      <ul class="ruled-list">
         ${services
           .map(
             (s) => `
-          <a class="sheet-card" href="${escapeHtml(s.href)}" style="text-decoration:none;">
-            <span class="mono-tag" style="margin-bottom:8px;">${escapeHtml(s.badge || 'Service Page')}</span>
-            <h2 style="font-size:1.3rem;margin-bottom:6px;">${escapeHtml(s.label)}</h2>
-            <p style="font-size:0.88rem;">${escapeHtml(s.summary)}</p>
-          </a>`
+          <li class="ruled-row">
+            <h2 class="row-title"><a href="${escapeHtml(s.href)}">${escapeHtml(s.label)} &rarr;</a></h2>
+            <p class="row-body">${escapeHtml(s.summary)}</p>
+          </li>`
           )
           .join('')}
-      </div>
+      </ul>
     </div>
   </section>
   `;

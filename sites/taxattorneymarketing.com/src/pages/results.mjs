@@ -1,11 +1,9 @@
 // Gated Results page template.
-// Per PRD: If proof is not approved by launch, publish no placeholder or invented case study
-// and omit the Results page and nav link until proof clears (SITE.features.resultsApproved === false).
+// Kept off the live build and navigation until written client approval is confirmed (SITE.features.resultsApproved === false).
 
 import { SITE } from '../config/site.mjs';
 import {
   escapeHtml,
-  renderBreadcrumb,
   renderClosingCta,
   renderLayout,
 } from '../components/layout.mjs';
@@ -20,27 +18,29 @@ export function renderResultsPage(approvedCases = []) {
   const casesHtml = approvedCases
     .map(
       (item) => `
-      <article class="sheet-card accent-top">
-        <span class="mono-tag verified">${escapeHtml(item.period)} &middot; ${escapeHtml(item.source)}</span>
-        <h2 style="margin-top:12px;">${escapeHtml(item.title)}</h2>
+      <article class="evidence-block">
+        <div class="evidence-header">
+          <h2 class="evidence-title">${escapeHtml(item.title)}</h2>
+          <span class="sample-caption">${escapeHtml(item.period)} &middot; ${escapeHtml(item.source)}</span>
+        </div>
         <p><strong>Business Problem:</strong> ${escapeHtml(item.problem)}</p>
         <p><strong>Baseline:</strong> ${escapeHtml(item.baseline)}</p>
         <p><strong>Intervention:</strong> ${escapeHtml(item.intervention)}</p>
         <p><strong>Metric Definition &amp; Outcome:</strong> ${escapeHtml(item.outcome)}</p>
-        <p><strong>What This Data Does Not Prove:</strong> ${escapeHtml(item.limitations)}</p>
+        <p class="evidence-footnote"><strong>What This Data Does Not Prove:</strong> ${escapeHtml(item.limitations)}</p>
       </article>`
     )
     .join('');
 
   const bodyHtml = `
-  <section class="page-hero" aria-labelledby="results-h1">
+  <section class="interior-hero" aria-labelledby="results-h1">
     <div class="wrap">
-      ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'Results' }])}
+      <div class="kicker">Reviewed case evidence</div>
       <h1 id="results-h1">Tax law marketing results.</h1>
-      <p class="subhead">Reviewed case evidence with explicit baselines, reporting windows, metric definitions, and scope limitations.</p>
+      <p class="prose-note">Reviewed engagements with verified baselines, reporting windows, metric definitions, and explicit scope limitations.</p>
     </div>
   </section>
-  <section class="section">
+  <section class="band band-surface">
     <div class="wrap" style="display:grid;gap:28px;">${casesHtml}</div>
   </section>
   ${renderClosingCta()}

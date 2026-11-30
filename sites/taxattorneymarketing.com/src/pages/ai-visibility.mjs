@@ -1,128 +1,96 @@
 import { SITE } from '../config/site.mjs';
 import {
-  escapeHtml,
-  renderBreadcrumb,
   renderClosingCta,
   renderLayout,
   renderRelatedServices,
 } from '../components/layout.mjs';
-import { renderAiVisibilityAuditExhibit } from '../components/exhibits.mjs';
+import { renderAiVisibilitySampleTable } from '../components/exhibits.mjs';
 
 export function renderAiVisibilityPage() {
   const bodyHtml = `
-  <section class="page-hero" aria-labelledby="ai-h1">
-    <div class="wrap">
-      ${renderBreadcrumb([
-        { label: 'Home', href: '/' },
-        { label: 'AI Visibility for Tax Attorneys' },
-      ])}
-      <div class="page-hero-grid">
-        <div>
-          <div class="eyebrow">AI Visibility, AEO &amp; ChatGPT Visibility &middot; 04</div>
-          <h1 id="ai-h1">AI visibility for tax attorneys.</h1>
-          <p class="lead">
-            See whether AI assistants name your firm accurately when business owners and advisors ask for tax controversy counsel, and fix the gaps holding you back.
-          </p>
-          <p class="subhead">
-            Prospective clients, CFOs, and referring professionals increasingly ask ChatGPT, Google AI Mode, and Perplexity specific questions to shortlist tax attorneys. Instead of selling vague &ldquo;AEO hacks&rdquo; or promising guaranteed citations, Bidview tests fixed controversy prompt sets, audits every source and credential claim, improves the underlying evidence on your site and third-party profiles, and retests under comparable conditions.
-          </p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="${SITE.contactPath}">Talk to Bidview about your firm&rsquo;s AI visibility</a>
-            <a class="btn btn-secondary" href="/video-content/">How reviewed transcripts help</a>
-          </div>
+  <section class="interior-hero" aria-labelledby="ai-h1">
+    <div class="wrap split-7-5">
+      <div>
+        <div class="kicker">AI visibility, AEO &amp; ChatGPT visibility</div>
+        <h1 id="ai-h1">AI visibility for tax attorneys.</h1>
+        <p class="hero-lead">
+          Measure how AI assistants describe your firm when business owners and advisors ask for tax controversy counsel, then improve the evidence they rely on.
+        </p>
+        <p class="prose-note">
+          Whether people call it AI visibility, answer engine optimization (AEO), or ChatGPT visibility, prospective clients and referring professionals increasingly ask assistants to shortlist attorneys for specific IRS and state disputes. We benchmark fixed prompt sets, audit cited sources and credential accuracy, upgrade on-site and third-party evidence, and retest under comparable conditions.
+        </p>
+        <div class="action-group">
+          <a class="btn-primary" href="${SITE.contactPath}">Talk to Bidview about your firm&rsquo;s AI visibility</a>
+          <a class="text-link" href="/video-content/">How reviewed transcripts help &rarr;</a>
         </div>
-
-        <aside class="sheet-card accent-top" aria-label="Sample prompts buyers ask AI assistants">
-          <span class="mono-tag specimen" style="margin-bottom:12px;">Labeled Sample Prompts</span>
-          <h3>Questions Prospective Clients Ask Assistants</h3>
-          <ul class="check-list" style="margin-top:14px;">
-            <li>&ldquo;Who represents businesses in IRS payroll tax disputes in Illinois?&rdquo;</li>
-            <li>&ldquo;Experienced tax controversy attorney for an IRS eggshell audit or civil fraud referral&rdquo;</li>
-            <li>&ldquo;Law firm that handles California FTB residency audits and appeals&rdquo;</li>
-            <li>&ldquo;Difference between hiring a tax resolution company and a tax attorney for a Trust Fund Recovery Penalty&rdquo;</li>
-          </ul>
-        </aside>
       </div>
+
+      <aside class="editorial-excerpt" aria-label="Labeled sample prompts">
+        <div class="excerpt-label">Sample buyer prompts we test (illustrative)</div>
+        <ul class="editorial-list" style="margin-top:0;">
+          <li>&ldquo;Who represents businesses in IRS payroll tax disputes in Illinois?&rdquo;</li>
+          <li>&ldquo;Experienced tax controversy attorney for an IRS eggshell audit or civil fraud referral&rdquo;</li>
+          <li>&ldquo;Law firm that handles California FTB residency audits and appeals&rdquo;</li>
+        </ul>
+      </aside>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="ai-methodology-heading">
-    <div class="wrap">
-      <div class="section-header">
-        <div class="eyebrow">Measurement Methodology</div>
-        <h2 id="ai-methodology-heading">How we test AI visibility, ChatGPT recommendations, and answer accuracy.</h2>
-        <p>
-          LLM answers vary from run to run. A single screenshot of ChatGPT naming a firm proves very little. Whether people call this AI visibility, answer engine optimization (AEO), or ChatGPT visibility, reliable measurement requires disciplined sampling and strict separation between mentions and actual client inquiries.
+  <!-- BENCHMARK METHODOLOGY & SAMPLE REPORT FIRST -->
+  <section class="band band-surface" aria-labelledby="ai-method-heading">
+    <div class="wrap split-5-7">
+      <div>
+        <div class="kicker">Benchmark protocol</div>
+        <h2 id="ai-method-heading">Run fixed prompts more than once, and separate mentions from clients.</h2>
+        <p class="prose-note">
+          Assistant answers vary between runs, so a single screenshot proves little. We run a fixed prompt set multiple times per window and record the date, market, assistant surface, whether your firm was named, which URLs were cited, and any inaccurate claims about your services or bar credentials.
+        </p>
+        <p class="prose-note">
+          We never conflate assistant visibility with revenue: mentions, citations, AI-attributed qualified inquiries (via <a href="/intake-tracking/">Intake Tracking</a>), and retained clients stay in separate columns.
         </p>
       </div>
 
-      <div class="grid-2" style="margin-bottom:32px;">
-        <div class="sheet-card">
-          <h3>1. Multi-Run Fixed Prompt Protocol</h3>
-          <p style="font-size:0.91rem;">
-            We agree with your partners on a fixed prompt set tied to your priority federal and state matters and target markets. Each prompt is executed multiple times per reporting window across major assistant surfaces, recording the date, geographic context, assistant surface, whether your firm was named, which third-party or on-site URLs were cited, and any inaccurate statements about your attorneys&rsquo; services, bar admissions, or credentials.
-          </p>
-        </div>
-
-        <div class="sheet-card">
-          <h3>2. Separate Diagnostic Visibility From Consultation Outcomes</h3>
-          <p style="font-size:0.91rem;">
-            We never lump assistant mentions together with revenue. Our reporting keeps four metrics in separate columns: (a) prompt mentions, (b) explicit source citations, (c) AI-attributed qualified inquiries captured via <a href="/intake-tracking/">Intake Tracking</a>, and (d) retained clients where reported by your firm.
-          </p>
-        </div>
-      </div>
-
-      ${renderAiVisibilityAuditExhibit()}
+      ${renderAiVisibilitySampleTable()}
     </div>
   </section>
 
-  <section class="section section-paper-warm" aria-labelledby="ai-remediation-heading">
+  <!-- WHAT BIDVIEW IMPROVES -->
+  <section class="band" aria-labelledby="ai-fixes-heading">
     <div class="wrap">
-      <div class="section-header-split">
-        <div>
-          <div class="eyebrow">Evidence &amp; Entity Remediation</div>
-          <h2 id="ai-remediation-heading">What Bidview improves between benchmark and retest.</h2>
-        </div>
-        <div>
-          <p>
-            AI assistants synthesize answers from clear practice-area pages, structured attorney bios, reviewed transcripts, and authoritative legal directories. We strengthen those factual inputs without promising guaranteed AI citations.
-          </p>
-        </div>
-      </div>
+      <h2 id="ai-fixes-heading">What Bidview improves between benchmark and retest.</h2>
+      <p class="prose-note" style="margin-bottom:32px;">
+        No ethical agency can promise guaranteed AI citations. What we control is the clarity, specificity, and consistency of the public record assistants read.
+      </p>
 
-      <div class="grid-3">
-        <article class="sheet-card">
-          <h4>Attorney Bios &amp; Credential Clarity</h4>
-          <p style="font-size:0.89rem;">
-            Clarify state bar admissions, U.S. Tax Court admission, LL.M. in Taxation degrees, prior IRS/DOJ roles, and exact dispute scope in both visible bio copy and truthful JSON-LD structured data.
+      <ul class="ruled-list">
+        <li class="ruled-row">
+          <h3 class="row-title">Attorney bios &amp; credential clarity</h3>
+          <p class="row-body">
+            Make state bar admissions, U.S. Tax Court admission, LL.M. in Taxation credentials, prior IRS or DOJ experience, and exact dispute scope unambiguous in both visible bio prose and truthful structured data.
           </p>
-        </article>
-
-        <article class="sheet-card">
-          <h4>Practice Pages + Reviewed Transcripts</h4>
-          <p style="font-size:0.89rem;">
-            Publish partner-approved <a href="/video-content/">video transcripts</a> and structured Q&amp;A sections on dedicated <a href="/seo/">controversy pages</a> so assistants find specific, attributable explanations tied to named counsel.
+        </li>
+        <li class="ruled-row">
+          <h3 class="row-title">Practice pages + reviewed transcripts</h3>
+          <p class="row-body">
+            Publish partner-approved <a href="/video-content/">video transcripts</a> and specific Q&amp;A sections on dedicated <a href="/seo/">controversy pages</a> so assistants can attribute nuanced procedural explanations directly to named counsel.
           </p>
-        </article>
-
-        <article class="sheet-card">
-          <h4>Third-Party References &amp; Error Correction</h4>
-          <p style="font-size:0.89rem;">
-            Audit bar directories, legal profiles, podcast/article bios, and business listings that assistants cite, correcting outdated descriptions (such as directories misclassifying a tax law firm as a retail CPA preparer) before retesting the same prompt set.
+        </li>
+        <li class="ruled-row">
+          <h3 class="row-title">Third-party references &amp; error correction</h3>
+          <p class="row-body">
+            Audit the legal directories, bar profiles, and industry articles assistants actually cite in your market, correcting outdated service descriptions before retesting the same prompt set under comparable conditions.
           </p>
-        </article>
-      </div>
+        </li>
+      </ul>
     </div>
   </section>
 
   ${renderRelatedServices('/ai-visibility/')}
 
   ${renderClosingCta({
-    eyebrow: 'AI Visibility Benchmark',
     heading: 'Talk to Bidview about your firm’s AI visibility.',
-    body: 'Bring the IRS and state controversy matters your firm wants to own. On our fit call, we review how assistants currently handle your core dispute topics and show how AI visibility integrates into the monthly program.',
-    primaryLabel: 'Talk to Bidview about your firm\u2019s AI visibility',
-    primaryHref: SITE.contactPath,
+    body: 'Share your firm website and primary IRS or state dispute areas. Ahead of our 25-minute call, we check how major assistants currently describe your firm and show what we would address in Month 1.',
+    primaryLabel: 'Talk to Bidview about your firm’s AI visibility',
   })}
   `;
 
@@ -130,7 +98,7 @@ export function renderAiVisibilityPage() {
     pathname: '/ai-visibility/',
     title: 'AI Visibility for Tax Attorneys (AEO & ChatGPT) | Bidview',
     description:
-      'Measure and improve how ChatGPT, Google AI Mode, and Perplexity represent your tax law firm across fixed IRS and state controversy prompts, with strict citation and accuracy audits.',
+      'Benchmark and improve how ChatGPT, Google AI Mode, and Perplexity describe your tax law firm across fixed IRS and state controversy prompts, with strict source and accuracy audits.',
     bodyHtml,
   });
 }

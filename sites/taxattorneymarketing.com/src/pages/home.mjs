@@ -1,309 +1,242 @@
-import { SITE, getServiceNavItems } from '../config/site.mjs';
+import { SITE } from '../config/site.mjs';
 import { getApprovedCaseStudies } from '../config/proof-staging.mjs';
 import { escapeHtml, renderClosingCta, renderLayout } from '../components/layout.mjs';
 import {
   renderApprovedCaseProofSection,
-  renderFounderTeardownModule,
-  renderHeroLedgerExhibit,
-  renderMatterScreeningMatrix,
-  renderRedlineComparison,
-  renderScorecardExhibit,
-  renderVideoStoryboardExhibit,
+  renderHeroExcerpt,
+  renderScorecardTable,
 } from '../components/exhibits.mjs';
 
 export function renderHomePage() {
-  const serviceItems = getServiceNavItems();
-  const offer = SITE.offerBaseline;
-
   const bodyHtml = `
-  <!-- 1. HERO & PRIMARY CTA -->
-  <section class="hero" aria-labelledby="home-h1">
-    <div class="wrap hero-grid">
+  <!-- 1. HERO -->
+  <section class="hero-band" aria-labelledby="home-h1">
+    <div class="wrap split-7-5">
       <div>
-        <div class="eyebrow">Tax Attorney Marketing &amp; Tax Law Firm Marketing</div>
         <h1 id="home-h1">Marketing for tax attorneys.</h1>
-        <p class="lead">Turn more of the right tax inquiries into booked consultations.</p>
-        <p class="subhead">
-          Bidview turns your expertise into attorney-led video, gets that content in front of the right people, and helps your firm see what turns into a consultation.
+        <p class="hero-lead">
+          Turn your attorneys&rsquo; expertise into video people can find, and track which inquiries become consultations.
+        </p>
+        <p class="prose-note">
+          Built for independent U.S. tax controversy and tax law firms handling IRS and state disputes. One guided partner conversation a month powers YouTube, your priority practice pages, and consultation-level reporting.
         </p>
 
-        <div class="cta-row">
-          <a class="btn btn-primary" href="${SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
-          <a class="btn btn-secondary" href="/video-content/">${escapeHtml(SITE.secondaryCtaLabel)}</a>
-        </div>
-
-        <div class="hero-guardrail" aria-label="Program boundaries">
-          <span>Built for IRS &amp; state tax controversy firms</span>
-          <span>Roughly 45 min partner recording per month</span>
-          <span>Zero lead resale or directory spam</span>
+        <div class="action-group">
+          <a class="btn-primary" href="${SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
+          <a class="text-link" href="/video-content/">How attorney-led video works &rarr;</a>
         </div>
       </div>
 
-      ${renderHeroLedgerExhibit()}
+      ${renderHeroExcerpt(SITE.founderVideo)}
     </div>
   </section>
 
-  <!-- FIVE CONNECTED SERVICE ROUTES -->
-  <section class="capability-strip" aria-label="Five integrated marketing capabilities">
-    <div class="wrap capability-grid">
-      ${serviceItems
-        .map(
-          (item, i) => `
-        <a class="capability-cell" href="${escapeHtml(item.href)}">
-          <div>
-            <div class="capability-top">
-              <span class="capability-index">0${i + 1}</span>
-              ${item.badge ? `<span class="mono-tag specimen">${escapeHtml(item.badge)}</span>` : ''}
-            </div>
-            <h2 class="capability-title" style="margin-top:8px;">${escapeHtml(item.label)}</h2>
-            <p class="capability-desc" style="margin-top:6px;">${escapeHtml(item.summary)}</p>
-          </div>
-          <span class="capability-arrow">Inspect Service &rarr;</span>
-        </a>`
-        )
-        .join('')}
-    </div>
-  </section>
-
-  <!-- 2. WHY NOW: IN 2027, SHOW WHAT ONLY YOUR ATTORNEYS KNOW -->
-  <section class="section" aria-labelledby="why-now-heading">
+  <!-- 2. WHY IT MATTERS IN 2027 (OPEN TYPOGRAPHIC STATEMENT + TWO PLAIN PASSAGES) -->
+  <section class="band band-surface" aria-labelledby="why-2027-heading">
     <div class="wrap">
-      <div class="section-header-split">
-        <div>
-          <div class="eyebrow">Why Tax Law Firm Marketing Is Shifting in 2027</div>
-          <h2 id="why-now-heading">AI can explain what an IRS notice is. It can&rsquo;t show a prospective client how you think when one lands on their desk.</h2>
-        </div>
-        <div>
-          <p>
-            Any software tool can summarize Internal Revenue Code sections in ten seconds. It cannot supply an attorney&rsquo;s firsthand experience with IRS Appeals or take professional responsibility for judgment under pressure. Your firm&rsquo;s real advantage is what your attorneys know from doing the work: the facts they ask for first, the procedural trade-offs they weigh, and the moments when they tell a business owner a popular tactic makes their position worse.
-          </p>
-        </div>
-      </div>
+      <div class="kicker">Why tax-firm marketing is shifting in 2027</div>
+      <h2 id="why-2027-heading" class="statement-xl">
+        AI can explain what an IRS notice is. It can&rsquo;t show a prospective client how you think when one lands on their desk.
+      </h2>
+      <p class="prose-note">
+        Any tool can draft a generic summary of an IRS levy notice in seconds, and search results now answer basic definitions without sending a click. What a business owner, CFO, or referring CPA actually looks for is your attorneys&rsquo; firsthand judgment: the facts you ask for first, the procedural trade-offs you weigh, and when a popular tactic makes a client&rsquo;s position worse.
+      </p>
 
-      ${renderRedlineComparison()}
+      <div class="passage-pair" aria-label="Comparison between generic tax copy and attorney judgment">
+        <div class="passage-col is-muted">
+          <p class="passage-heading">Generic IRS notice definition (illustrative)</p>
+          <p class="passage-text">
+            &ldquo;An IRS LT11 or Letter 1058 means the IRS intends to levy property if the tax balance remains unpaid. Taxpayers may qualify for an installment agreement, Offer in Compromise, or Currently Not Collectible status.&rdquo;
+          </p>
+          <p class="passage-takeaway">
+            Reads like five hundred other websites and pulls callers looking for free instructions or low-dollar debt call centers.
+          </p>
+        </div>
 
-      <div class="grid-3" style="margin-top:28px;">
-        <div class="sheet-card">
-          <h4>Capture Expertise Before Distribution</h4>
-          <p style="font-size:0.9rem;">
-            Google search, AI answers, YouTube, and your practice pages are ways business owners and referring CPAs discover or verify your firm. The partner&rsquo;s judgment is the asset those channels carry.
+        <div class="passage-col">
+          <p class="passage-heading is-featured">Firsthand attorney judgment (illustrative scenario, not legal advice)</p>
+          <p class="passage-text">
+            &ldquo;When a business owner brings us a Final Notice of Intent to Levy on payroll taxes, we check the exact 30-day Collection Due Process deadline first, weigh whether an Offer in Compromise would needlessly extend the collection statute, and ask whether a Revenue Officer has already requested Form 4180 interviews.&rdquo;
           </p>
-        </div>
-        <div class="sheet-card">
-          <h4>AI Behind the Scenes, Humans on Record</h4>
-          <p style="font-size:0.9rem;">
-            Bidview uses AI internally for transcription, rough edit assembly, and measurement diagnostics, never to synthesize an attorney&rsquo;s voice or invent legal judgment. Every cut requires attorney approval.
-          </p>
-        </div>
-        <div class="sheet-card">
-          <h4>Closes Warm CPA &amp; Legal Referrals</h4>
-          <p style="font-size:0.9rem;">
-            When an outside CPA gives a panicked business owner two tax attorneys to call, the partner whose practice page shows calm, specific issue-spotting earns trust before the first phone call.
+          <p class="passage-takeaway">
+            Shows sophisticated prospects and referring CPAs how your firm evaluates real disputes without sharing client facts.
           </p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 3. FLAGSHIP OFFER: ATTORNEY-LED GROWTH PROGRAM (/#offer) -->
-  <section id="offer" class="section section-paper-warm" aria-labelledby="offer-heading">
+  <!-- 3. WHAT BIDVIEW DOES: FLAGSHIP PROGRAM (#offer) -->
+  <section id="offer" class="band" aria-labelledby="offer-heading">
     <div class="wrap">
-      <div class="section-header">
-        <div class="eyebrow">Flagship Engagement</div>
-        <h2 id="offer-heading">The Attorney-Led Growth Program</h2>
-        <p class="lead" style="font-size:1.36rem;">
-          &ldquo;You answer the questions clients already ask. We turn your answers into video and search content that helps the right prospects find your firm, then show you which inquiries turn into consultations.&rdquo;
+      <div class="split-5-7" style="margin-bottom:40px;">
+        <div>
+          <div class="kicker">Flagship engagement</div>
+          <h2 id="offer-heading">The Attorney-Led Growth Program</h2>
+        </div>
+        <div>
+          <p class="hero-lead" style="font-size:clamp(1.22rem,1.75vw,1.46rem);max-width:44ch;">
+            You answer the questions clients already ask. We turn your answers into video and search content that helps the right prospects find your firm, then show you which inquiries turn into consultations.
+          </p>
+          <p class="prose-note">
+            Bidview uses AI behind the scenes for transcription, draft edit assembly, and measurement diagnostics, never to invent legal experience or synthesize an attorney&rsquo;s voice. We target roughly 45 minutes of guided partner recording per monthly cycle plus one consolidated approval. Exact production cadence, revision limits, account/content ownership, and fee are confirmed in writing before signature (first delivery window begins once access and recording are ready, with approval holds tracked separately).
+          </p>
+        </div>
+      </div>
+
+      <ol class="ruled-list">
+        <li class="ruled-row-numbered">
+          <span class="row-num">01</span>
+          <h3 class="row-title">Record one focused partner conversation</h3>
+          <p class="row-body">
+            Pick the IRS and state dispute matters your firm wants more of. Bidview researches the questions prospects and referring accountants ask, writes the prompts, and guides a ~45-minute remote interview in your attorney&rsquo;s own words.
+          </p>
+        </li>
+        <li class="ruled-row-numbered">
+          <span class="row-num">02</span>
+          <h3 class="row-title">Turn approved excerpts into search and referral assets</h3>
+          <p class="row-body">
+            After written partner sign-off, one conversation becomes a captioned YouTube video, short-form clips, and a reviewed transcript and Q&amp;A placement on the matching commercial practice page.
+          </p>
+        </li>
+        <li class="ruled-row-numbered">
+          <span class="row-num">03</span>
+          <h3 class="row-title">Connect distribution to consultation measurement</h3>
+          <p class="row-body">
+            In Month 1 you inspect a consultation baseline, your first approved content batch, the distribution plan, and a monthly ledger separating raw inquiries from qualified disputes, booked calls, and held consultations.
+          </p>
+        </li>
+      </ol>
+
+      <div class="sequence-strip" aria-label="Example monthly sequence">
+        <div class="sequence-step">
+          <div class="sequence-step-label">Step 1 &middot; Partner input</div>
+          <p class="sequence-step-title">Interview clip recorded</p>
+          <p class="sequence-step-desc">Real attorney explains what facts change the next step on an IRS or state notice.</p>
+        </div>
+        <div class="sequence-step">
+          <div class="sequence-step-label">Step 2 &middot; Owned distribution</div>
+          <p class="sequence-step-title">Practice-page &amp; YouTube placement</p>
+          <p class="sequence-step-desc">Approved video, captions, and structured transcript strengthen the target dispute page.</p>
+        </div>
+        <div class="sequence-step">
+          <div class="sequence-step-label">Step 3 &middot; Outcome visibility</div>
+          <p class="sequence-step-title">Held consultation tracking</p>
+          <p class="sequence-step-desc">Phone and form inquiries reconcile against firm-defined matter criteria.</p>
+        </div>
+      </div>
+
+      <div class="action-group">
+        <a class="btn-primary" href="${SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
+        <span class="sample-caption">Google Ads management is included only when specified in your proposal, with media spend itemized separately.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SUPPORTING CHANNELS (CLEAN RULED LIST, OUTCOME FIRST) -->
+  <section class="band band-surface" aria-labelledby="channels-heading">
+    <div class="wrap">
+      <div class="split-5-7" style="margin-bottom:32px;">
+        <div>
+          <div class="kicker">How prospects find and verify your firm</div>
+          <h2 id="channels-heading">Supporting capabilities inside one program.</h2>
+        </div>
+        <div>
+          <p class="prose-note">
+            Rather than selling disconnected retainers, every channel below distributes or measures the same attorney-approved expertise.
+          </p>
+        </div>
+      </div>
+
+      <ul class="ruled-list">
+        <li class="ruled-row">
+          <h3 class="row-title"><a href="/video-content/">Put real partner judgment on <span style="white-space:nowrap;">camera&nbsp;&rarr;</span></a></h3>
+          <p class="row-body">
+            <strong>Video Content:</strong> Guided remote interviews edited into YouTube videos, short clips, captions, and reviewed practice-page transcripts, always gated by partner sign-off.
+          </p>
+        </li>
+        <li class="ruled-row">
+          <h3 class="row-title"><a href="/seo/">Rank commercial IRS and state dispute <span style="white-space:nowrap;">pages&nbsp;&rarr;</span></a></h3>
+          <p class="row-body">
+            <strong>SEO for Tax Attorneys:</strong> Separate federal IRS representation pages from state Department of Revenue audit pages, backed by verified bar credentials and eligible office visibility.
+          </p>
+        </li>
+        <li class="ruled-row">
+          <h3 class="row-title"><a href="/ai-visibility/">Verify how AI assistants describe your <span style="white-space:nowrap;">firm&nbsp;&rarr;</span></a></h3>
+          <p class="row-body">
+            <strong>AI Visibility:</strong> Run fixed controversy prompts across ChatGPT, Google AI Mode, and Perplexity, audit cited sources and credential errors, improve on-site and third-party evidence, and retest.
+          </p>
+        </li>
+        <li class="ruled-row">
+          <h3 class="row-title"><a href="/google-ads/">Capture urgent dispute searches without debt-mill <span style="white-space:nowrap;">waste&nbsp;&rarr;</span></a></h3>
+          <p class="row-body">
+            <strong>Google Ads:</strong> Optional scoped paid search matching ads and video-backed landing pages to high-stakes controversies while screening out DIY and low-dollar relief queries.
+          </p>
+        </li>
+        <li class="ruled-row">
+          <h3 class="row-title"><a href="/intake-tracking/">See which inquiries become held <span style="white-space:nowrap;">consultations&nbsp;&rarr;</span></a></h3>
+          <p class="row-body">
+            <strong>Intake Tracking:</strong> Deduplicate web and phone leads from inquiry to qualified matter, booked consultation, and held consultation, keeping uncertain sources honestly labeled Unknown.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. MEASUREMENT & PROOF -->
+  <section class="band" aria-labelledby="measurement-heading">
+    <div class="wrap split-5-7">
+      <div>
+        <div class="kicker">Measurement &amp; attribution</div>
+        <h2 id="measurement-heading">Held qualified consultations come first.</h2>
+        <p class="prose-note">
+          Search impressions and video views are useful diagnostics, not business outcomes. Each month we reconcile incoming forms and tracked calls against your firm&rsquo;s qualification criteria so you can separate $50,000 payroll or audit disputes from $2,500 personal tax callers.
         </p>
-        <p>
-          Tax law firm marketing breaks when one vendor shoots video, a second writes generic SEO articles, and nobody reconciles either effort against intake. Bidview runs editorial planning, guided partner recording, editing, distribution, search visibility, and consultation tracking as one integrated monthly engagement.
+        <p class="prose-note">
+          When a referred business owner types your URL directly after speaking with their CPA, we leave that source labeled <strong>Unknown</strong> rather than claiming agency search credit for your referral network.
         </p>
-      </div>
-
-      <div class="offer-frame">
-        <div class="offer-banner">
-          <span class="offer-banner-title">${escapeHtml(offer.programName)}</span>
-          <span class="offer-banner-note">${escapeHtml(offer.statusLabel)}</span>
-        </div>
-
-        <div class="offer-body">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;">
-            <div>
-              <h3 style="margin-bottom:6px;">Proposed Monthly Production &amp; Search Baseline</h3>
-              <p style="font-size:0.92rem;">Designed around roughly 45 minutes of partner recording plus one consolidated review cycle, rather than a second job for your attorneys.</p>
-            </div>
-            <span class="mono-tag">Scoped &amp; Confirmed Before Signature</span>
-          </div>
-
-          <div class="deliverables-grid">
-            ${offer.deliverables
-              .map(
-                (d) => `
-              <div class="deliverable-box">
-                <div class="deliverable-count">${escapeHtml(d.count)}</div>
-                <div class="deliverable-unit">${escapeHtml(d.unit)}</div>
-                <p class="deliverable-detail">${escapeHtml(d.detail)}</p>
-              </div>`
-              )
-              .join('')}
-          </div>
-
-          <div class="offer-columns">
-            <div>
-              <h4>What Your Firm Does (And What We Need)</h4>
-              <ul class="check-list" style="margin-top:14px;">
-                <li>Choose the IRS or state dispute types your partners want more of</li>
-                <li>Provide website, analytics, YouTube, and call/intake tracking access during onboarding</li>
-                <li>Join one guided ~45-minute remote recording session per monthly cycle</li>
-                <li>Complete one consolidated accuracy and Bar-compliance review per batch</li>
-                <li>Confirm monthly which inquiries met your qualification rules and held consultations</li>
-              </ul>
-            </div>
-
-            <div>
-              <h4>What Bidview Handles End to End</h4>
-              <ul class="check-list" style="margin-top:14px;">
-                ${offer.includedPillars.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
-                <li>${escapeHtml(offer.optionalAddOn)}</li>
-              </ul>
-            </div>
-
-            <div>
-              <h4>What You Inspect in Month One</h4>
-              <ul class="check-list" style="margin-top:14px;">
-                <li>Historical consultation baseline and owner-defined matter qualification rules</li>
-                <li>First recorded and attorney-approved flagship video, clips, and transcript batch</li>
-                <li>Priority practice-page placement plan and distribution schedule</li>
-                <li>Initial consultation ledger separating qualified inquiries from booked and held calls</li>
-                <li>Written scope, revision limits, account ownership, and handoff terms before signature (delivery window starts once access and recording are complete; approval holds are tracked separately)</li>
-              </ul>
-            </div>
-          </div>
-
-          <div style="margin-top:30px;padding-top:24px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
-            <p style="font-size:0.86rem;color:var(--muted);max-width:66ch;margin:0;">
-              <strong>Commercial transparency:</strong> Monthly fee, exact production cadence, revision limits, and term are confirmed with Bidview leadership after scoping your priority practice areas and optional paid search needs. No guaranteed rankings, reach, or case volume.
-            </p>
-            <a class="btn btn-primary" href="${SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. LABELED WORKFLOW & STORYBOARD EXAMPLE -->
-  <section class="section" aria-labelledby="workflow-specimen-heading">
-    <div class="wrap">
-      <div class="section-header-split">
-        <div>
-          <div class="eyebrow">Inside One Monthly Cycle</div>
-          <h2 id="workflow-specimen-heading">How one partner answer turns into search, video, and referral proof.</h2>
-        </div>
-        <div>
-          <p>
-            Attorneys stall on marketing when someone hands them a blank page or asks them to film scripted commercials. We research the exact questions business owners and taxpayers ask, interview your attorney in plain conversation, and turn the approved recording into multi-channel assets.
-          </p>
-          <p style="margin-top:12px;">
-            <a href="/video-content/" style="font-weight:600;">Walk through the full Video Content workflow &rarr;</a>
-          </p>
-        </div>
-      </div>
-
-      ${renderVideoStoryboardExhibit()}
-
-      <div style="margin-top:28px;">
-        ${renderFounderTeardownModule(SITE.founderVideo, SITE.contactPath)}
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. DISTRIBUTION & INTAKE MEASUREMENT -->
-  <section class="section section-sheet" aria-labelledby="measurement-heading">
-    <div class="wrap">
-      <div class="section-header-split">
-        <div>
-          <div class="eyebrow">Marketing Engineering &amp; Attribution</div>
-          <h2 id="measurement-heading">Count held consultations on real disputes, rather than raw clicks or video views.</h2>
-        </div>
-        <div>
-          <p>
-            Search Console impressions and YouTube views tell us whether distribution is working, so we treat them as diagnostics. Your monthly scorecard reconciles inquiries to the numbers a managing partner actually runs the firm on: qualified disputes, booked consultations, and held consultations.
-          </p>
-        </div>
-      </div>
-
-      ${renderScorecardExhibit()}
-
-      <div class="grid-3" style="margin-top:28px;">
-        <div class="sheet-card">
-          <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--vermilion);text-transform:uppercase;margin-bottom:6px;">Traditional &amp; Local Search</div>
-          <h3><a href="/seo/" style="text-decoration:none;">SEO for Tax Attorneys</a></h3>
-          <p style="font-size:0.89rem;">Separate federal IRS controversy authority from state revenue agency pages, backed by verified attorney credentials and reviewed transcripts.</p>
-        </div>
-        <div class="sheet-card">
-          <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--vermilion);text-transform:uppercase;margin-bottom:6px;">Assistant Recommendations</div>
-          <h3><a href="/ai-visibility/" style="text-decoration:none;">AI Visibility Monitoring</a></h3>
-          <p style="font-size:0.89rem;">Run fixed controversy prompt sets across ChatGPT, Google AI Mode, and Perplexity, audit cited sources, and fix wrong credential claims.</p>
-        </div>
-        <div class="sheet-card">
-          <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--vermilion);text-transform:uppercase;margin-bottom:6px;">Scoped Paid Capture &amp; Ledger</div>
-          <h3><a href="/google-ads/" style="text-decoration:none;">Google Ads</a> &amp; <a href="/intake-tracking/" style="text-decoration:none;">Intake Tracking</a></h3>
-          <p style="font-size:0.89rem;">Pair optional high-intent dispute campaigns with negative-keyword screening and deduplicated phone-plus-form consultation tracking.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. BUYER FIT & DISQUALIFIERS -->
-  <section class="section" aria-labelledby="fit-heading">
-    <div class="wrap">
-      <div class="section-header">
-        <div class="eyebrow">Matter Screening &amp; Firm Fit</div>
-        <h2 id="fit-heading">Built for independent tax controversy firms, and honest about who should pass.</h2>
-        <p>
-          National tax resolution call centers spend millions chasing $2,500 personal back-tax leads. Independent tax attorneys win when their marketing attracts complex business, payroll, audit, and state controversy work while discouraging callers looking for free DIY relief.
+        <p style="margin-top:18px;">
+          <a class="text-link" href="/intake-tracking/">See the full consultation tracking method &rarr;</a>
         </p>
       </div>
 
-      ${renderMatterScreeningMatrix()}
-
-      <div class="grid-2" style="margin-top:26px;">
-        <div class="sheet-card">
-          <h4>Strong Fit</h4>
-          <ul class="check-list" style="margin-top:12px;">
-            <li>Independent U.S. tax law firms (solo founders to multi-partner boutiques) representing businesses or HNW individuals in IRS or state disputes</li>
-            <li>Partners willing to invest ~45 minutes per month on camera and review batches promptly so expertise stays authentic</li>
-            <li>Firms with clear intake ownership that can confirm whether booked consultations were held and met matter thresholds</li>
-          </ul>
-        </div>
-
-        <div class="sheet-card">
-          <h4>Wrong Fit (Save Your Retainer)</h4>
-          <ul class="check-list disqualify" style="margin-top:12px;">
-            <li>Non-attorney tax relief call centers buying high-volume shared leads or running &ldquo;pennies on the dollar&rdquo; scripts</li>
-            <li>Firms looking for 100% hands-off AI-generated blogs or synthetic avatar videos with zero partner participation</li>
-            <li>Firms seeking guaranteed 30-day ranking promises rather than compounding authority and disciplined consultation measurement</li>
-          </ul>
-        </div>
-      </div>
+      ${renderScorecardTable({ compact: true })}
     </div>
   </section>
 
-  <!-- 6B. CASE PROOF (RENDERED ONLY WHEN APPROVED IN PROOF-STAGING) -->
+  <!-- OPTIONAL GATED CASE PROOF -->
   ${SITE.features.resultsApproved ? renderApprovedCaseProofSection(getApprovedCaseStudies()) : ''}
 
-  <!-- 7. CLOSING CTA -->
-  ${renderClosingCta({
-    eyebrow: 'First-Month Plan on the Fit Call',
-    heading: 'Pick one priority tax matter. See what we would build for your firm.',
-    body: 'We do not pitch generic free SEO audits or force you through a multi-call sales maze. Share your firm website and the controversy work you want more of, and we will walk through a concrete Month 1 recording and search plan.',
-  })}
+  <!-- 6. FIT & CLOSE -->
+  <section class="band band-surface" aria-labelledby="fit-heading">
+    <div class="wrap">
+      <h2 id="fit-heading">Who this fits, and when to pass.</h2>
+      <div class="passage-pair" style="margin-top:24px;">
+        <div class="passage-col">
+          <h3 style="font-size:1.25rem;margin-bottom:4px;">Built for independent controversy firms</h3>
+          <p class="prose-note">
+            Solo to multi-partner U.S. tax law firms representing businesses or individuals in IRS payroll tax (&sect; 6672), civil and eggshell audits, Appeals, U.S. Tax Court, or state tax disputes, where an attorney can invest ~45 minutes a month on camera and review drafts promptly.
+          </p>
+        </div>
+        <div class="passage-col">
+          <h3 style="font-size:1.25rem;margin-bottom:4px;">Wrong fit</h3>
+          <p class="prose-note">
+            High-volume personal tax relief call centers buying shared leads, firms looking for hands-off AI-generated articles or synthetic video avatars without attorney involvement, or firms seeking guaranteed rankings or case volume.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. CLOSING ACTION -->
+  ${renderClosingCta()}
   `;
 
   return renderLayout({
     pathname: '/',
     title: 'Tax Attorney Marketing & Tax Law Firm Marketing | Bidview',
     description:
-      'Bidview produces attorney-led video and connects it to SEO, AI visibility, Google Ads, and consultation tracking for independent U.S. tax law firms.',
+      'Bidview turns your tax attorneys’ expertise into video people can find, connects it to SEO and AI visibility, and tracks which inquiries become held consultations.',
     bodyHtml,
   });
 }
