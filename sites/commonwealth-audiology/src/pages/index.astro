@@ -192,11 +192,13 @@ const aboutSliderImages = [
 		alt: "Commonwealth Audiology office sign",
 	},
 	{
-		// Portrait photo: anchor near the top so the "Commonwealth Audiology"
-		// sign above the doors stays in the (roughly square) slider frame.
-		src: "/uploads/about-entrance-2026-11.jpg",
-		alt: "Commonwealth Audiology sign above the office entrance, Suite B",
-		position: "center 12%",
+		// Wide photo, patient on the left, team member at the door on the right.
+		// Desktop and phone frames are wide enough for both; the laptop frame
+		// (taller than wide) isn't, so there it keeps the patient and the logo.
+		src: "/uploads/about-waiting-room-2026-11.jpg",
+		alt: "Smiling patient in the Commonwealth Audiology waiting room as a team member comes to greet her",
+		position: "72% center",
+		positionTall: "35% center",
 	},
 	{
 		src: "/uploads/about-consult-2026-11.jpg",
@@ -605,9 +607,19 @@ function stars(rating: string | undefined) {
 				active = (index + slides.length) % slides.length;
 				image.setAttribute("src", slides[active].src);
 				image.setAttribute("alt", slides[active].alt || "");
-				image.style.objectPosition = slides[active].position || "";
+				applyPosition();
 				slider.setAttribute("data-active-slide", String(active));
 			}
+
+			// The frame is wider than tall on desktop and phones, but taller than
+			// wide on laptops (901-1240px). A slide can set `positionTall` for that case.
+			function applyPosition() {
+				const slide = slides[active];
+				const tall = image.clientWidth > 0 && image.clientWidth < image.clientHeight;
+				image.style.objectPosition = (tall && slide.positionTall) || slide.position || "";
+			}
+
+			window.addEventListener("resize", applyPosition);
 
 			function startAutoSlide() {
 				window.clearInterval(timer);
