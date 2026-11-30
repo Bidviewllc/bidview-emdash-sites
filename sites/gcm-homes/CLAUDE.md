@@ -336,7 +336,7 @@ tallest COLLAPSED card (`.rv-measure` clamps open cards while measuring) so all 
 (z-index + shadow) instead of resizing the grid. Page is long (74 cards ≈ 11k px desktop, 29k px phone) — "Show more" paging suggested.
 Liz's #158 must now use CACHE_VERSION **v18**. GOTCHA: right after deploy, staging briefly served the OLD styles.css (CF asset
 propagation) → re-check a minute later before calling it broken.
-PR checks: the 2 "Workers Builds" (bidview-emdash-sites, robertshearingclinic-emdash-staging) FAIL on every PR — pre-existing, not GCM.
+PR checks: the 2 "Workers Builds" (bidview-emdash-sites, robertshearingclinic-emdash-staging) FAIL on every PR — pre-existing, not GCM. (RESOLVED 2026-11-30: both Workers were disconnected from Cloudflare Git builds, see DEPLOYMENT-RUNBOOK.md 5.9. These checks no longer run.)
 Changed: index.astro, sitemap.xml.ts, styles.css, worker.ts (v15); new reviews.astro, components/ReviewCarousel.astro, lib/reviews.ts, public/reviews.css,
 seed/reviews.mjs, seed/reviews.json.
 Vince: new `/reviews/` page = yes; home "The Proof" (existing section) = fill it; **About page = do NOT touch**; build locally first.

@@ -115,6 +115,7 @@ Using the wrong command can deploy to the **wrong worker**, leaving the real sit
 | `wncaudiology.com` | wncaudiology.com | `wnc-audiology-staging` ⚠️ | `npm run deploy:staging` |
 | `commonwealth-audiology` | *(not launched)* | `commonwealth-audiology` | `npm run deploy` |
 | `thechicagomarketingagency` | thechicagomarketingagency.com | `thechicagomarketingagency` | `npm run build && npx wrangler deploy` |
+| `taxattorneymarketing.com` | taxattorneymarketing.com | `taxattorneymarketing` | `node scripts/build.mjs && npx wrangler deploy` |
 | `bidviewmarketing-staging` | *(staging / WIP)* | `bidviewmarketing-staging` | *(no deploy script yet)* |
 | `harness` | *(not launched — preview: harness.local-981.workers.dev)* | `harness` ⚠️ lives on the **learning account** (`981338e6…`) by design until a domain is chosen; move `account_id` to `239e9d01…` at launch | `npm run deploy` |
 
@@ -276,6 +277,16 @@ gh auth switch --user <account-with-write-access>
 ### 5.8 Never commit secrets
 API keys, tokens and secret keys go in as **Cloudflare Worker secrets** (`npx wrangler secret put NAME --name <worker>`), never in `wrangler.jsonc` or source.
 *(The Turnstile **site** key in the HTML is public by design — that one is fine. The Turnstile **secret** key must never be committed.)*
+
+### 5.9 Do not connect a Worker to Cloudflare Git builds
+
+Deploys in this repo are manual (section 3). Do not connect a Worker to this repo under **Settings → Builds → Git repository** in the Cloudflare dashboard.
+
+- A connected Worker runs its build on **every** push and pull request in the monorepo, for every site.
+- The default deploy command is a bare `npx wrangler deploy`. For the Trap 2 sites that command uses the wrong name and the wrong D1/R2/KV bindings.
+- Until 2026-11-30 two Workers were connected: `bidview-emdash-sites` (root `/`, no Wrangler config there) and `robertshearingclinic-emdash-staging` (the live robertshearingclinic.com). Both builds failed on every pull request. Both are now disconnected.
+- The Roberts failure protected the live site. A passing build with the `wrangler.jsonc` bindings would have pointed the live site at a different database and media bucket.
+- If a "Workers Builds: …" check appears on a pull request again, a Worker was connected again. Disconnect it in the dashboard; do not change the repo to make the build pass.
 
 ---
 
