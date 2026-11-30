@@ -50,6 +50,12 @@ const { page } = Astro.props;
 			{page.pricing.map((paragraph) => (
 				<p>{paragraph}</p>
 			))}
+			{page.pricingLink && (
+				<p class="depth-pricing-link">
+					<a href={page.pricingLink.href}>{page.pricingLink.label}</a>
+					<span>{page.pricingLink.note}</span>
+				</p>
+			)}
 		</div>
 	</section>
 
@@ -83,6 +89,20 @@ const { page } = Astro.props;
 		font-size: 1.05rem;
 		line-height: 1.7;
 		margin-bottom: 14px;
+	}
+	.depth-pricing-link {
+		margin-top: 20px;
+	}
+	.depth-pricing-link a {
+		color: var(--red);
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+	.depth-pricing-link span {
+		display: block;
+		margin-top: 4px;
+		font-size: 0.875rem;
 	}
 	.depth-bullets, .depth-cards, .depth-links {
 		list-style: none;
