@@ -65,6 +65,22 @@ export function renderRelatedServices(excludeHref) {
   </section>`;
 }
 
+// Google Search Console verification meta + GA4 tag. Both are config-driven (SITE.analytics).
+// The GA4 loader checks the hostname at runtime so preview hosts (*.workers.dev, localhost) never send hits.
+function renderGoogleHeadTags() {
+  const { ga4MeasurementId = '', googleSiteVerification = '' } = SITE.analytics || {};
+  const tags = [];
+  if (googleSiteVerification) {
+    tags.push(`<meta name="google-site-verification" content="${escapeHtml(googleSiteVerification)}" />`);
+  }
+  if (SITE.features.productionAnalytics && /^G-[A-Z0-9]+$/.test(ga4MeasurementId)) {
+    tags.push(
+      `<script>(function(){if(location.hostname!=='${SITE.canonicalHost}')return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${ga4MeasurementId}';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};window.gtag('js',new Date());window.gtag('config','${ga4MeasurementId}');})();</script>`
+    );
+  }
+  return tags.map((tag) => `\n  ${tag}`).join('');
+}
+
 export function renderLayout({
   pathname,
   title,
@@ -133,7 +149,7 @@ export function renderLayout({
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/main.css" />
-  <script type="application/ld+json">${JSON.stringify(fullJsonLd)}</script>
+  <script type="application/ld+json">${JSON.stringify(fullJsonLd)}</script>${renderGoogleHeadTags()}
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>

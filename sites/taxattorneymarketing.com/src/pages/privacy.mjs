@@ -49,7 +49,7 @@ export function renderPrivacyPage() {
 
         <h2>5. Analytics &amp; Security Controls</h2>
         <p>
-          We use IP-scoped request rate limiting via Cloudflare and a hidden form field to prevent automated abuse. We do not send personally identifying information (names, email addresses, or form text) into web analytics platforms, and production analytics remain disabled on staging and preview environments.
+          We use IP-scoped request rate limiting via Cloudflare and a hidden form field to prevent automated abuse. We do not send personally identifying information (names, email addresses, or form text) into web analytics platforms. The production site uses Google Analytics 4 to measure page views and aggregate traffic sources. Analytics remain disabled on staging and preview environments.
         </p>
 
         <h2>6. Data Requests &amp; Contact</h2>

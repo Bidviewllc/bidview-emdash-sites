@@ -20,7 +20,13 @@ export const SITE = {
   features: {
     // Per PRD: omit /results/ route and nav item until a verified, client-cleared case study is approved.
     resultsApproved: false,
-    productionAnalytics: false,
+    productionAnalytics: true,
+  },
+  // Google Analytics 4 + Search Console. The GA4 tag renders only when features.productionAnalytics is true
+  // and ga4MeasurementId is set, and it loads only on canonicalHost (never on preview hosts).
+  analytics: {
+    ga4MeasurementId: 'G-H0HBXV9MP1',
+    googleSiteVerification: 'plmhFyV0dXjH-zVpKyoKJy_DR_k6VIm867PdsfYktuE',
   },
   // Founder 3-minute teardown slot (script in docs/founder-teardown-script.md).
   // Leave videoUrl empty until recorded; setting videoUrl + captionsUrl activates the lightweight non-autoplay <video> player.
