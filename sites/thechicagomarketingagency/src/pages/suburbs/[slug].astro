@@ -1,5 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
+import BreadcrumbJsonLd from "../../components/BreadcrumbJsonLd.astro";
+import { crumbName } from "../../lib/breadcrumb";
 import AuditForm from "../../components/AuditForm.astro";
 import { SUBURBS } from "../../data/places";
 import { AUDIT_PROMISE, AUDIT_TITLE } from "../../lib/offer";
@@ -40,11 +42,16 @@ const canonical = `https://thechicagomarketingagency.com/suburbs/${place.slug}/`
 	<section class="place-hero">
 		<div class="container place-hero-inner">
 			<div>
+				<BreadcrumbJsonLd items={[
+					{ name: "Home", path: "/" },
+					{ name: "Suburbs", path: "/suburbs/" },
+					{ name: crumbName(place.name, "Suburb"), path: `/suburbs/${place.slug}/` },
+				]} />
 				<nav class="breadcrumb" aria-label="Breadcrumb">
 					<a href="/">Home</a>
-					<span>/</span>
+					<span aria-hidden="true">/</span>
 					<a href="/suburbs/">Suburbs</a>
-					<span>/</span>
+					<span aria-hidden="true">/</span>
 					<span>{place.name}</span>
 				</nav>
 				<span class="eyebrow">{place.county}</span>

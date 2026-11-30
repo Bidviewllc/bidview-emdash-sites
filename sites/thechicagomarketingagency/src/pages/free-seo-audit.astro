@@ -7,12 +7,11 @@ import ThankYou from "../components/ThankYou.astro";
 import WhatNext from "../components/WhatNext.astro";
 import FaqBlock from "../components/FaqBlock.astro";
 import Objections from "../components/Objections.astro";
-import { handleLead, trackingIds, turnstileSiteKey, type LeadStatus } from "../lib/leads";
+import { handleLead, turnstileSiteKey, type LeadStatus } from "../lib/leads";
 
 export const cacheHint = 0;
 
 const turnstileKey = turnstileSiteKey();
-const tracking = trackingIds();
 let formStatus: LeadStatus | "idle" = "idle";
 let formMessage = "";
 let trackLead = false;
@@ -62,7 +61,12 @@ const included = [
 							message={formMessage}
 							saved={formStatus === "saved"}
 						/>
-						{trackLead && <LeadEvent formType="seo-audit" ga={tracking.ga} gtm={tracking.gtm} />}
+						{trackLead && (
+							<LeadEvent
+								formId="lead-form"
+								pageLocation="https://thechicagomarketingagency.com/free-seo-audit/"
+							/>
+						)}
 					</>
 				) : (
 					<form id="lead-form" method="POST" class="audit-form">

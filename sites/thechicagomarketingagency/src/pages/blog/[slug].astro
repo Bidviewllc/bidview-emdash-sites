@@ -2,6 +2,8 @@
 import { getEmDashEntry, getEmDashCollection } from "emdash";
 import { PortableText, emdashComponents } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
+import BreadcrumbJsonLd from "../../components/BreadcrumbJsonLd.astro";
+import { crumbName } from "../../lib/breadcrumb";
 import { scrubAgencyResultClaims, scrubContentTree } from "../../lib/proof";
 import { faqsFromPortableText } from "../../lib/faqFromPortableText";
 
@@ -72,15 +74,11 @@ const publishDate = (() => {
 			"@id": `https://thechicagomarketingagency.com/blog/${slug}/`
 		}
 	})} />
-	<script type="application/ld+json" set:html={JSON.stringify({
-		"@context": "https://schema.org",
-		"@type": "BreadcrumbList",
-		"itemListElement": [
-			{ "@type": "ListItem", "position": 1, "name": "Home", "item": "https://thechicagomarketingagency.com/" },
-			{ "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://thechicagomarketingagency.com/blog/" },
-			{ "@type": "ListItem", "position": 3, "name": data.title, "item": `https://thechicagomarketingagency.com/blog/${slug}/` }
-		]
-	})} />
+	<BreadcrumbJsonLd items={[
+		{ name: "Home", path: "/" },
+		{ name: "Blog", path: "/blog/" },
+		{ name: crumbName(data.title, "Article"), path: `/blog/${slug}/` },
+	]} />
 	{faqs.length > 0 && (
 	<script type="application/ld+json" set:html={JSON.stringify({
 		"@context": "https://schema.org",
@@ -98,9 +96,9 @@ const publishDate = (() => {
 		<div class="container">
 			<nav class="breadcrumb" aria-label="Breadcrumb">
 				<a href="/">Home</a>
-				<span>/</span>
-				<a href="/blog">Blog</a>
-				<span>/</span>
+				<span aria-hidden="true">/</span>
+				<a href="/blog/">Blog</a>
+				<span aria-hidden="true">/</span>
 				<span>{data.title}</span>
 			</nav>
 			<h1 class="post-title">{data.title}</h1>
@@ -161,7 +159,7 @@ const publishDate = (() => {
 					<p class="sidebar-cta-eyebrow">Free Offer</p>
 					<h3>Free Chicago SEO and marketing audit</h3>
 					<p>See exactly where your website ranks and what's holding you back. No cost, no commitment.</p>
-					<a href="/free-seo-audit" class="btn btn-primary btn-full">Claim My Free Audit →</a>
+					<a href="/free-seo-audit/" class="btn btn-primary btn-full">Claim My Free Audit →</a>
 				</div>
 
 				<!-- Table of contents placeholder -->
@@ -189,7 +187,7 @@ const publishDate = (() => {
 					{related.map((post) => {
 						const pd = post.data;
 						return (
-							<a href={`/blog/${post.slug}`} class="related-card">
+							<a href={`/blog/${post.slug}/`} class="related-card">
 								{pd.featured_image ? (
 									<img src={pd.featured_image.src} alt={pd.featured_image.alt} width="400" height="220" loading="lazy" />
 								) : (

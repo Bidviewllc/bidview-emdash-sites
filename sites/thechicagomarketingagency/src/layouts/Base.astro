@@ -59,7 +59,7 @@ const pageCtx = createPublicPageContext({
 	pageType: "website",
 	title: fullTitle,
 	description: siteDescription,
-	canonical: `https://thechicagomarketingagency.com${Astro.url.pathname}`,
+	canonical: `https://thechicagomarketingagency.com${path === "/" ? "/" : `${path}/`}`,
 	image: ogImage,
 	seo: { ogImage },
 	siteName: BRAND,

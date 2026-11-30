@@ -1,0 +1,11 @@
+---
+import { breadcrumbJson, type Crumb } from "../lib/breadcrumb";
+
+interface Props {
+	items: Crumb[];
+}
+
+const json = breadcrumbJson(Astro.props.items);
+---
+
+{json && <script type="application/ld+json" set:html={json} />}

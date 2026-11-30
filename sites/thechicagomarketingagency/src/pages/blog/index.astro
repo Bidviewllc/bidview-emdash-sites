@@ -3,7 +3,8 @@ import { getEmDashCollection } from "emdash";
 import Base from "../../layouts/Base.astro";
 import SpamFields from "../../components/SpamFields.astro";
 import LeadEvent from "../../components/LeadEvent.astro";
-import { trackingIds, turnstileSiteKey } from "../../lib/leads";
+import BreadcrumbJsonLd from "../../components/BreadcrumbJsonLd.astro";
+import { turnstileSiteKey } from "../../lib/leads";
 
 export const cacheHint = 3600;
 
@@ -36,7 +37,6 @@ const subscribeError = Astro.url.searchParams.get("subscribe") === "error";
 const subscribeMessage = Astro.url.searchParams.get("message") || "Please enter a valid email address.";
 const trackSubscribe = Astro.url.searchParams.get("track") === "1";
 const turnstileKey = turnstileSiteKey();
-const tracking = trackingIds();
 
 const formatDate = (val?: Date | string | null): string => {
 	if (!val) return "";
@@ -57,9 +57,10 @@ const formatDate = (val?: Date | string | null): string => {
 	<!-- ── HERO ── -->
 	<section class="blog-hero">
 		<div class="container blog-hero-inner">
+			<BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Blog", path: "/blog/" }]} />
 			<nav class="breadcrumb" aria-label="Breadcrumb">
 				<a href="/">Home</a>
-				<span>/</span>
+				<span aria-hidden="true">/</span>
 				<span>Blog</span>
 			</nav>
 			<span class="eyebrow">Insights & Resources</span>
@@ -85,7 +86,7 @@ const formatDate = (val?: Date | string | null): string => {
 					{allPosts.map((post) => {
 						const pd = post.data;
 						return (
-							<a href={`/blog/${post.slug}`} class="post-card">
+							<a href={`/blog/${post.slug}/`} class="post-card">
 								{pd.featured_image ? (
 									<div class="post-card-image">
 										<img src={pd.featured_image?.src} alt={pd.featured_image?.alt || pd.title} width="400" height="220" loading="lazy" />
@@ -129,10 +130,15 @@ const formatDate = (val?: Date | string | null): string => {
 					<p>{subscribed === "saved"
 						? "We saved your email, but the notification didn't send. Write to hello@thechicagomarketingagency.com if you want to be sure we saw it."
 						: "You're on the list. You can unsubscribe any time."}</p>
-					{trackSubscribe && <LeadEvent formType="subscribe" ga={tracking.ga} gtm={tracking.gtm} />}
+					{trackSubscribe && (
+						<LeadEvent
+							formId="subscribe-form"
+							pageLocation="https://thechicagomarketingagency.com/blog/"
+						/>
+					)}
 				</div>
 			) : (
-				<form class="subscribe-form" action="/subscribe" method="POST">
+				<form id="subscribe-form" class="subscribe-form" action="/subscribe" method="POST">
 					{subscribeError && <p class="subscribe-error">{subscribeMessage}</p>}
 					<input type="email" name="email" placeholder="Your email address" required />
 					<SpamFields turnstileSiteKey={turnstileKey} />

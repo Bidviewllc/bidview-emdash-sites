@@ -1,8 +1,11 @@
 import handler from "@astrojs/cloudflare/entrypoints/server";
+import { ROBOTS_HEADERS, robotsTxt } from "./lib/robots";
+import { SITEMAP_CACHE_CONTROL, buildSitemap, type SitemapDb } from "./lib/sitemap";
+import { trailingSlashTarget } from "./lib/trailingSlash";
 export { PluginBridge } from "@emdash-cms/cloudflare/sandbox";
 
 // Bump this version string on each deploy to bust the Workers Cache
-const CACHE_VERSION = "v21";
+const CACHE_VERSION = "v22";
 const SKIP_CACHE_PATHS = ["/_emdash", "/contact", "/free-seo-audit", "/subscribe", "/api"];
 
 function withWorkersDevNoindex(request: Request, response: Response): Response {
@@ -17,11 +20,50 @@ function withWorkersDevNoindex(request: Request, response: Response): Response {
 	});
 }
 
+function versionedKey(url: URL): Request {
+	const key = `${url.origin}${url.pathname}?__cv=${CACHE_VERSION}`;
+	return new Request(key, { method: "GET" });
+}
+
+async function sitemapResponse(env: { DB?: SitemapDb }, ctx: ExecutionContext, url: URL): Promise<Response> {
+	const cache = caches.default;
+	const cacheKey = versionedKey(new URL("/sitemap.xml", url.origin));
+	const cached = await cache.match(cacheKey);
+	if (cached) return cached;
+
+	const xml = await buildSitemap(env.DB);
+	const headers = {
+		"Content-Type": "application/xml; charset=utf-8",
+		"Cache-Control": SITEMAP_CACHE_CONTROL,
+	};
+	const response = new Response(xml, { headers });
+	ctx.waitUntil(cache.put(cacheKey, response.clone()));
+	return response;
+}
+
 const worker = {
 	...handler,
 
 	async fetch(request: Request, env: any, ctx: ExecutionContext): Promise<Response> {
 		const url = new URL(request.url);
+		const slash = trailingSlashTarget(url.pathname, request.method);
+		if (slash) {
+			const dest = new URL(request.url);
+			dest.pathname = slash;
+			return Response.redirect(dest.toString(), 301);
+		}
+
+		// robots.txt never touches the database or the Astro/EmDash handler.
+		if ((request.method === "GET" || request.method === "HEAD") && url.pathname === "/robots.txt") {
+			const headers = new Headers(ROBOTS_HEADERS);
+			return withWorkersDevNoindex(request, new Response(robotsTxt(url.hostname), { headers }));
+		}
+
+		// sitemap.xml is built from a direct D1 read and cached at the edge.
+		// The cache key includes CACHE_VERSION so a bump drops the previous XML.
+		if (request.method === "GET" && url.pathname === "/sitemap.xml") {
+			return withWorkersDevNoindex(request, await sitemapResponse(env, ctx, url));
+		}
 
 		// Only cache GET requests for public pages
 		const skipCache =
