@@ -287,6 +287,17 @@
             (body.receiptId || payload.submissionId.slice(0, 8)) +
             '). Bidview will review your firm website and reply within one business day.'
       );
+      // GA4 key event. Fires once per delivered inquiry, never for honeypot-flagged submissions.
+      // Sends no names, emails, or form text.
+      if (body.delivered === true && body.duplicate !== true) {
+        try {
+          if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+            window.gtag('event', 'generate_lead', { form_id: 'contact_form' });
+          }
+        } catch (_gaErr) {
+          // Analytics must never block the inquiry flow.
+        }
+      }
       form.reset();
       // Issue a fresh submissionId for any distinct future inquiry
       submissionIdField.value = makeUuid();
