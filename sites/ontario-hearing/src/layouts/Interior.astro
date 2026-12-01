@@ -17,6 +17,7 @@ interface Props {
   ogImage?: string;
   ogType?: "website" | "article" | "profile";
   schemaJsonLd?: any | any[];
+  profileOf?: string;
   noindex?: boolean;
   nofollow?: boolean;
 }
@@ -35,6 +36,7 @@ const {
   ogImage,
   ogType,
   schemaJsonLd,
+  profileOf,
   noindex = false,
   nofollow = false,
 } = Astro.props;
@@ -61,17 +63,19 @@ const breadcrumbSchema = breadcrumbs.length > 0 ? {
   ],
 } : null;
 
-// WebPage JSON-LD
+// Page JSON-LD
 const webPageSchema = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
+  "@type": profileOf ? "ProfilePage" : "WebPage",
   "@id": `${canonicalUrl}#webpage`,
   "url": canonicalUrl,
   "name": title ?? pageTitle,
   "description": description,
   "inLanguage": "en-US",
   "isPartOf": { "@id": `${SITE}/#website` },
-  "about": { "@id": `${SITE}/#organization` },
+  ...(profileOf
+    ? { mainEntity: { "@id": profileOf }, about: { "@id": profileOf } }
+    : { about: { "@id": `${SITE}/#organization` } }),
   ...(ogImage ? { "primaryImageOfPage": { "@type": "ImageObject", "url": ogImage } } : {}),
 };
 
