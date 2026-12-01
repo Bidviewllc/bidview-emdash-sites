@@ -13,16 +13,32 @@ const others = otherAudiologists(slug);
 marked.setOptions({ gfm: true, breaks: false });
 const bioHtml = await marked.parse(person.bio);
 
+const site = "https://ontariohearing.com";
+const profileUrl = `${site}/${person.slug}/`;
+const personId = `${profileUrl}#person`;
+const profile = person.profile;
+const photoUrl = profile
+  ? new URL(person.photo, site).href
+  : `https://ontario-hearing.cameron-239.workers.dev${person.photo}`;
 const personSchema = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  "@id": `https://ontariohearing.com/${person.slug}/#person`,
+  "@type": profile ? ["Person", "IndividualPhysician"] : "Person",
+  "@id": personId,
   name: person.name,
-  jobTitle: person.role,
-  honorificSuffix: person.credentials,
-  image: `https://ontario-hearing.cameron-239.workers.dev${person.photo}`,
-  url: `https://ontariohearing.com/${person.slug}/`,
-  worksFor: { "@id": "https://ontariohearing.com/#organization" },
+  jobTitle: profile?.jobTitle ?? person.role,
+  honorificSuffix: profile?.credentials ?? person.credentials,
+  image: photoUrl,
+  url: profileUrl,
+  worksFor: { "@id": `${site}/#organization` },
+  ...(profile ? {
+    alumniOf: profile.schools.map((name) => ({ "@type": "CollegeOrUniversity", name })),
+    hasCredential: profile.awards.map(({ name, category }) => ({
+      "@type": "EducationalOccupationalCredential",
+      name,
+      credentialCategory: category,
+    })),
+    ...(profile.specialty ? { knowsAbout: profile.specialty } : {}),
+  } : {}),
 };
 ---
 <Interior
@@ -31,8 +47,9 @@ const personSchema = {
   pageTitle={person.name}
   breadcrumbLabel={person.name}
   breadcrumbs={[{ label: "Home", href: "/" }, { label: "About Us", href: "/about-us/" }]}
-  canonical={`https://ontariohearing.com/${person.slug}/`}
-  ogImage={`https://ontario-hearing.cameron-239.workers.dev${person.photo}`}
+  canonical={profileUrl}
+  ogImage={photoUrl}
+  profileOf={profile ? personId : undefined}
   ogType="profile"
   schemaJsonLd={personSchema}
 >
