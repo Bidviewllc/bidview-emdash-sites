@@ -1,11 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
 import AuditForm from "../components/AuditForm.astro";
-import TrustStrip from "../components/TrustStrip.astro";
 import WhatNext from "../components/WhatNext.astro";
 import FaqBlock from "../components/FaqBlock.astro";
 import Objections from "../components/Objections.astro";
-import BidviewProof from "../components/BidviewProof.astro";
 
 export const cacheHint = 3600;
 
@@ -50,11 +48,11 @@ const areas = [
 const faqs = [
 	{
 		q: "What do I get from the free marketing audit?",
-		a: "You send your name, email, and website. Someone from Bidview Marketing looks at the site and the searches that should be bringing you work, then replies within one business day with what to fix first. There is no charge and no storefront visit.",
+		a: "You send your name, email, and website. Our team looks at the site and the searches that should be bringing you work, then replies within one business day with what to fix first. There is no charge and no storefront visit.",
 	},
 	{
-		q: "Are those percentages a promise for my company?",
-		a: "No. They are published client results, linked from the results page. They are not a forecast for your company.",
+		q: "Will you guarantee a ranking or a lead count?",
+		a: "No. Rankings and lead volume depend on the site, the offer, and the market. Nothing on this site is a forecast for your company.",
 	},
 	{
 		q: "Do you work outside the city?",
@@ -82,7 +80,7 @@ const faqs = [
 					The free audit is how it starts.
 				</p>
 				<p class="hero-links">
-					<a href="/results/">See the published results</a>
+					<a href="/results/">How we measure results</a>
 					<a href="/services/seo/">Chicago SEO services</a>
 				</p>
 			</div>
@@ -90,7 +88,6 @@ const faqs = [
 		</div>
 	</section>
 
-	<TrustStrip />
 	<WhatNext />
 
 	<section class="home-services">
@@ -113,13 +110,6 @@ const faqs = [
 			</ul>
 		</div>
 	</section>
-
-	<BidviewProof
-		showStats={false}
-		showQuotes
-		quoteCount={4}
-		heading="What Bidview Marketing clients have said"
-	/>
 
 	<section class="home-industries">
 		<div class="container">

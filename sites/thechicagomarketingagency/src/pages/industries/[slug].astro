@@ -3,8 +3,6 @@ import Base from "../../layouts/Base.astro";
 import BreadcrumbJsonLd from "../../components/BreadcrumbJsonLd.astro";
 import { crumbName } from "../../lib/breadcrumb";
 import AuditForm from "../../components/AuditForm.astro";
-import BidviewProof from "../../components/BidviewProof.astro";
-import TrustStrip from "../../components/TrustStrip.astro";
 import WhatNext from "../../components/WhatNext.astro";
 import Objections from "../../components/Objections.astro";
 import FaqBlock from "../../components/FaqBlock.astro";
@@ -479,8 +477,6 @@ const siteUrl = "https://thechicagomarketingagency.com";
 		</div>
 	</section>
 
-	<TrustStrip />
-
 	{depth && <DepthBody page={depth} />}
 
 	<!-- ── INTRO ── -->
@@ -498,8 +494,8 @@ const siteUrl = "https://thechicagomarketingagency.com";
 				)}
 			</div>
 			<div class="ind-intro-stats">
-				<p class="ind-stat-note">We don't publish industry-specific averages for this brand. The figures we do cite are on the results page, and they come from Bidview Marketing.</p>
-				<a href="/results/" class="btn btn-outline">See published results</a>
+				<p class="ind-stat-note">We don't publish industry-specific averages. A report covers calls, form leads, and rankings.</p>
+				<a href="/results/" class="btn btn-outline">How we measure results</a>
 			</div>
 		</div>
 	</section>
@@ -545,8 +541,6 @@ const siteUrl = "https://thechicagomarketingagency.com";
 		</div>
 	</section>
 
-	<BidviewProof heading="Published results. These figures are not specific to this industry." showQuotes quoteCount={2} />
-
 	<WhatNext />
 	<FaqBlock heading={`Questions about ${industry.shortName.toLowerCase()} marketing`} faqs={faqs} />
 	<Objections />
@@ -566,7 +560,7 @@ const siteUrl = "https://thechicagomarketingagency.com";
 			<p>We'll analyze your current online presence, identify your biggest opportunities, and show you exactly how we'd grow your business — with no obligation.</p>
 			<div class="ind-cta-actions">
 				<a href="/free-seo-audit/" class="btn btn-primary">Request My Free Audit →</a>
-				<a href="/results/" class="btn btn-outline-white">View Case Studies</a>
+				<a href="/results/" class="btn btn-outline-white">How we measure results</a>
 			</div>
 		</div>
 	</section>

@@ -1,30 +1,57 @@
 ---
 import Base from "../layouts/Base.astro";
-import BidviewProof from "../components/BidviewProof.astro";
 
 export const cacheHint = 3600;
+
+const reports = [
+	{
+		title: "Calls",
+		body: "Phone calls from the site, the local profile, and ads, when call tracking is in place. A click is not a call.",
+	},
+	{
+		title: "Form leads",
+		body: "Form submissions that name a person and a way to reach them. Spam and incomplete submissions are not counted as leads.",
+	},
+	{
+		title: "Rankings",
+		body: "Which queries moved, and which pages moved with them. A chart with no URL behind it is not the report.",
+	},
+];
 ---
 
 <Base
-	title="Results"
-	description="Published client results from Bidview Marketing. These figures are not a forecast."
+	title="How We Measure Results"
+	description="How The Chicago Marketing Agency reports on the work: calls, form leads, and rankings. No forecast and no promised lead count."
 >
-	<!-- ── HERO ── -->
 	<section class="results-hero">
 		<div class="container">
-			<span class="eyebrow">Published results</span>
-			<h1>Published client results</h1>
-			<p>These figures and quotes are not a forecast, and this site does not keep a separate case-study list.</p>
+			<span class="eyebrow">Reporting</span>
+			<h1>How we measure results</h1>
+			<p>We do not publish a case-study list, a rating, or a promised percentage. After the work is running, the report covers the three things below.</p>
 		</div>
 	</section>
 
-	<BidviewProof showStats showQuotes quoteCount={4} heading="What Bidview Marketing publishes" credit />
+	<section class="measure">
+		<div class="container measure-inner">
+			<h2>What a report includes</h2>
+			<ol>
+				{reports.map((item) => (
+					<li>
+						<h3>{item.title}</h3>
+						<p>{item.body}</p>
+					</li>
+				))}
+			</ol>
+			<h2>What happens before a number shows up</h2>
+			<p>The free audit looks at the site, the local profile, and whether a call or a form can be counted. We write down what blocks a lead before we recommend spend. Calls, form leads, and rankings are reported only when the tracking can see them.</p>
+			<p>We will not quote a ranking, a lead count, or a return before we have seen the site. A proposal comes after the audit, and only if the work is a fit.</p>
+		</div>
+	</section>
 
-	<!-- ── CTA ── -->
 	<section class="results-cta">
 		<div class="container results-cta-inner">
-			<h2>Want this kind of work for your business?</h2>
-			<p>Tell us about the company. We'll follow up within one business day.</p>
+			<h2>Want a look at the site first?</h2>
+			<p>Tell us about the company. Our team follows up within one business day.</p>
 			<a href="/free-seo-audit/" class="btn btn-primary">Request my free audit</a>
 		</div>
 	</section>
@@ -39,163 +66,48 @@ export const cacheHint = 3600;
 	font-size: clamp(2rem, 4vw, 2.75rem);
 	color: var(--white);
 	margin-bottom: 16px;
-	max-width: 620px;
+	max-width: 16ch;
 }
 .results-hero p {
 	font-size: 1.0625rem;
-	color: rgba(255,255,255,0.65);
-	max-width: 480px;
+	color: rgba(255,255,255,0.72);
+	max-width: 52ch;
+	line-height: 1.6;
 }
-
-.results-stats-bar {
-	background: #F0F2F5;
-	border-bottom: 1px solid var(--border);
-}
-.results-stats-inner {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	height: 100px;
-}
-.results-stat {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	border-right: 1px solid var(--border);
-	gap: 4px;
-}
-.results-stat:last-child { border-right: none; }
-.rs-value {
-	font-size: 1.75rem;
-	font-weight: 900;
-	color: var(--text-dark);
-	letter-spacing: -0.03em;
-}
-.rs-label {
-	font-size: 0.8125rem;
-	color: var(--text-muted);
-}
-
-.case-studies {
-	padding: 64px 0 80px;
+.measure {
+	padding: 72px 0;
 	background: var(--white);
 }
-.cs-grid {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 24px;
+.measure-inner {
+	max-width: 760px;
 }
-.cs-card {
+.measure h2 {
+	font-size: clamp(1.6rem, 3vw, 2.1rem);
+	margin-bottom: 20px;
+}
+.measure ol {
+	list-style: none;
+	display: grid;
+	gap: 16px;
+	margin-bottom: 40px;
+}
+.measure li {
 	border: 1px solid var(--border);
 	border-radius: var(--radius-lg);
-	overflow: hidden;
-	display: flex;
-	flex-direction: column;
-}
-.cs-card-top {
-	padding: 28px 28px 0;
-	flex: 1;
-}
-.cs-meta {
-	display: flex;
-	gap: 8px;
-	margin-bottom: 12px;
-}
-.cs-industry, .cs-service {
-	font-size: 0.75rem;
-	font-weight: 600;
-	padding: 3px 10px;
-	border-radius: 20px;
-}
-.cs-industry {
+	padding: 20px 22px;
 	background: var(--off-white);
-	color: var(--text-muted);
-	border: 1px solid var(--border);
 }
-.cs-service {
-	background: rgba(220,38,38,0.08);
-	color: var(--red);
-	border: 1px solid rgba(220,38,38,0.2);
-}
-.cs-client {
-	font-size: 0.8125rem;
-	font-weight: 600;
-	color: var(--text-muted);
+.measure h3 {
+	font-size: 1.05rem;
 	margin-bottom: 6px;
 }
-.cs-card h2 {
-	font-size: 1.125rem;
-	color: var(--text-dark);
-	margin-bottom: 10px;
-}
-.cs-excerpt {
-	font-size: 0.9375rem;
+.measure p {
 	color: var(--text-muted);
-	line-height: 1.6;
-	margin-bottom: 24px;
+	line-height: 1.65;
 }
-.cs-stats {
-	display: flex;
-	background: var(--navy);
-	padding: 20px 28px;
-	gap: 32px;
+.measure-inner > p + p {
+	margin-top: 14px;
 }
-.cs-stat {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-}
-.cs-stat-value {
-	font-size: 1.5rem;
-	font-weight: 900;
-	color: var(--red);
-	letter-spacing: -0.03em;
-}
-.cs-stat-label {
-	font-size: 0.75rem;
-	color: rgba(255,255,255,0.5);
-}
-
-.results-testimonials {
-	padding: 72px 0;
-	background: var(--off-white);
-}
-.testimonials-heading {
-	font-size: clamp(1.75rem, 3vw, 2.25rem);
-	text-align: center;
-	margin-bottom: 48px;
-}
-.testimonials-grid {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 24px;
-}
-.testimonial {
-	background: var(--white);
-	border: 1px solid var(--border);
-	border-left: 3px solid var(--red);
-	border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
-	padding: 28px;
-	margin: 0;
-}
-.testimonial p {
-	font-size: 1rem;
-	color: var(--text-dark);
-	line-height: 1.7;
-	margin-bottom: 20px;
-	font-style: italic;
-}
-.testimonial footer strong {
-	display: block;
-	font-size: 0.9375rem;
-	color: var(--text-dark);
-	margin-bottom: 2px;
-}
-.testimonial footer span {
-	font-size: 0.8125rem;
-	color: var(--text-muted);
-}
-
 .results-cta {
 	background: var(--navy);
 	padding: 80px 0;
@@ -214,12 +126,7 @@ export const cacheHint = 3600;
 	color: rgba(255,255,255,0.65);
 	margin-bottom: 28px;
 }
-
 @media (max-width: 768px) {
-	.results-stats-inner { grid-template-columns: repeat(2, 1fr); height: auto; padding: 24px 0; }
-	.results-stat { padding: 16px 0; }
-	.cs-grid { grid-template-columns: 1fr; }
-	.testimonials-grid { grid-template-columns: 1fr; }
-	.map-layout { grid-template-columns: 1fr; }
+	.results-hero, .measure, .results-cta { padding: 48px 0; }
 }
 </style>
