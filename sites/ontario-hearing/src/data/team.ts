@@ -10,6 +10,13 @@ export interface Audiologist {
   photo: string;
   metaTitle: string;
   metaDescription: string;
+  profile?: {
+    jobTitle: string;
+    credentials: string;
+    schools: string[];
+    awards: { name: string; category: string }[];
+    specialty?: string;
+  };
   // Bio as markdown (rendered with marked on the individual page)
   bio: string;
 }
@@ -21,6 +28,17 @@ export const team: Audiologist[] = [
     role: "Practice Lead",
     credentials: "Au.D., Ph.D., F-AAA",
     photo: "/assets/dr-adam.webp",
+    profile: {
+      jobTitle: "Practice Lead Audiologist",
+      credentials: "Au.D., Ph.D., F-AAA",
+      schools: ["University at Buffalo"],
+      awards: [
+        { name: "Doctor of Audiology (Au.D.)", category: "Degree" },
+        { name: "Ph.D. in Auditory Neuroscience", category: "Degree" },
+        { name: "Fellow, American Academy of Audiology (F-AAA)", category: "Fellowship" },
+      ],
+      specialty: "Cochlear implant evaluation and mapping",
+    },
     metaTitle: "Dr. Adam Sheppard, Au.D., Ph.D. | Ontario Hearing Center, Rochester NY",
     metaDescription:
       metaDescriptions["dr-adam-sheppard"],
@@ -71,6 +89,16 @@ Our office makes it a point of ensuring that we spend sufficient time with our p
     role: "Audiologist",
     credentials: "Au.D.",
     photo: "/assets/dr-elizabeth-orlando.webp",
+    profile: {
+      jobTitle: "Audiologist",
+      credentials: "Au.D., MA, FAAA",
+      schools: ["University of Florida", "Penn State"],
+      awards: [
+        { name: "Doctor of Audiology (Au.D.), University of Florida (2005)", category: "Degree" },
+        { name: "MA Audiology, Penn State (1986)", category: "Degree" },
+        { name: "Fellow, American Academy of Audiology (FAAA)", category: "Fellowship" },
+      ],
+    },
     metaTitle: "Elizabeth Orlando, Au.D | Ontario Hearing Center, Rochester NY",
     metaDescription:
       "Elizabeth Orlando, Au.D. is an audiologist providing hearing aids, hearing tests, and other audiology services in Rochester, NY.",

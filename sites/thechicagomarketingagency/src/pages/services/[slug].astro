@@ -4,8 +4,6 @@ import Base from "../../layouts/Base.astro";
 import BreadcrumbJsonLd from "../../components/BreadcrumbJsonLd.astro";
 import { crumbName } from "../../lib/breadcrumb";
 import AuditForm from "../../components/AuditForm.astro";
-import BidviewProof from "../../components/BidviewProof.astro";
-import TrustStrip from "../../components/TrustStrip.astro";
 import WhatNext from "../../components/WhatNext.astro";
 import Objections from "../../components/Objections.astro";
 import FaqBlock from "../../components/FaqBlock.astro";
@@ -154,7 +152,6 @@ const icons = {
 		</div>
 	</section>
 
-	<TrustStrip />
 	{depth && <DepthBody page={depth} />}
 
 	<!-- ── FEATURES ── -->
@@ -198,8 +195,6 @@ const icons = {
 			</div>
 		</section>
 	)}
-
-	<BidviewProof heading="Published results" showQuotes quoteCount={2} />
 
 	<WhatNext />
 	<FaqBlock heading={`Questions about ${d.title}`} faqs={faqs} />

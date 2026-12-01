@@ -53,9 +53,15 @@ const { page } = Astro.props;
 			{page.pricingLink && (
 				<p class="depth-pricing-link">
 					<a href={page.pricingLink.href}>{page.pricingLink.label}</a>
-					<span>{page.pricingLink.note}</span>
+					{page.pricingLink.note && <span>{page.pricingLink.note}</span>}
 				</p>
 			)}
+			{page.pricingLinks?.map((link) => (
+				<p class="depth-pricing-link">
+					<a href={link.href}>{link.label}</a>
+					{link.note && <span>{link.note}</span>}
+				</p>
+			))}
 		</div>
 	</section>
 

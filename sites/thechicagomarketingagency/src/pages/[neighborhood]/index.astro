@@ -6,7 +6,6 @@ import { crumbName } from "../../lib/breadcrumb";
 import AuditForm from "../../components/AuditForm.astro";
 import { NEIGHBORHOOD_NOTES } from "../../data/places";
 import { AUDIT_PROMISE, AUDIT_TITLE } from "../../lib/offer";
-import { PROOF_ATTRIBUTION, verifiedStats } from "../../lib/proof";
 
 export const cacheHint = 3600;
 
@@ -470,15 +469,6 @@ const baseUrl = "https://thechicagomarketingagency.com";
 				</ul>
 				<a href="/about/" class="btn btn-primary" style="margin-top: 16px;">About Our Agency →</a>
 			</div>
-			<div class="sa-why-stats">
-				{verifiedStats.map((stat) => (
-					<div class="sa-stat">
-						<span class="sa-stat-value">{stat.value}</span>
-						<span class="sa-stat-label">{stat.label}</span>
-					</div>
-				))}
-				<p class="sa-stat-source">{PROOF_ATTRIBUTION}</p>
-			</div>
 		</div>
 	</section>
 
@@ -531,7 +521,7 @@ const baseUrl = "https://thechicagomarketingagency.com";
 			<p>{AUDIT_PROMISE} Tell us the {neighborhoodName} business and the site.</p>
 			<div class="sa-cta-actions">
 				<a href="/free-seo-audit/" class="btn btn-primary">Request my free audit</a>
-				<a href="/results/" class="btn btn-outline-white">See Our Results</a>
+				<a href="/results/" class="btn btn-outline-white">How we measure results</a>
 			</div>
 		</div>
 	</section>
@@ -867,10 +857,7 @@ const baseUrl = "https://thechicagomarketingagency.com";
 }
 
 .sa-why-inner {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 64px;
-	align-items: center;
+	max-width: 720px;
 }
 
 .sa-why-text .eyebrow {
