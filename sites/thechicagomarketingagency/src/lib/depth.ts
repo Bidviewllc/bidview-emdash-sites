@@ -35,6 +35,8 @@ export interface DepthPage {
 	pricing: string[];
 	/** Optional link rendered under the pricing copy. */
 	pricingLink?: DepthLink;
+	/** Further links under the pricing copy, after pricingLink. */
+	pricingLinks?: DepthLink[];
 	faqs: { q: string; a: string }[];
 	links: DepthLink[];
 }
@@ -453,6 +455,13 @@ const law: DepthPage = {
 		label: "How much should a Chicago law firm spend on marketing?",
 		note: "The budget guide. This page does not publish a retainer.",
 	},
+	pricingLinks: [
+		{
+			href: "/blog/chicago-law-firm-maps-audit-2026/",
+			label: "Chicago law firm Google Maps and website audit (original data, Nov 2026)",
+			note: "",
+		},
+	],
 	faqs: [
 		{
 			q: "Do Illinois advertising rules apply to this work?",
