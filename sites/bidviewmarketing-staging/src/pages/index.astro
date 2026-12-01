@@ -3,23 +3,108 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import '../styles/bidview-homepage.css';
+import { HERO_VIDEO, SITE_URL, absoluteUrl, isStagingHost } from '../lib/site';
 
 import raw from '../../Pages/bidview-homepage.html?raw';
+
+const staging = isStagingHost(Astro.url.hostname);
+const hasVideo = HERO_VIDEO.src !== '';
+
+// The play button opens Cameron's video in a dialog. Until the file exists it
+// is left out on production and shows a placeholder on staging.
+const videoButton =
+  hasVideo || staging
+    ? `<button class="btn-secondary hero__watch" type="button" data-video-open>
+            <img class="btn-icon" src="/Assets/bidview-marketing-icon-play.svg" alt="" aria-hidden="true" width="20" height="20" />
+            <span>Watch how the audit works</span>
+          </button>`
+    : '';
+
 const bodyMatch = raw.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
 const bodyHtml = bodyMatch ? bodyMatch[1] : '';
 const pageHtml = bodyHtml
   .replace(/<header class="site-header"[\s\S]*?<\/header>/i, '')
   .replace(/<footer class="site-footer"[\s\S]*?<\/footer>/i, '')
   .replace(/<script\s+src="\.\/[^\"]+\.js"[^>]*><\/script>\s*$/i, '')
+  .replace('<!--HERO_VIDEO_BUTTON-->', videoButton)
+  // Notes for reviewers: shown on staging, removed on production.
+  .replace(/<!--STAGING_ONLY-->([\s\S]*?)<!--\/STAGING_ONLY-->/g, staging ? '$1' : '')
   .trim();
+
+const videoSchema = hasVideo
+  ? [
+      {
+        '@type': 'VideoObject',
+        '@id': `${SITE_URL}/#hero-video`,
+        name: HERO_VIDEO.title,
+        description: HERO_VIDEO.description,
+        thumbnailUrl: absoluteUrl(HERO_VIDEO.poster),
+        contentUrl: absoluteUrl(HERO_VIDEO.src),
+        ...(HERO_VIDEO.uploadDate ? { uploadDate: HERO_VIDEO.uploadDate } : {}),
+        ...(HERO_VIDEO.durationIso ? { duration: HERO_VIDEO.durationIso } : {}),
+        ...(HERO_VIDEO.transcript ? { transcript: HERO_VIDEO.transcript } : {}),
+      },
+    ]
+  : [];
 ---
 <BaseLayout
-  title="Revenue-Focused Digital Marketing Agency | Bidview Marketing"
-  metaDescription="Bidview Marketing helps growing businesses increase revenue through SEO, website development, paid advertising, branding, content, and AI automation."
+  title="Marketing Agency for Local Professionals | Bidview Marketing"
+  metaDescription="Bidview Marketing diagnoses what is broken before prescribing anything. Marketing audits, SEO, AI search visibility, websites, and ads for local professionals."
   canonicalPath="/"
   scriptSrc="/scripts/bidview-homepage.js"
+  schema={videoSchema}
 >
   <SiteHeader />
   <Fragment set:html={pageHtml} />
+
+  {(hasVideo || staging) && (
+    <dialog class="video-modal" data-video-modal aria-label={HERO_VIDEO.title}>
+      <button class="video-modal__close" type="button" data-video-close aria-label="Close video">&times;</button>
+      {hasVideo ? (
+        <video controls preload="none" playsinline poster={HERO_VIDEO.poster} data-video-player>
+          <source src={HERO_VIDEO.src} type="video/mp4" />
+        </video>
+      ) : (
+        <p class="video-modal__placeholder">Hero video slot. Cameron's recording plays here. Set the file in HERO_VIDEO (src/lib/site.ts). This button is hidden on the live site until then.</p>
+      )}
+    </dialog>
+  )}
+
+  {hasVideo && HERO_VIDEO.transcript && (
+    <section class="video-transcript" aria-label="Video transcript">
+      <div class="container">
+        <details>
+          <summary>Read the video transcript</summary>
+          <p>{HERO_VIDEO.transcript}</p>
+        </details>
+      </div>
+    </section>
+  )}
+
   <SiteFooter />
+
+  <script is:inline>
+    (function () {
+      var modal = document.querySelector('[data-video-modal]');
+      if (!modal || !modal.showModal) return;
+      var player = modal.querySelector('[data-video-player]');
+      document.querySelectorAll('[data-video-open]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          modal.showModal();
+          if (player) player.play().catch(function () {});
+        });
+      });
+      function close() {
+        if (player) player.pause();
+        modal.close();
+      }
+      modal.querySelector('[data-video-close]').addEventListener('click', close);
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) close();
+      });
+      modal.addEventListener('close', function () {
+        if (player) player.pause();
+      });
+    })();
+  </script>
 </BaseLayout>

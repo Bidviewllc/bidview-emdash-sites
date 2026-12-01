@@ -1,0 +1,681 @@
+/*
+ * Additions for the site overhaul: header navigation, hub cards, quote card,
+ * audit page and insights list. Uses the existing brand tokens
+ * (--color-primary #4a3aff, --color-accent #582399, Roboto). No existing rule
+ * is redefined except the header row, which gains a navigation.
+ */
+
+/* ---------- Header navigation ---------- */
+.site-header.site-header--nav {
+  overflow: visible;
+}
+
+.site-header--nav .site-header__row {
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.site-nav__list,
+.site-nav__menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-nav__list {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.site-nav__item {
+  position: relative;
+}
+
+.site-nav__item > a:not(.btn-primary) {
+  display: inline-block;
+  padding: 12px 0;
+  color: #080808;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.site-nav__item > a:not(.btn-primary):hover,
+.site-nav__item > a[aria-current="page"] {
+  color: #4a3aff;
+}
+
+.site-nav__item--has-menu > a::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+}
+
+.site-nav__menu {
+  position: absolute;
+  top: 100%;
+  left: -12px;
+  z-index: 30;
+  display: none;
+  min-width: 270px;
+  padding: 12px;
+  border: 1px solid #d8dbe9;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(8, 8, 8, 0.12);
+}
+
+.site-nav__item--has-menu:hover > .site-nav__menu,
+.site-nav__item--has-menu:focus-within > .site-nav__menu {
+  display: block;
+}
+
+.site-nav__menu a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #41515f;
+  font-family: "Roboto", sans-serif;
+  font-size: 15px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.site-nav__menu a:hover,
+.site-nav__menu a:focus-visible {
+  background: #f8fbff;
+  color: #4a3aff;
+}
+
+.site-nav__menu-all {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #d8dbe9;
+}
+
+.site-nav__menu-all a {
+  font-weight: 500;
+  color: #080808;
+}
+
+.site-nav__expand,
+.nav-toggle,
+.site-nav__item--cta {
+  display: none;
+}
+
+@media (max-width: 1200px) {
+  .site-nav__list {
+    gap: 20px;
+  }
+
+  .site-nav__item > a:not(.btn-primary) {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #d8dbe9;
+    border-radius: 10px;
+    background: #fff;
+    color: #080808;
+    font-family: "Roboto", sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .nav-toggle__bars {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nav-toggle__bars span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: #080808;
+  }
+
+  .site-nav {
+    position: fixed;
+    top: 76px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    display: none;
+    overflow-y: auto;
+    padding: 16px 24px 40px;
+    background: #fff;
+    border-top: 1px solid #d8dbe9;
+  }
+
+  .site-nav.is-open {
+    display: block;
+  }
+
+  .nav-open,
+  .nav-open body {
+    overflow: hidden;
+  }
+
+  .site-nav__list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .site-nav__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #eceef5;
+  }
+
+  .site-nav__item > a:not(.btn-primary) {
+    flex: 1 1 auto;
+    padding: 16px 0;
+    font-size: 18px;
+  }
+
+  .site-nav__item--has-menu > a::after {
+    display: none;
+  }
+
+  .site-nav__expand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .site-nav__expand::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid #080808;
+    border-bottom: 2px solid #080808;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+
+  .site-nav__item.is-expanded .site-nav__expand::before {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  .site-nav__menu,
+  .site-nav__item--has-menu:hover > .site-nav__menu,
+  .site-nav__item--has-menu:focus-within > .site-nav__menu {
+    position: static;
+    display: none;
+    flex: 1 0 100%;
+    min-width: 0;
+    padding: 0 0 12px;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .site-nav__item.is-expanded > .site-nav__menu {
+    display: block;
+  }
+
+  .site-nav__item--cta {
+    display: flex;
+    justify-content: center;
+    padding: 24px 0 0;
+    border-bottom: 0;
+  }
+
+  .site-nav__item--cta .btn-primary {
+    width: 100%;
+    color: #fff;
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .site-header--nav .site-header__cta {
+    display: none;
+  }
+
+  .site-nav {
+    top: 68px;
+  }
+}
+
+/* ---------- Marketing pages ---------- */
+.marketing-page .content-card a:not(.btn-primary):not(.hub-card) {
+  color: #4a3aff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.marketing-page .content-card a:not(.btn-primary):not(.hub-card):hover {
+  color: #582399;
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hub-grid li {
+  margin: 0;
+  padding: 0;
+}
+
+.hub-grid li::marker {
+  content: "";
+}
+
+.hub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 20px;
+  border: 1px solid #d8dbe9;
+  border-radius: 12px;
+  background: #f8fbff;
+  color: #41515f;
+  text-decoration: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hub-card:hover,
+.hub-card:focus-visible {
+  border-color: #4a3aff;
+  box-shadow: 0 6px 18px rgba(74, 58, 255, 0.12);
+}
+
+.hub-card__title {
+  color: #080808;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.hub-card__text {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.content-quote {
+  margin: 0;
+  border-left: 4px solid #4a3aff;
+  background: #f8fbff;
+}
+
+.content-quote blockquote {
+  margin: 0;
+  color: #080808;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.content-quote blockquote::before {
+  content: "\201C";
+}
+
+.content-quote blockquote::after {
+  content: "\201D";
+}
+
+.content-quote figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.content-quote__name {
+  color: #080808;
+  font-weight: 600;
+}
+
+.content-quote__role,
+.content-quote__note {
+  margin: 0;
+  font-size: 15px;
+}
+
+.content-related ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+}
+
+.content-cta-final {
+  border: 0;
+  background-image: linear-gradient(200deg, #4a3aff 25%, #582399 125%);
+  color: #fff;
+}
+
+.content-cta-final h2,
+.content-cta-final p {
+  color: #fff;
+}
+
+.content-cta-final .btn-primary {
+  background: #fff;
+  background-image: none;
+  color: #4a3aff;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.content-cta-final .btn-primary:hover {
+  background: #f8fbff;
+  color: #582399;
+}
+
+.audit-form-submit {
+  font-family: "Roboto", sans-serif;
+}
+
+/* ---------- Insights index ---------- */
+.insights-group {
+  width: 100%;
+}
+
+.insights-group + .insights-group {
+  margin-top: 40px;
+}
+
+.insights-group h2 {
+  margin: 0 0 16px;
+  color: #080808;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.insights-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* ---------- Audit page and simple pages ---------- */
+.audit-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.audit-form-grid .span-2 {
+  grid-column: 1 / -1;
+}
+
+.contact-form select {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid #d8dbe9;
+  border-radius: 8px;
+  background: #fff;
+  color: #41515f;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+}
+
+.plain-list {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.plain-list li + li {
+  margin-top: 8px;
+}
+
+.simple-page .inner-container-content {
+  width: 100%;
+  flex: 1 1 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.staging-note {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 8px 0 0;
+  padding: 6px 12px;
+  border: 1px dashed #b45309;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #92400e;
+  font-family: "Roboto", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.staging-bar {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 60;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #080808;
+  color: #fff;
+  font-family: "Roboto", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* ---------- Homepage additions ---------- */
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.hero__watch {
+  cursor: pointer;
+}
+
+.industry-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 28px auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.industry-links a {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid #d8dbe9;
+  border-radius: 999px;
+  background: #fff;
+  color: #080808;
+  font-family: "Roboto", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.industry-links a:hover,
+.industry-links a:focus-visible {
+  border-color: #4a3aff;
+  color: #4a3aff;
+}
+
+a.service-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.service-card:hover .service-card__title,
+a.service-card:focus-visible .service-card__title {
+  color: #4a3aff;
+}
+
+.video-modal {
+  width: min(960px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #080808;
+  color: #fff;
+  overflow: hidden;
+}
+
+.video-modal::backdrop {
+  background: rgba(8, 8, 8, 0.72);
+}
+
+.video-modal video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.video-modal__placeholder {
+  padding: 56px 32px;
+  font-family: "Roboto", sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.video-modal__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+  .insights-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .hub-grid,
+  .insights-grid,
+  .content-related ul,
+  .audit-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .content-quote blockquote {
+    font-size: 18px;
+  }
+}
+
+.insights-content {
+  width: 100%;
+  flex: 1 1 100%;
+  max-width: 1280px;
+}
+
+.video-transcript {
+  padding: 40px 20px;
+  font-family: "Roboto", sans-serif;
+  color: #41515f;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.content-inline-cta__button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .content-inline-cta__button {
+    white-space: normal;
+  }
+}
+
+/* The new hero headline is longer than the old one. */
+.hero .hero__title {
+  max-width: 1000px;
+}
+
+.hero .hero__subtitle {
+  text-shadow: 0 0 12px #fff, 0 0 24px #fff, 0 0 2px #fff;
+}
+
+.hero .hero__actions {
+  justify-content: center;
+}
+
+/* The header has a backdrop-filter, so it is the containing block for the
+   fixed menu panel. Give the panel an explicit height instead of bottom: 0. */
+@media (max-width: 1024px) {
+  .site-nav {
+    bottom: auto;
+    width: 100vw;
+    height: calc(100vh - 76px);
+    height: calc(100dvh - 76px);
+  }
+}
+
+@media (max-width: 767px) {
+  .site-nav {
+    height: calc(100vh - 68px);
+    height: calc(100dvh - 68px);
+  }
+}
+
+@media (max-width: 767px) {
+  .site-nav {
+    top: 78px;
+    height: calc(100vh - 78px);
+    height: calc(100dvh - 78px);
+  }
+}

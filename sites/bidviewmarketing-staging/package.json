@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "validate:content": "node content-brief/validate.mjs --strict",
+    "deploy:overhaul": "node scripts/deploy-overhaul.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",

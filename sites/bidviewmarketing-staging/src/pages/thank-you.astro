@@ -6,14 +6,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import '../../Pages/internal-pages-custom.css';
+import { BOOKING_URL, isStagingHost } from '../lib/site';
+
+const staging = isStagingHost(Astro.url.hostname);
 ---
-<BaseLayout title="Thank You - Bidview Marketing" metaDescription="Thank you!" noindex>
+<BaseLayout title="Thank You - Bidview Marketing" metaDescription="We have your request." noindex>
   <SiteHeader />
-  <article class="page-article">
+  <article class="page-article marketing-page simple-page">
     <section class="internal-hero" aria-labelledby="internal-hero-title">
       <div class="internal-hero__content">
         <p class="internal-hero__eyebrow">Thank You</p>
-        <h1 id="internal-hero-title" class="internal-hero__title">Thank you!</h1>
+        <h1 id="internal-hero-title" class="internal-hero__title">We have your request</h1>
       </div>
     </section>
 
@@ -25,13 +28,32 @@ import '../../Pages/internal-pages-custom.css';
       </div>
     </nav>
 
-    <section class="page-content-section legal-page-content-section" aria-label="Thank you">
-      <section class="legal-doc-section">
-        <div class="legal-doc-container">
-          <p>We have received your details and one of our representatives will get back to you within 24 hours.</p>
-          <p><a href="/">Back to the homepage</a></p>
+    <section class="page-content-section" aria-label="Thank you">
+      <div class="page-content-container">
+        <div class="inner-container-content">
+          <article class="content-card">
+            <h2>What happens next</h2>
+            <ol class="plain-list">
+              <li>We read what you sent and look at your website.</li>
+              <li>We set up a first call to ask about your business and your goals.</li>
+              <li>We run the measurement and send you the findings with the evidence for each one.</li>
+            </ol>
+            {BOOKING_URL ? (
+              <p><a class="btn-primary" href={BOOKING_URL}>Pick a time for the first call</a></p>
+            ) : (
+              <p>We have received your details and one of our representatives will get back to you within 24 hours.</p>
+            )}
+            {staging && !BOOKING_URL && (
+              <p class="staging-note">Staging note: the booking button appears here when BOOKING_URL is set in src/lib/site.ts.</p>
+            )}
+          </article>
+          <article class="content-card">
+            <h2>While you wait</h2>
+            <p>The free tools measure your Google listing and your search presence on public data.</p>
+            <p><a href="/free-tools/">See the free tools</a></p>
+          </article>
         </div>
-      </section>
+      </div>
     </section>
   </article>
   <SiteFooter />

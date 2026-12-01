@@ -1,42 +1,97 @@
 ---
+// One header for every page: Industries and Services menus, Results, Insights,
+// About, and the single site call to action.
+import '../styles/overhaul.css';
+import { AUDIT_PATH, AUDIT_LABEL } from '../lib/site';
+import { INDUSTRY_PATHS, SERVICE_NAV_PATHS, getEntry, hasPage } from '../lib/pages';
+
 interface Props {
   ctaHref?: string;
   ctaLabel?: string;
 }
 
-const {
-  ctaHref = '/contact-us/',
-  ctaLabel = 'Start my project',
-} = Astro.props;
+const { ctaHref = AUDIT_PATH, ctaLabel = AUDIT_LABEL } = Astro.props;
+
+const navLabel: Record<string, string> = {
+  '/law-firm-marketing/': 'Law Firms',
+  '/accounting-firm-marketing/': 'Accounting and Tax Firms',
+  '/financial-advisor-marketing/': 'Financial Advisors',
+  '/healthcare-marketing/': 'Healthcare Practices',
+  '/healthcare-marketing/dental-marketing/': 'Dental Practices',
+  '/audiology-marketing/': 'Audiology Practices',
+  '/architecture-firm-marketing/': 'Architecture Firms',
+  '/engineering-firm-marketing/': 'Engineering Firms',
+  '/m-and-a-advisor-marketing/': 'M&A Advisors',
+};
+const toLinks = (paths: string[]) =>
+  paths.filter(hasPage).map((p) => ({ href: p, label: navLabel[p] ?? getEntry(p)?.label ?? p }));
+const industries = toLinks(INDUSTRY_PATHS);
+const services = toLinks(SERVICE_NAV_PATHS);
+const current = Astro.url.pathname;
+const isCurrent = (href: string) => (current.startsWith(href) ? 'page' : undefined);
 ---
-<header class="site-header" role="banner">
+<header class="site-header site-header--nav" role="banner">
   <div class="container site-header__row">
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+      <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="nav-toggle__label">Menu</span>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Main" data-site-nav>
+      <ul class="site-nav__list">
+        <li class="site-nav__item site-nav__item--has-menu">
+          <a href="/industries/" aria-current={isCurrent('/industries/')}>Industries</a>
+          <button class="site-nav__expand" type="button" aria-expanded="false" aria-label="Show industries" data-nav-expand></button>
+          <ul class="site-nav__menu">
+            {industries.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+            <li class="site-nav__menu-all"><a href="/industries/">All industries</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item site-nav__item--has-menu">
+          <a href="/services/" aria-current={isCurrent('/services/')}>Services</a>
+          <button class="site-nav__expand" type="button" aria-expanded="false" aria-label="Show services" data-nav-expand></button>
+          <ul class="site-nav__menu">
+            {services.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+            <li class="site-nav__menu-all"><a href="/services/">All services</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item"><a href="/results/" aria-current={isCurrent('/results/')}>Results</a></li>
+        <li class="site-nav__item"><a href="/insights/" aria-current={isCurrent('/insights/')}>Insights</a></li>
+        <li class="site-nav__item"><a href="/about/" aria-current={isCurrent('/about/')}>About</a></li>
+        <li class="site-nav__item site-nav__item--cta"><a class="btn-primary" href={ctaHref}>{ctaLabel}</a></li>
+      </ul>
+    </nav>
+
     <a class="site-logo" href="/" aria-label="Bidview Marketing home">
-      <img
-        src="/Assets/bidview-marketing-logo.webp"
-        alt="Bidview Marketing"
-        width="760"
-        height="220"
-      />
+      <img src="/Assets/bidview-marketing-logo.webp" alt="Bidview Marketing" width="760" height="220" />
     </a>
 
-    <a class="btn-primary" href={ctaHref}>
-      <img
-        class="btn-icon"
-        src="/Assets/bidview-marketing-icon-01.svg"
-        alt=""
-        aria-hidden="true"
-        width="20"
-        height="20"
-      />
+    <a class="btn-primary site-header__cta" href={ctaHref}>
+      <img class="btn-icon" src="/Assets/bidview-marketing-icon-01.svg" alt="" aria-hidden="true" width="20" height="20" />
       <span>{ctaLabel}</span>
     </a>
   </div>
 </header>
 
-<style>
-  .btn-icon {
-    width: 20px;
-    height: 20px;
-  }
-</style>
+<script is:inline>
+  (function () {
+    var toggle = document.querySelector('[data-nav-toggle]');
+    var nav = document.querySelector('[data-site-nav]');
+    if (!toggle || !nav) return;
+    toggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.documentElement.classList.toggle('nav-open', open);
+    });
+    nav.querySelectorAll('[data-nav-expand]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var item = btn.closest('.site-nav__item');
+        var open = item.classList.toggle('is-expanded');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) toggle.click();
+    });
+  })();
+</script>

@@ -13,10 +13,21 @@ const pageHtml = bodyHtml
   .trim();
 ---
 <BaseLayout
-  title="About - Bidview Marketing"
-  metaDescription="Bidview Marketing helps professional service businesses grow revenue by building clear, predictable systems that attract the right clients and convert demand"
+  title="About Bidview Marketing: Diagnosis Before Prescription"
+  metaDescription="Bidview Marketing was founded by Cameron LiButti, a mechanical engineer who moved into marketing. Every engagement starts with a measurement."
   ogImage="/Assets/line-drawing-of-cameron-working-on-building-drawings.jpg"
-  schema={[{ '@type': 'AboutPage', '@id': 'https://www.bidviewmarketing.com/about/#aboutpage', url: 'https://www.bidviewmarketing.com/about/', name: 'About - Bidview Marketing' }]}
+  schema={[
+    { '@type': 'AboutPage', '@id': 'https://www.bidviewmarketing.com/about/#aboutpage', url: 'https://www.bidviewmarketing.com/about/', name: 'About Bidview Marketing' },
+    {
+      '@type': 'Person',
+      '@id': 'https://www.bidviewmarketing.com/about/#cameron-libutti',
+      name: 'Cameron LiButti',
+      jobTitle: 'Founder and CEO',
+      worksFor: { '@id': 'https://www.bidviewmarketing.com/#organization' },
+      url: 'https://cameronlibutti.com/',
+      sameAs: ['https://cameronlibutti.com/'],
+    },
+  ]}
 >
   <SiteHeader />
   <Fragment set:html={pageHtml} />

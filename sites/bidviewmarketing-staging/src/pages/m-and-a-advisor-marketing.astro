@@ -1,0 +1,9 @@
+---
+// Marketing pages under this section. Content: src/data/pages (see src/lib/pages.ts).
+import MarketingPage from '../components/MarketingPage.astro';
+import { getPage } from '../lib/pages';
+
+const page = getPage(Astro.url.pathname);
+if (!page) return new Response('Not found', { status: 404 });
+---
+<MarketingPage page={page} />

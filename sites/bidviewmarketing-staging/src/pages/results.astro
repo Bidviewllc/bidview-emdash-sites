@@ -1,0 +1,76 @@
+---
+// Proof page. Testimonials are verbatim. Case studies are added here as they are
+// verified (services/case-study-writer in agency-harness); none are published
+// until the numbers are confirmed.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../../Pages/internal-pages-custom.css';
+import { AUDIT_PATH, AUDIT_LABEL, isStagingHost } from '../lib/site';
+import { TESTIMONIALS } from '../data/testimonials';
+
+const order = [TESTIMONIALS.mcnamara, TESTIMONIALS.huch, TESTIMONIALS.fox, TESTIMONIALS.ferris];
+const staging = isStagingHost(Astro.url.hostname);
+---
+<BaseLayout
+  title="Client Results | Bidview Marketing"
+  metaDescription="What clients say about working with Bidview Marketing, and how we report results: against appointments, signed clients, and revenue."
+  canonicalPath="/results/"
+>
+  <SiteHeader />
+  <article class="page-article marketing-page simple-page">
+    <section class="internal-hero" aria-labelledby="internal-hero-title">
+      <div class="internal-hero__content">
+        <p class="internal-hero__eyebrow">Results</p>
+        <h1 id="internal-hero-title" class="internal-hero__title">What the work returned</h1>
+      </div>
+    </section>
+    <nav class="hero-breadcrumb" aria-label="Breadcrumb">
+      <div class="hero-breadcrumb__inner">
+        <a href="/">Home</a>
+        <span aria-hidden="true">&raquo;</span>
+        <span class="hero-breadcrumb__current" aria-current="page">Results</span>
+      </div>
+    </nav>
+    <section class="page-content-section" aria-label="Results">
+      <div class="page-content-container">
+        <div class="inner-container-content">
+          <article class="content-card content-card--intro">
+            <p>We report against the outcome you care about: booked appointments, signed clients, and revenue. If we cannot tie the work to money, we tell you that.</p>
+          </article>
+          <article class="content-card" id="how-we-report">
+            <h2>How we report</h2>
+            <ul>
+              <li><b>Every number has a source.</b> Each figure in a report names where it came from, so you can check it.</li>
+              <li><b>Every number has a timeframe.</b> A change means nothing without the two dates it sits between.</li>
+              <li><b>Bad months are in the report.</b> When a channel drops, the report says so and says what we are doing about it.</li>
+              <li><b>We recommend cuts.</b> We have told clients to stop spending on channels we were running.</li>
+            </ul>
+          </article>
+          {staging && (
+            <p class="staging-note">Staging note: case studies go here. None are published until Cameron verifies each number, timeframe, and client type.</p>
+          )}
+          <article class="content-card" id="what-clients-say">
+            <h2>What clients say</h2>
+            <p>These quotes are from clients, word for word.</p>
+          </article>
+          {order.map((t) => (
+            <figure class="content-card content-quote">
+              <blockquote>{t.quote}</blockquote>
+              <figcaption>
+                <span class="content-quote__name">{t.name}</span>
+                <span class="content-quote__role">{t.role}, {t.company}</span>
+              </figcaption>
+            </figure>
+          ))}
+          <article class="content-card content-cta-final">
+            <h2>Find out what is going on in your marketing</h2>
+            <p>Request an audit. You get the findings with the evidence for each one.</p>
+            <p><a href={AUDIT_PATH} class="btn-primary">{AUDIT_LABEL}</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </article>
+  <SiteFooter />
+</BaseLayout>

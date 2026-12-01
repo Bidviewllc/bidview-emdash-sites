@@ -14,6 +14,21 @@
     if (fs) fs.value = String(Date.now() - start);
     var page = form.querySelector('input[name="page"]');
     if (page) page.value = location.pathname;
+    compose(form);
+  }
+  // Forms marked data-compose-message carry intake fields the Worker does not
+  // store on their own (business, city, field, reason). Each field marked
+  // data-msg-label is written into the hidden `message` field as "Label: value".
+  function compose(form) {
+    if (!form.hasAttribute('data-compose-message')) return;
+    var message = form.querySelector('input[name="message"]');
+    if (!message) return;
+    var lines = ['Marketing audit request'];
+    form.querySelectorAll('[data-msg-label]').forEach(function (el) {
+      var value = (el.value || '').trim();
+      if (value) lines.push(el.getAttribute('data-msg-label') + ': ' + value);
+    });
+    message.value = lines.join('\n');
   }
   document.addEventListener(
     'submit',
