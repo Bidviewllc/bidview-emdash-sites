@@ -33,6 +33,8 @@ export interface DepthPage {
 	deliverables: DepthBullet[];
 	pricingHeading: string;
 	pricing: string[];
+	/** Optional link rendered under the pricing copy. */
+	pricingLink?: DepthLink;
 	faqs: { q: string; a: string }[];
 	links: DepthLink[];
 }
@@ -446,6 +448,11 @@ const law: DepthPage = {
 		"We do not publish a cost-per-click or a monthly retainer on this page. Legal clicks in Chicago vary too much by practice area for a single number to be honest.",
 		"The audit is free. A proposal follows only if the work is a fit.",
 	],
+	pricingLink: {
+		href: "/blog/law-firm-marketing-budget-chicago/",
+		label: "How much should a Chicago law firm spend on marketing?",
+		note: "The budget guide. This page does not publish a retainer.",
+	},
 	faqs: [
 		{
 			q: "Do Illinois advertising rules apply to this work?",

@@ -1,6 +1,8 @@
 ---
 import { getEmDashEntry } from "emdash";
 import Base from "../../layouts/Base.astro";
+import BreadcrumbJsonLd from "../../components/BreadcrumbJsonLd.astro";
+import { crumbName } from "../../lib/breadcrumb";
 import AuditForm from "../../components/AuditForm.astro";
 import { NEIGHBORHOOD_NOTES } from "../../data/places";
 import { AUDIT_PROMISE, AUDIT_TITLE } from "../../lib/offer";
@@ -211,7 +213,7 @@ let nearbyNeighborhoods: { slug: string; name: string }[];
 
 if (areaEntry) {
 	const ad = areaEntry.data as Record<string, any>;
-	neighborhoodName = ad.title as string;
+	neighborhoodName = crumbName(ad.title, neighborhoods[neighborhood as string]?.name || "Neighborhood");
 	neighborhoodCharacter = (ad.character as string) || "";
 	let nearbySlugsCms: string[] = [];
 	if (ad.nearby_json) {
@@ -315,19 +317,19 @@ const whyPoints = [
 // ── Related blog posts (static fallback — 3 relevant posts) ──────────────────
 const relatedPosts = [
 	{
-		href: "/blog/local-seo-chicago-businesses/",
-		title: "The Complete Local SEO Guide for Chicago Small Businesses",
-		excerpt: "How to dominate local search, optimize your Google Business Profile, and build citations that drive real foot traffic.",
+		href: "/services/seo/",
+		title: "SEO Services",
+		excerpt: "Local SEO for a Chicago business: Google Business Profile, the pages that should exist, and the searches people actually type.",
 	},
 	{
-		href: "/blog/google-ads-chicago/",
-		title: "How Chicago Businesses Can Get More From Google Ads",
-		excerpt: "A practical breakdown of campaign structure, bidding strategies, and neighborhood-level targeting that reduces wasted spend.",
+		href: "/services/paid-advertising/",
+		title: "Paid Advertising",
+		excerpt: "Google and Meta ads for businesses that want this neighborhood in the targeting, with reporting on leads rather than a promised return.",
 	},
 	{
-		href: "/blog/website-conversion-optimization/",
-		title: "Why Your Chicago Business Website Isn't Converting (And How to Fix It)",
-		excerpt: "The most common conversion killers on local business websites — and the specific fixes that produce measurable results.",
+		href: "/services/conversion-optimization/",
+		title: "Conversion Optimization",
+		excerpt: "What to fix when the visits are already there and the inquiry is not, before buying more traffic.",
 	},
 ];
 
@@ -350,14 +352,10 @@ const baseUrl = "https://thechicagomarketingagency.com";
 			"name": `${neighborhoodName}, Chicago, Illinois`
 		}
 	})} />
-	<script type="application/ld+json" set:html={JSON.stringify({
-		"@context": "https://schema.org",
-		"@type": "BreadcrumbList",
-		"itemListElement": [
-			{ "@type": "ListItem", "position": 1, "name": "Home", "item": `${baseUrl}/` },
-			{ "@type": "ListItem", "position": 2, "name": neighborhoodName, "item": `${baseUrl}/${neighborhood}/` }
-		]
-	})} />
+	<BreadcrumbJsonLd items={[
+		{ name: "Home", path: "/" },
+		{ name: crumbName(neighborhoodName, "Neighborhood"), path: `/${neighborhood}/` },
+	]} />
 
 	<!-- ── HERO (split layout: text left / image right) ── -->
 	<section class="sa-hero">
@@ -366,7 +364,7 @@ const baseUrl = "https://thechicagomarketingagency.com";
 			<div class="sa-hero-content">
 				<nav class="breadcrumb" aria-label="Breadcrumb">
 					<a href="/">Home</a>
-					<span>/</span>
+					<span aria-hidden="true">/</span>
 					<span>{neighborhoodName}</span>
 				</nav>
 				<span class="eyebrow">{neighborhoodName}, Chicago</span>
@@ -516,7 +514,7 @@ const baseUrl = "https://thechicagomarketingagency.com";
 					<a href={post.href} class="sa-blog-card">
 						<h3 class="sa-blog-title">{post.title}</h3>
 						<p class="sa-blog-excerpt">{post.excerpt}</p>
-						<span class="sa-blog-link">Read the guide →</span>
+						<span class="sa-blog-link">Read more →</span>
 					</a>
 				))}
 			</div>

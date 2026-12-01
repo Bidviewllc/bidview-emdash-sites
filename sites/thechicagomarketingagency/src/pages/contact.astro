@@ -2,14 +2,14 @@
 import Base from "../layouts/Base.astro";
 import SpamFields from "../components/SpamFields.astro";
 import LeadEvent from "../components/LeadEvent.astro";
+import BreadcrumbJsonLd from "../components/BreadcrumbJsonLd.astro";
 import ThankYou from "../components/ThankYou.astro";
 import WhatNext from "../components/WhatNext.astro";
-import { handleLead, trackingIds, turnstileSiteKey, type LeadStatus } from "../lib/leads";
+import { handleLead, turnstileSiteKey, type LeadStatus } from "../lib/leads";
 
 export const cacheHint = 0;
 
 const turnstileKey = turnstileSiteKey();
-const tracking = trackingIds();
 let formStatus: LeadStatus | "idle" = "idle";
 let formMessage = "";
 let trackLead = false;
@@ -41,9 +41,10 @@ const services = [
 	<!-- ── HERO ── -->
 	<section class="contact-hero">
 		<div class="container">
+			<BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Contact", path: "/contact/" }]} />
 			<nav class="breadcrumb" aria-label="Breadcrumb">
 				<a href="/">Home</a>
-				<span>/</span>
+				<span aria-hidden="true">/</span>
 				<span>Contact</span>
 			</nav>
 			<span class="eyebrow">Get in Touch</span>
@@ -65,7 +66,12 @@ const services = [
 							message={formMessage}
 							saved={formStatus === "saved"}
 						/>
-						{trackLead && <LeadEvent formType="contact" ga={tracking.ga} gtm={tracking.gtm} />}
+						{trackLead && (
+							<LeadEvent
+								formId="lead-form"
+								pageLocation="https://thechicagomarketingagency.com/contact/"
+							/>
+						)}
 					</>
 				) : (
 					<form id="lead-form" method="POST" class="contact-form">

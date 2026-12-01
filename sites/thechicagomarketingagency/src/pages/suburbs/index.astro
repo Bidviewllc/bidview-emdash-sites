@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import BreadcrumbJsonLd from "../../components/BreadcrumbJsonLd.astro";
 import { SUBURBS } from "../../data/places";
 import { AUDIT_PROMISE, AUDIT_TITLE } from "../../lib/offer";
 
@@ -14,9 +15,10 @@ const groups = [...new Set(SUBURBS.map((s) => s.county))];
 >
 	<section class="sub-hero">
 		<div class="container">
+			<BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Suburbs", path: "/suburbs/" }]} />
 			<nav class="breadcrumb" aria-label="Breadcrumb">
 				<a href="/">Home</a>
-				<span>/</span>
+				<span aria-hidden="true">/</span>
 				<span>Suburbs</span>
 			</nav>
 			<span class="eyebrow">Service area</span>

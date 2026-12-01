@@ -1,5 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
+import BreadcrumbJsonLd from "../../components/BreadcrumbJsonLd.astro";
+import { crumbName } from "../../lib/breadcrumb";
 import AuditForm from "../../components/AuditForm.astro";
 import BidviewProof from "../../components/BidviewProof.astro";
 import TrustStrip from "../../components/TrustStrip.astro";
@@ -47,8 +49,8 @@ const industries: Record<string, {
 			"HIPAA-aware marketing practices with proper handling of patient privacy in all ad targeting and content",
 			"Review requests after appointments, and responses to public feedback, without asking only for five-star reviews.",
 		],
-		blogSlug: "dental-marketing-chicago-guide-2026",
-		blogLabel: "dental marketing guide",
+		blogSlug: "seo-for-chicago-dentists",
+		blogLabel: "SEO guide for Chicago dentists",
 		schemaType: "Dentist",
 		faqs: [
 			{ q: "How long does it take to rank on Google for dental searches in Chicago?", a: "Citywide terms such as 'dentist Chicago' are slower than neighborhood terms. Google Business Profile work is usually the faster lever. We won't put a number of days on it until we've looked at the practice." },
@@ -79,8 +81,8 @@ const industries: Record<string, {
 			"Social media expertise in food photography direction and UGC strategy to build authentic brand communities",
 			"Review monitoring and responses so one bad night does not define the restaurant",
 		],
-		blogSlug: "why-chicago-restaurants-need-strong-online-presence",
-		blogLabel: "restaurant marketing guide",
+		blogSlug: "local-seo-chicago-restaurants",
+		blogLabel: "restaurant local SEO playbook",
 		schemaType: "FoodEstablishment",
 		faqs: [
 			{ q: "How do you help restaurants rank higher on Google Maps in Chicago?", a: "We optimize your Google Business Profile with accurate categories, complete menu information, high-quality photos, and a consistent review generation strategy. We also build local citations across restaurant directories like Yelp, TripAdvisor, and OpenTable to strengthen your local SEO signals." },
@@ -95,7 +97,7 @@ const industries: Record<string, {
 		shortName: "Law Firms",
 		image: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80",
 		intro: [
-			"Legal is one of the most competitive categories in digital marketing. A single personal injury case or corporate contract can be worth tens of thousands of dollars — which means law firms in Chicago spend more on Google Ads per click than almost any other industry. If you're not marketing strategically, you're burning budget.",
+			"Legal is one of the most competitive categories in digital marketing. Chicago firms compete for the same searches, and a campaign that is not aimed at the right matters spends the budget on clicks that do not become cases.",
 			"The Chicago Marketing Agency builds performance-driven marketing systems for law firms, solo practitioners, and legal service providers. We specialize in the intersection of ethical legal advertising rules and aggressive digital growth strategies — generating high-value cases without compromising your bar compliance.",
 			"From personal injury and family law to corporate and estate planning, we understand how different practice areas attract clients and we build marketing funnels that deliver qualified leads, not just form fills."
 		],
@@ -111,8 +113,8 @@ const industries: Record<string, {
 			"Case value focus — we optimize for consultation quality, not just lead volume, tracking which channels generate your highest-value cases",
 			"Competitive intelligence expertise in legal markets where knowing your competitors' strategy is worth thousands per month",
 		],
-		blogSlug: "chicago-law-firms-more-clients-from-google",
-		blogLabel: "legal marketing guide",
+		blogSlug: "law-firm-marketing-budget-chicago",
+		blogLabel: "law firm marketing budget guide",
 		schemaType: "LegalService",
 		faqs: [
 			{ q: "Is digital marketing for law firms subject to bar advertising rules in Illinois?", a: "Yes. Illinois bar advertising rules (Illinois Rules of Professional Conduct Rule 7.2–7.3) govern attorney advertising, including digital channels. All our legal marketing is structured to comply with ARDC guidelines — no misleading claims, proper disclaimers on results-based content, and compliant use of client testimonials." },
@@ -143,8 +145,8 @@ const industries: Record<string, {
 			"Full-funnel work aimed at profitable growth: acquisition cost, repeat purchase, and the numbers in your store, not a promised revenue multiple",
 			"Full-funnel perspective — we optimize for lifetime value and repeat purchase rates, not just first transaction metrics",
 		],
-		blogSlug: "ecommerce-seo-chicago-compete-with-amazon",
-		blogLabel: "e-commerce SEO guide",
+		blogSlug: "chicago-seo-guide-2026",
+		blogLabel: "Chicago SEO guide",
 		schemaType: "OnlineStore",
 		faqs: [
 			{ q: "How do you improve ROAS for e-commerce Google Shopping campaigns?", a: "We start with a feed audit — titles, descriptions, and custom labels — then separate high-margin and top-selling products in the campaign structure. Bidding, negative keywords, and creative tests come after that. We don't quote a ROAS improvement or a number of days until we've seen the account." },
@@ -175,8 +177,8 @@ const industries: Record<string, {
 			"Service area page strategy: we build targeted pages for Chicago neighborhoods and suburbs to capture hyperlocal search traffic",
 			"Emergency call optimization: landing pages, call tracking, and after-hours messaging designed to capture urgent repair leads",
 		],
-		blogSlug: "hvac-marketing-chicago-getting-calls",
-		blogLabel: "HVAC marketing guide",
+		blogSlug: "google-business-profile-chicago",
+		blogLabel: "Google Business Profile guide",
 		schemaType: "HomeAndConstructionBusiness",
 		faqs: [
 			{ q: "What's Google Local Services Ads (LSA) and is it worth it for HVAC companies?", a: "Google Local Services Ads appear at the very top of search results with a 'Google Guaranteed' badge. You only pay when a customer calls or messages you directly through the ad. We manage the badge verification, review strategy, and dispute process to maximize your LSA performance." },
@@ -207,8 +209,8 @@ const industries: Record<string, {
 			"Long-game marketing strategy — real estate relationships are built over time, and we build brands that generate referrals and repeat business",
 			"Agent and team experience: we understand the unique dynamics of solo agent branding vs. team marketing vs. brokerage-level campaigns",
 		],
-		blogSlug: "real-estate-marketing-chicago-standing-out",
-		blogLabel: "real estate marketing guide",
+		blogSlug: "google-business-profile-chicago",
+		blogLabel: "Google Business Profile guide",
 		schemaType: "RealEstateAgent",
 		faqs: [
 			{ q: "How do you help real estate agents rank for neighborhood searches in Chicago?", a: "We build hyper-local neighborhood pages optimized for searches like 'Lincoln Park real estate agent' and 'homes for sale Wicker Park.' Each page includes neighborhood market stats, recent sales data, lifestyle content, and strong calls to action for buyers and sellers. Combined with Google Business Profile optimization, this strategy consistently ranks agents as the go-to local expert." },
@@ -438,17 +440,13 @@ const siteUrl = "https://thechicagomarketingagency.com";
 				"name": "Chicago"
 			}
 		},
-		"url": `${siteUrl}/industries/${slug}`
+		"url": `${siteUrl}/industries/${slug}/`
 	})} />
-	<script type="application/ld+json" set:html={JSON.stringify({
-		"@context": "https://schema.org",
-		"@type": "BreadcrumbList",
-		"itemListElement": [
-			{ "@type": "ListItem", "position": 1, "name": "Home", "item": `${siteUrl}/` },
-			{ "@type": "ListItem", "position": 2, "name": "Industries", "item": `${siteUrl}/industries` },
-			{ "@type": "ListItem", "position": 3, "name": industry.name, "item": `${siteUrl}/industries/${slug}` }
-		]
-	})} />
+	<BreadcrumbJsonLd items={[
+		{ name: "Home", path: "/" },
+		{ name: "Industries", path: "/industries/" },
+		{ name: crumbName(industry.name, "Industry"), path: `/industries/${slug}/` },
+	]} />
 	<script type="application/ld+json" set:html={JSON.stringify({
 		"@context": "https://schema.org",
 		"@type": "FAQPage",
@@ -468,9 +466,9 @@ const siteUrl = "https://thechicagomarketingagency.com";
 			<div class="ind-hero-text">
 				<nav class="breadcrumb" aria-label="Breadcrumb">
 					<a href="/">Home</a>
-					<span>/</span>
-					<a href="/industries">Industries</a>
-					<span>/</span>
+					<span aria-hidden="true">/</span>
+					<a href="/industries/">Industries</a>
+					<span aria-hidden="true">/</span>
 					<span>{industry.name}</span>
 				</nav>
 				<span class="eyebrow">{depth?.eyebrow || industry.name}</span>
@@ -495,7 +493,7 @@ const siteUrl = "https://thechicagomarketingagency.com";
 				))}
 				{industry.blogSlug && (
 					<p class="ind-guide-link">
-						Want a deep dive? Read our complete <a href={`/blog/${industry.blogSlug}`}>{industry.blogLabel} →</a>
+						Want a deep dive? Read our complete <a href={`/blog/${industry.blogSlug}/`}>{industry.blogLabel} →</a>
 					</p>
 				)}
 			</div>
@@ -514,7 +512,7 @@ const siteUrl = "https://thechicagomarketingagency.com";
 			<h2 class="ind-services-heading">Services for {industry.shortName}</h2>
 			<div class="ind-services-grid">
 				{industry.services.map((svc, i) => (
-					<a href={`/services/${svc.slug}`} class={`ind-svc-card ${i % 2 === 0 ? "card-red" : "card-navy"}`}>
+					<a href={`/services/${svc.slug}/`} class={`ind-svc-card ${i % 2 === 0 ? "card-red" : "card-navy"}`}>
 						<h3>{svc.name}</h3>
 						<p>{svc.desc}</p>
 						<span class="ind-svc-link">Explore service →</span>
@@ -567,8 +565,8 @@ const siteUrl = "https://thechicagomarketingagency.com";
 			<h2>Free Chicago SEO and marketing audit</h2>
 			<p>We'll analyze your current online presence, identify your biggest opportunities, and show you exactly how we'd grow your business — with no obligation.</p>
 			<div class="ind-cta-actions">
-				<a href="/free-seo-audit" class="btn btn-primary">Request My Free Audit →</a>
-				<a href="/results" class="btn btn-outline-white">View Case Studies</a>
+				<a href="/free-seo-audit/" class="btn btn-primary">Request My Free Audit →</a>
+				<a href="/results/" class="btn btn-outline-white">View Case Studies</a>
 			</div>
 		</div>
 	</section>
