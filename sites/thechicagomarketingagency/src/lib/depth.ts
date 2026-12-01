@@ -3,7 +3,7 @@
  * Rendered by the service and industry templates so it ships with the site,
  * independent of whatever the CMS row still says.
  *
- * No prices, timelines, headcounts, or client results beyond src/lib/proof.ts.
+ * No prices, timelines, headcounts, ratings, review counts, or client results.
  */
 
 export interface DepthBullet {
@@ -80,7 +80,7 @@ const seo: DepthPage = {
 			heading: "How to judge an SEO agency in Chicago",
 			paragraphs: [
 				"The useful questions are specific. Ask which existing URL should rank for your main service, and which searches need a new page. Ask how they treat neighborhoods versus suburbs. Ask what they will not take on.",
-				"Ask where their proof comes from. The figures on this site are published Bidview Marketing results, with the source linked, and they are not a forecast for your company. An agency that cannot point at a source is asking you to trust a graphic.",
+				"Ask where any figure comes from. This site does not publish client percentages, ratings, or review counts. An agency that cannot point at a source is asking you to trust a graphic.",
 				"Ask how the site and the ads relate. A business buying SEO services in Chicago often also needs the page to convert, or a paid campaign while the organic work compounds. Those are separate scopes, and they should be written that way.",
 			],
 		},
@@ -150,7 +150,7 @@ const seo: DepthPage = {
 		},
 		{
 			q: "What happens after I request the free audit?",
-			a: "You send your name, email, and website. Someone from Bidview Marketing follows up within one business day with what to fix first. There is no charge for that review and no storefront visit.",
+			a: "You send your name, email, and website. Our team follows up within one business day with what to fix first. There is no charge for that review and no storefront visit.",
 		},
 	],
 	links: [
@@ -161,7 +161,7 @@ const seo: DepthPage = {
 		{ href: "/industries/law-firms/", label: "Law firm marketing", note: "Practice-area search, with claims kept careful." },
 		{ href: "/neighborhoods/", label: "Chicago neighborhoods", note: "Local hubs, without a thin service URL per town." },
 		{ href: "/suburbs/", label: "Suburbs", note: "Separate town pages for the suburbs this brand sells." },
-		{ href: "/results/", label: "Published results", note: "The Bidview figures and quotes, with the source." },
+		{ href: "/results/", label: "How we measure results", note: "Calls, form leads, and rankings. No forecast." },
 		{ href: "/free-seo-audit/", label: "Free audit", note: "The form, if you would rather send it on its own page." },
 	],
 };
@@ -356,7 +356,7 @@ const construction: DepthPage = {
 			heading: "How to judge a construction marketing agency",
 			paragraphs: [
 				"Ask them to name the searches a homeowner uses for your kind of project, and the searches a GC uses. Ask which page on your site should match each one. Ask what they will photograph or need from you, because construction marketing without your own project photos is a brochure.",
-				"Ask where any result they cite comes from. The figures on this site are published Bidview Marketing results. They are not construction-only numbers, and they are not a prediction for your bid board. An agency that pastes a percentage on a hard-hat photo without a source is decorating.",
+				"Ask where any result they cite comes from. This site does not publish construction averages, and a percentage on a photo is not a prediction for your bid board.",
 			],
 		},
 	],
@@ -407,7 +407,7 @@ const construction: DepthPage = {
 		{ href: "/industries/hvac/", label: "HVAC", note: "Seasonal and emergency searches, scoped differently." },
 		{ href: "/neighborhoods/", label: "Neighborhoods", note: "Where a remodel search actually names the place." },
 		{ href: "/suburbs/", label: "Suburbs", note: "Town pages for contractors who work outside the city." },
-		{ href: "/results/", label: "Published results", note: "Bidview's figures, with the source. Not a construction average." },
+		{ href: "/results/", label: "How we measure results", note: "Calls, form leads, and rankings. Not a construction average." },
 		{ href: "/free-seo-audit/", label: "Free audit", note: "Send the site. We follow up within one business day." },
 	],
 };

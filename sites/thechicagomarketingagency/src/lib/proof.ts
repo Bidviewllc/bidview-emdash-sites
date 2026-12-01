@@ -1,62 +1,7 @@
 /**
- * Public results from Bidview Marketing, the team that delivers work for
- * The Chicago Marketing Agency. Only figures and quotes that appear on
- * https://www.bidviewmarketing.com/ belong here.
- *
- * Stats are the homepage "From traction to takeover" cards.
- * The 15% figure is the third card's published label, "15% revenue increase
- * during the 2020 COVID-19 economic shutdown", on https://www.bidviewmarketing.com/
- * and in sites/bidviewmarketing-staging/Pages/bidview-homepage.html.
- * That card's animated number is +$200k; the label is the 15% line.
- * Quotes are the four testimonials on that same page, copied with the ellipses the site publishes.
+ * Neighborhood slugs and scrubbers for CMS fields that still hold seed claims.
+ * Ratings, review counts, project counts, and testimonials are not stored here.
  */
-
-export const BIDVIEW_URL = "https://www.bidviewmarketing.com/";
-
-export const PROOF_ATTRIBUTION =
-	"Published client results from Bidview Marketing. These figures are not a forecast, and they are not a Chicago-only client count.";
-
-export const verifiedStats: { value: string; label: string }[] = [
-	{
-		value: "+300%",
-		label: "Increase in organic new patients with strategic local marketing",
-	},
-	{
-		value: "+200%",
-		label: "Increase in patient contacts through site redevelopment",
-	},
-	{
-		value: "15%",
-		label: "Revenue increase during the 2020 COVID-19 economic shutdown",
-	},
-];
-
-export const verifiedQuotes: { quote: string; name: string; role: string }[] = [
-	{
-		quote:
-			"I started using Bidview in 2019 so that when the pandemic hit, we were doing very, very well. I was able to cut back on everything else, and it paid back 1000 fold. I highly recommend Bidview Marketing.",
-		name: "Dr. Judy Huch",
-		role: "Owner and Senior Audiologist, Oro Valley Audiology",
-	},
-	{
-		quote:
-			"We had an incredible experience working with Bidview Marketing. […] Thanks to their efforts, we've seen an increase in new customers and significant improvements in our online presence. […] I highly recommend Bidview to anyone looking for top-notch SEO and web development services!",
-		name: "Brandon Ferris",
-		role: "President and Co-founder, Starter Box Studios",
-	},
-	{
-		quote:
-			"Bidview's knowledge on SEO, AI and website development is unmatched. Focused approach on what will drive results for your business. I've worked with many vendors through the years, and Cam and Vince are as knowledgeable as they come in the field.",
-		name: "Logan Fox",
-		role: "Digital Marketing Manager, EnVista Forensics",
-	},
-	{
-		quote:
-			"What sets Bidview apart is their integrity. They won't just take on any project for the sake of it; if they feel they can't provide value or that the partnership doesn't make sense, they will respectfully turn you down. This honesty is rare and refreshing in the industry.",
-		name: "Mike McNamara",
-		role: "Managing Partner, Willow Manor",
-	},
-];
 
 /** Neighborhoods with a real landing page in src/pages/[neighborhood]/index.astro. */
 export const NEIGHBORHOOD_SLUGS = [

@@ -20,7 +20,7 @@ export const SUBURBS: PlaceProfile[] = [
 		districts:
 			"Downtown Milwaukee Avenue and Cook Park are the local center. The commercial strips along Milwaukee Avenue, and the roads toward Mundelein and Vernon Hills, are where auto, medical, and home-service businesses actually sit.",
 		industries:
-			"Independent professional services, medical and dental practices, restaurants, and home services that cover Libertyville plus the nearby unincorporated pockets. Bidview Marketing, the team that does this work, is based in this Libertyville and Chicago area.",
+			"Independent professional services, medical and dental practices, restaurants, and home services that cover Libertyville plus the nearby unincorporated pockets. The Chicago Marketing Agency, the team that does this work, is based in this Libertyville and Chicago area.",
 		landmarks:
 			"Independence Grove Forest Preserve, the Adler Arts Center, Cook Park, and the downtown Metra station are the reference points residents use when they give directions.",
 		search:

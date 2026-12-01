@@ -1,7 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
 import AuditForm from "../../components/AuditForm.astro";
-import { verifiedStats, PROOF_ATTRIBUTION, BIDVIEW_URL } from "../../lib/proof";
 
 export const cacheHint = 3600;
 
@@ -119,11 +118,11 @@ const services = [
 				<div class="svcs-why-text">
 					<span class="eyebrow">Why Choose Us</span>
 					<h2>One scope, written after the audit</h2>
-					<p>SEO, ads, and content can be bought together or apart. The audit says which one should come first. The published results on this site come from Bidview Marketing, and they are not a forecast.</p>
+					<p>SEO, ads, and content can be bought together or apart. The audit says which one should come first. A report after that covers calls, form leads, and rankings. It is not a forecast.</p>
 					<div class="svcs-why-points">
 						<div class="why-point">
 							<span class="why-check">✓</span>
-							<span>Serving Chicago and the suburbs, with the work done by Bidview Marketing</span>
+							<span>Serving Chicago and the suburbs</span>
 						</div>
 						<div class="why-point">
 							<span class="why-check">✓</span>
@@ -139,15 +138,6 @@ const services = [
 						</div>
 					</div>
 					<a href="/about/" class="btn btn-outline">About this brand</a>
-				</div>
-				<div class="svcs-why-stats">
-					{verifiedStats.map((stat) => (
-						<div class="why-stat">
-							<span class="why-stat-value">{stat.value}</span>
-							<span class="why-stat-label">{stat.label}</span>
-						</div>
-					))}
-					<p class="why-stat-source">Powered by the team at <a href="/results/">Bidview Marketing</a>. {PROOF_ATTRIBUTION} <a href={BIDVIEW_URL}>Source</a></p>
 				</div>
 			</div>
 		</div>
@@ -323,10 +313,7 @@ const services = [
 }
 
 .svcs-why-inner {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 80px;
-	align-items: center;
+	max-width: 720px;
 }
 
 .svcs-why-text h2 {
