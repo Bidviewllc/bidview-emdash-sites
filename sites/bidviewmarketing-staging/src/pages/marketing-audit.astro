@@ -1,0 +1,170 @@
+---
+// The primary conversion page. One form, posted to the forms Worker. The extra
+// intake fields are folded into `message` by /scripts/lead-forms.js, so the
+// Worker needs no change.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../../Pages/internal-pages-custom.css';
+import { FORMS_ENDPOINT, LEAD_FORM_HIDDEN_FIELDS, absoluteUrl, SITE_URL } from '../lib/site';
+import { TESTIMONIALS } from '../data/testimonials';
+
+const url = absoluteUrl('/marketing-audit/');
+const faq = [
+  { q: 'What do you need from me?', a: 'Your website address, the cities you serve, and what you do. For a deeper audit we ask for read access to Google Search Console, Google Analytics, your Google Business Profile, and any ad accounts.' },
+  { q: 'What if the audit finds nothing wrong?', a: 'Then the report says so, with a short list of things to watch. That is a normal result and we state it plainly.' },
+  { q: 'Will you tell me what to buy?', a: 'We give you a fix order based on what returns the most. There is no menu of packages. The audit sets the starting point.' },
+  { q: 'What if we are not a fit?', a: 'If we do not think we can return more than we cost, we tell you, and you still keep the findings.' },
+  { q: 'We already have a marketing company. Is the audit still useful?', a: 'Yes. The audit measures results, so it shows whether the current work is paying off. If it is, we say so and you keep what you have.' },
+];
+const q = TESTIMONIALS.mcnamara;
+---
+<BaseLayout
+  title="Request a Marketing Audit | Bidview Marketing"
+  metaDescription="A marketing audit that measures your market, your website, your ads, and your intake. You get the findings with evidence before you buy anything."
+  canonicalPath="/marketing-audit/"
+  schema={[
+    {
+      '@type': 'Service',
+      '@id': `${url}#service`,
+      name: 'Marketing audit',
+      url,
+      provider: { '@id': `${SITE_URL}/#organization` },
+      description:
+        'An audit of a local professional business: market, competitors, website, ad accounts, Google Business Profile, AI search visibility, and intake.',
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+  ]}
+>
+  <SiteHeader />
+  <article class="page-article marketing-page">
+    <section class="internal-hero" aria-labelledby="internal-hero-title">
+      <div class="internal-hero__content">
+        <p class="internal-hero__eyebrow">Marketing Audit</p>
+        <h1 id="internal-hero-title" class="internal-hero__title">Find out what is broken before you buy anything</h1>
+      </div>
+    </section>
+
+    <nav class="hero-breadcrumb" aria-label="Breadcrumb">
+      <div class="hero-breadcrumb__inner">
+        <a href="/">Home</a>
+        <span aria-hidden="true">&raquo;</span>
+        <span class="hero-breadcrumb__current" aria-current="page">Marketing Audit</span>
+      </div>
+    </nav>
+
+    <section class="page-content-section contact-page-content-section" aria-label="Marketing audit">
+      <section class="contact-process-section" aria-label="How the audit works">
+        <div class="contact-process-container">
+          <h2>How the audit works</h2>
+          <div class="contact-steps-grid">
+            <article class="contact-step-card">
+              <div class="contact-step-icon" aria-hidden="true"><img src="/Assets/slider-icon-1-active.svg" alt="" /></div>
+              <h3>1. You send the basics</h3>
+              <p>Your website, the cities you serve, and what caused you to look. It takes two minutes.</p>
+            </article>
+            <article class="contact-step-card">
+              <div class="contact-step-icon" aria-hidden="true"><img src="/Assets/slider-icon-2-active.svg" alt="" /></div>
+              <h3>2. We measure</h3>
+              <p>Your market, your competitors, your website, your Google listing, your ads, how AI assistants describe you, and how your phone gets answered.</p>
+            </article>
+            <article class="contact-step-card">
+              <div class="contact-step-icon" aria-hidden="true"><img src="/Assets/slider-icon-3-active.svg" alt="" /></div>
+              <h3>3. You get the findings</h3>
+              <p>Each finding comes with its evidence and a fix order. We walk through it with you on a call. You keep the report.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact-form-section" aria-label="Audit request form" id="request">
+        <div class="contact-form-container">
+          <div class="contact-form-content">
+            <h2>Request your audit</h2>
+            <p>Bidview started in engineering. An engineer does not size a heating system before measuring how much heat the building needs. Marketing works the same way, so we measure first.</p>
+            <p><b>What the audit covers</b></p>
+            <ul class="plain-list">
+              <li>Where you appear in map results across your service area</li>
+              <li>Where you appear for the searches that lead to clients</li>
+              <li>What your website does with the visitors it gets</li>
+              <li>Whether ChatGPT, Gemini, and Google AI answers name you</li>
+              <li>What your ad spend returns, if you run ads</li>
+              <li>What happens when a new client calls</li>
+            </ul>
+            <p>An honest "nothing is wrong here" is a normal result. If that is what we find, the report says so.</p>
+            <figure class="content-card content-quote">
+              <blockquote>{q.quote}</blockquote>
+              <figcaption>
+                <span class="content-quote__name">{q.name}</span>
+                <span class="content-quote__role">{q.role}, {q.company}</span>
+              </figcaption>
+            </figure>
+          </div>
+          <form class="contact-form lead-form" action={FORMS_ENDPOINT} method="post" data-compose-message>
+            <Fragment set:html={LEAD_FORM_HIDDEN_FIELDS} />
+            <input type="hidden" name="message" value="" />
+            <label for="audit-name" class="sr-only">Name</label>
+            <input id="audit-name" name="name" type="text" placeholder="Name*" autocomplete="name" required />
+
+            <label for="audit-business" class="sr-only">Business name</label>
+            <input id="audit-business" name="business" type="text" placeholder="Business name*" autocomplete="organization" data-msg-label="Business" required />
+
+            <label for="audit-email" class="sr-only">Email</label>
+            <input id="audit-email" name="email" type="email" placeholder="Email*" autocomplete="email" required />
+
+            <label for="audit-phone" class="sr-only">Phone</label>
+            <input id="audit-phone" name="phone" type="tel" placeholder="Phone*" autocomplete="tel" required />
+
+            <label for="audit-website" class="sr-only">Website</label>
+            <input id="audit-website" name="website" type="text" inputmode="url" placeholder="Website*" required />
+
+            <label for="audit-city" class="sr-only">City and state</label>
+            <input id="audit-city" name="city" type="text" placeholder="City and state*" data-msg-label="City" required />
+
+            <label for="audit-field" class="sr-only">Your field</label>
+            <select id="audit-field" name="field" data-msg-label="Field" required>
+              <option value="">Your field*</option>
+              <option>Law firm</option>
+              <option>Accounting or tax firm</option>
+              <option>Financial advisor or wealth firm</option>
+              <option>Medical practice</option>
+              <option>Dental practice</option>
+              <option>Audiology practice</option>
+              <option>Engineering or architecture firm</option>
+              <option>M&amp;A advisor or business broker</option>
+              <option>Other</option>
+            </select>
+
+            <label for="audit-reason" class="sr-only">What caused you to look</label>
+            <textarea id="audit-reason" name="reason" placeholder="What caused you to look into this now?" rows="5" data-msg-label="Reason"></textarea>
+
+            <button type="submit" class="btn-primary contact-submit-btn">Request a marketing audit</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="contact-process-section" aria-label="Questions">
+        <div class="contact-process-container">
+          <article class="content-card content-services" id="questions">
+            <h2>Questions owners ask</h2>
+            <div class="content-accordion-list">
+              {faq.map((f) => (
+                <details class="content-accordion-item">
+                  <summary><span>{f.q}</span><span>+</span></summary>
+                  <div class="content-accordion-panel"><p>{f.a}</p></div>
+                </details>
+              ))}
+            </div>
+          </article>
+        </div>
+      </section>
+    </section>
+  </article>
+  <SiteFooter />
+  <script is:inline src="/scripts/service-page-template.js"></script>
+  <script is:inline src="/scripts/lead-forms.js"></script>
+</BaseLayout>

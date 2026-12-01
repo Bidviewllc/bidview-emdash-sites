@@ -1,0 +1,78 @@
+---
+// /insights/ lists the articles. /insights/<slug>/ renders one article.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import MarketingPage from '../../components/MarketingPage.astro';
+import '../../../Pages/internal-pages-custom.css';
+import { AUDIT_PATH, AUDIT_LABEL, absoluteUrl } from '../../lib/site';
+import { getPage, articles } from '../../lib/pages';
+
+const isIndex = !Astro.params.slug;
+const page = isIndex ? undefined : getPage(Astro.url.pathname);
+if (!isIndex && !page) return new Response('Not found', { status: 404 });
+
+const groups = [
+  { id: 'insights-ai', title: 'AI search' },
+  { id: 'insights-general', title: 'Search, cost, and your Google listing' },
+  { id: 'insights-industry', title: 'By field' },
+].map((g) => ({ ...g, items: articles().filter((a) => a.group === g.id) }));
+const url = absoluteUrl('/insights/');
+---
+{page ? (
+  <MarketingPage page={page} />
+) : (
+  <BaseLayout
+    title="Insights for Local Professionals | Bidview Marketing"
+    metaDescription="Plain answers on AI search, local search, cost, and marketing plans for law firms, medical practices, financial advisors, and other local professionals."
+    canonicalPath="/insights/"
+    schema={[{ '@type': 'CollectionPage', '@id': `${url}#collection`, url, name: 'Bidview Marketing Insights' }]}
+  >
+    <SiteHeader />
+    <article class="page-article marketing-page simple-page">
+      <section class="internal-hero" aria-labelledby="internal-hero-title">
+        <div class="internal-hero__content">
+          <p class="internal-hero__eyebrow">Insights</p>
+          <h1 id="internal-hero-title" class="internal-hero__title">Answers for owners, without the sales pitch</h1>
+        </div>
+      </section>
+      <nav class="hero-breadcrumb" aria-label="Breadcrumb">
+        <div class="hero-breadcrumb__inner">
+          <a href="/">Home</a>
+          <span aria-hidden="true">&raquo;</span>
+          <span class="hero-breadcrumb__current" aria-current="page">Insights</span>
+        </div>
+      </nav>
+      <section class="page-content-section" aria-label="Articles">
+        <div class="page-content-container">
+          <div class="inner-container-content insights-content">
+            <article class="content-card content-card--intro">
+              <p>Each article answers one question an owner asks. You can act on any of them without hiring anyone.</p>
+            </article>
+            {groups.filter((g) => g.items.length > 0).map((g) => (
+              <section class="insights-group" aria-label={g.title}>
+                <h2>{g.title}</h2>
+                <ul class="hub-grid insights-grid">
+                  {g.items.map((a) => (
+                    <li>
+                      <a class="hub-card" href={a.path}>
+                        <span class="hub-card__title">{a.label}</span>
+                        <span class="hub-card__text">{getPage(a.path)?.metaDescription}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <article class="content-card content-cta-final">
+              <h2>Find out what is going on in your marketing</h2>
+              <p>Request an audit. You get the findings with the evidence for each one.</p>
+              <p><a href={AUDIT_PATH} class="btn-primary">{AUDIT_LABEL}</a></p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </article>
+    <SiteFooter />
+  </BaseLayout>
+)}

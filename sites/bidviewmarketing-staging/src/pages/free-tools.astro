@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../../Pages/internal-pages-custom.css';
+import { LOCAL_AUTHORITY_SCORE_URL, MARKETING_SNAPSHOT_URL, AUDIT_PATH, AUDIT_LABEL } from '../lib/site';
+---
+<BaseLayout
+  title="Free Marketing Tools for Local Businesses | Bidview Marketing"
+  metaDescription="Two free tools from Bidview: a Local Authority Score for your Google listing and a Marketing Snapshot of your website and search presence."
+  canonicalPath="/free-tools/"
+>
+  <SiteHeader />
+  <article class="page-article marketing-page simple-page">
+    <section class="internal-hero" aria-labelledby="internal-hero-title">
+      <div class="internal-hero__content">
+        <p class="internal-hero__eyebrow">Free Tools</p>
+        <h1 id="internal-hero-title" class="internal-hero__title">Measure it yourself first</h1>
+      </div>
+    </section>
+    <nav class="hero-breadcrumb" aria-label="Breadcrumb">
+      <div class="hero-breadcrumb__inner">
+        <a href="/">Home</a>
+        <span aria-hidden="true">&raquo;</span>
+        <span class="hero-breadcrumb__current" aria-current="page">Free Tools</span>
+      </div>
+    </nav>
+    <section class="page-content-section" aria-label="Free tools">
+      <div class="page-content-container">
+        <div class="inner-container-content">
+          <article class="content-card content-card--intro">
+            <p>These tools run on public data. You enter your business and read the result. Nobody calls you unless you ask.</p>
+          </article>
+          <article class="content-card" id="local-authority-score">
+            <h2>Local Authority Score</h2>
+            <p>One number for how strong your business looks to Google in your own area. The score checks your Google listing, your reviews, and where you appear on the map at several points around your address. It also lists the nearby businesses that appear for the same search.</p>
+            <p><a class="btn-primary" href={LOCAL_AUTHORITY_SCORE_URL} target="_blank" rel="noopener">Get your Local Authority Score</a></p>
+          </article>
+          <article class="content-card" id="marketing-snapshot">
+            <h2>Marketing Snapshot</h2>
+            <p>A short report on your website and your search presence: what a search engine can read, how you appear in map results, and how AI answers describe businesses like yours. It takes a few minutes to run.</p>
+            <p><a class="btn-primary" href={MARKETING_SNAPSHOT_URL} target="_blank" rel="noopener">Run a Marketing Snapshot</a></p>
+          </article>
+          <article class="content-card content-cta-final">
+            <h2>Want the full measurement?</h2>
+            <p>The marketing audit covers what the tools cannot see: your ad accounts, your analytics, and how your phone gets answered.</p>
+            <p><a href={AUDIT_PATH} class="btn-primary">{AUDIT_LABEL}</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </article>
+  <SiteFooter />
+</BaseLayout>

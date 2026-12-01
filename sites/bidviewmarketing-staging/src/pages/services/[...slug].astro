@@ -1,5 +1,15 @@
 ---
-const slugParam = Astro.params.slug;
-const slug = Array.isArray(slugParam) ? slugParam.join('/') : (slugParam ?? '');
-return Astro.redirect(`/${slug}/`, 301);
+// Service pages. Unknown /services/<slug> keeps the old WordPress behaviour: a
+// 301 to /<slug>/.
+import MarketingPage from '../../components/MarketingPage.astro';
+import { getPage } from '../../lib/pages';
+
+const page = getPage(Astro.url.pathname);
+if (!page) {
+  const slugParam = Astro.params.slug;
+  const slug = Array.isArray(slugParam) ? slugParam.join('/') : (slugParam ?? '');
+  if (!slug) return new Response('Not found', { status: 404 });
+  return Astro.redirect(`/${slug}/`, 301);
+}
 ---
+<MarketingPage page={page} />

@@ -1,0 +1,224 @@
+---
+// Renders one marketing page (industry, service, hub or insight article) from
+// its JSON file. Layout and classes come from the existing internal page design
+// (Pages/internal-pages-custom.css); see src/lib/pages.ts for the data.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import AuditFormWidget from './AuditFormWidget.astro';
+import '../../Pages/internal-pages-custom.css';
+import { SITE_URL, AUDIT_PATH, AUDIT_LABEL, CONTENT_PUBLISHED, absoluteUrl } from '../lib/site';
+import { type PageData, getEntry, getPage, childrenOf, breadcrumbFor, slugify, linkLabel, hasPage } from '../lib/pages';
+import { testimonialFor } from '../data/testimonials';
+
+interface Props {
+  page: PageData;
+}
+const { page } = Astro.props;
+const entry = getEntry(page.path);
+const isArticle = entry?.kind === 'article';
+const isHub = entry?.kind === 'hub';
+const crumbs = breadcrumbFor(page.path);
+const children = isHub ? childrenOf(page.path) : [];
+const testimonial = testimonialFor(entry?.group);
+const sections = page.sections.map((s) => ({ ...s, id: slugify(s.h2) }));
+const related = page.related.filter((p) => p !== page.path && (hasPage(p) || !getEntry(p)));
+const url = absoluteUrl(page.path);
+const isMedical = ['healthcare', 'dental', 'healthcare-fields', 'audiology'].includes(entry?.group ?? '');
+
+const schema: Record<string, unknown>[] = [
+  {
+    '@type': 'BreadcrumbList',
+    '@id': `${url}#breadcrumb`,
+    itemListElement: crumbs.map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.label,
+      ...(c.href ? { item: absoluteUrl(c.href) } : {}),
+    })),
+  },
+  isArticle
+    ? {
+        '@type': 'Article',
+        '@id': `${url}#article`,
+        headline: page.h1,
+        description: page.metaDescription,
+        datePublished: CONTENT_PUBLISHED,
+        dateModified: CONTENT_PUBLISHED,
+        mainEntityOfPage: { '@id': `${url}#webpage` },
+        author: { '@id': `${SITE_URL}/#organization` },
+        publisher: { '@id': `${SITE_URL}/#organization` },
+      }
+    : {
+        '@type': 'Service',
+        '@id': `${url}#service`,
+        name: entry?.label ?? page.h1,
+        description: page.metaDescription,
+        url,
+        provider: { '@id': `${SITE_URL}/#organization` },
+        areaServed: { '@type': 'Country', name: 'United States' },
+      },
+  ...(page.faq?.length
+    ? [
+        {
+          '@type': 'FAQPage',
+          '@id': `${url}#faq`,
+          mainEntity: page.faq.map((f) => ({
+            '@type': 'Question',
+            name: f.q,
+            acceptedAnswer: { '@type': 'Answer', text: f.a },
+          })),
+        },
+      ]
+    : []),
+];
+---
+<BaseLayout
+  title={page.title}
+  metaDescription={page.metaDescription}
+  canonicalPath={page.path}
+  ogType={isArticle ? 'article' : 'website'}
+  schema={schema}
+>
+  <SiteHeader />
+  <article class="page-article marketing-page">
+    <section class="internal-hero" aria-labelledby="internal-hero-title">
+      <div class="internal-hero__content">
+        <p class="internal-hero__eyebrow">{page.eyebrow}</p>
+        <h1 id="internal-hero-title" class="internal-hero__title">{page.h1}</h1>
+      </div>
+    </section>
+
+    <nav class="hero-breadcrumb" aria-label="Breadcrumb">
+      <div class="hero-breadcrumb__inner">
+        {crumbs.map((c, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true">&raquo;</span>}
+            {c.href ? <a href={c.href}>{c.label}</a> : <span class="hero-breadcrumb__current" aria-current="page">{c.label}</span>}
+          </>
+        ))}
+      </div>
+    </nav>
+
+    <section class="page-content-section" aria-label="Page content">
+      <div class="page-content-container">
+        <div class="inner-container-content">
+          <article class="content-card content-card--intro">
+            {page.intro.map((p) => <p set:html={p} />)}
+          </article>
+
+          {sections.length > 3 && (
+            <details class="content-toc is-collapsed">
+              <summary class="content-toc-bar" aria-expanded="false">
+                <span>Table of Contents</span>
+                <span class="content-toc-icon" aria-hidden="true"></span>
+              </summary>
+              <nav class="content-toc-nav" aria-label="Table of Contents links">
+                <ul>
+                  {sections.map((s) => <li><a href={`#${s.id}`}>{s.h2}</a></li>)}
+                  {page.faq?.length > 0 && <li><a href="#questions">Questions owners ask</a></li>}
+                </ul>
+              </nav>
+            </details>
+          )}
+
+          {sections.map((s, i) => (
+            <>
+              <article class:list={['content-card', { 'content-services': !!s.accordion }]} id={s.id}>
+                <h2>{s.h2}</h2>
+                {s.body.map((p) => <p set:html={p} />)}
+                {s.bullets && s.bullets.length > 0 && <ul>{s.bullets.map((b) => <li set:html={b} />)}</ul>}
+                {s.after?.map((p) => <p set:html={p} />)}
+                {s.accordion && s.accordion.length > 0 && (
+                  <div class="content-accordion-list">
+                    {s.accordion.map((a) => (
+                      <details class="content-accordion-item">
+                        <summary><span id={slugify(a.title)}>{a.title}</span><span>+</span></summary>
+                        <h3 class="content-accordion-h3">{a.title}</h3>
+                        <div class="content-accordion-panel">
+                          {a.body.map((p) => <p set:html={p} />)}
+                          {a.bullets && a.bullets.length > 0 && <ul>{a.bullets.map((b) => <li set:html={b} />)}</ul>}
+                        </div>
+                      </details>
+                    ))}
+                  </div>
+                )}
+              </article>
+
+              {i === 0 && (
+                <div class="content-inline-cta">
+                  <div class="content-inline-cta__copy">
+                    <p class="content-inline-cta__title">See what is broken before you buy anything.</p>
+                    <p class="content-inline-cta__text">The audit measures your market, your website, and your intake. You keep the findings.</p>
+                  </div>
+                  <a href={AUDIT_PATH} class="btn-primary content-inline-cta__button">{AUDIT_LABEL}</a>
+                </div>
+              )}
+            </>
+          ))}
+
+          {children.length > 0 && (
+            <article class="content-card hub-children" id="pages">
+              <h2>{page.path === '/industries/' ? 'Fields we work in' : page.path === '/services/' ? 'Services' : `More on ${entry?.label ?? 'this topic'}`}</h2>
+              <ul class="hub-grid">
+                {children.map((c) => (
+                  <li>
+                    <a class="hub-card" href={c.path}>
+                      <span class="hub-card__title">{c.label}</span>
+                      <span class="hub-card__text">{getPage(c.path)?.metaDescription}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          )}
+
+          <figure class="content-card content-quote">
+            <blockquote>{testimonial.quote}</blockquote>
+            <figcaption>
+              <span class="content-quote__name">{testimonial.name}</span>
+              <span class="content-quote__role">{testimonial.role}, {testimonial.company}</span>
+            </figcaption>
+            {isMedical && <p class="content-quote__note">Bidview has run marketing for more than 170 medical practices.</p>}
+          </figure>
+
+          {page.faq?.length > 0 && (
+            <article class="content-card content-services" id="questions">
+              <h2>{isArticle ? 'Related questions' : 'Questions owners ask'}</h2>
+              <div class="content-accordion-list">
+                {page.faq.map((f) => (
+                  <details class="content-accordion-item">
+                    <summary><span>{f.q}</span><span>+</span></summary>
+                    <div class="content-accordion-panel"><p>{f.a}</p></div>
+                  </details>
+                ))}
+              </div>
+            </article>
+          )}
+
+          {related.length > 0 && (
+            <article class="content-card content-related">
+              <h2>Related pages</h2>
+              <ul>
+                {related.map((p) => <li><a href={p}>{linkLabel(p)}</a></li>)}
+              </ul>
+            </article>
+          )}
+
+          <article class="content-card content-cta-final" id="request-audit">
+            <h2>Find out what is going on in your marketing</h2>
+            <p>Request an audit. You get the findings with the evidence for each one. If we do not think we can return more than we cost, we tell you that too.</p>
+            <p><a href={AUDIT_PATH} class="btn-primary">{AUDIT_LABEL}</a></p>
+          </article>
+        </div>
+
+        <aside class="inner-container-sidebar" aria-label="Request an audit">
+          <AuditFormWidget />
+        </aside>
+      </div>
+    </section>
+  </article>
+  <SiteFooter />
+  <script is:inline src="/scripts/service-page-template.js"></script>
+  <script is:inline src="/scripts/lead-forms.js"></script>
+</BaseLayout>

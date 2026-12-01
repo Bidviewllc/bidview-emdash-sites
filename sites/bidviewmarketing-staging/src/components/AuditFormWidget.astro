@@ -1,0 +1,18 @@
+---
+// Sidebar audit request form. Posts to the forms Worker like the old
+// service-page form (Name, Phone, Email, Website).
+import { FORMS_ENDPOINT, LEAD_FORM_HIDDEN_FIELDS } from '../lib/site';
+---
+<div class="sidebar-widget-free-audit-form">
+  <p class="audit-form-title">Request a marketing audit</p>
+  <p class="audit-form-copy">We measure your market, your website, and your intake. You get the findings with evidence.</p>
+  <form class="audit-form lead-form" action={FORMS_ENDPOINT} method="post">
+    <Fragment set:html={LEAD_FORM_HIDDEN_FIELDS} />
+    <input type="hidden" name="message" value="Marketing audit request (sidebar form)" />
+    <div class="audit-form-field"><input type="text" name="name" placeholder="Name*" aria-label="Name" required /></div>
+    <div class="audit-form-field"><input type="tel" name="phone" placeholder="Phone*" aria-label="Phone" required /></div>
+    <div class="audit-form-field"><input type="email" name="email" placeholder="Email*" aria-label="Email" required /></div>
+    <div class="audit-form-field"><input type="text" inputmode="url" name="website" placeholder="Website*" aria-label="Website" required /></div>
+    <button class="audit-form-submit" type="submit">Request my audit</button>
+  </form>
+</div>

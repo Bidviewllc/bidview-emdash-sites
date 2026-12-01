@@ -16,6 +16,15 @@ const pageHtml = bodyHtml
     /<form class="contact-form" action="#" method="post">/i,
     `<form class="contact-form lead-form" action="${FORMS_ENDPOINT}" method="post">${LEAD_FORM_HIDDEN_FIELDS}`,
   )
+  .replace(/<section class="contact-process-section"[\s\S]*?<\/section>\s*(?=<section class="contact-form-section")/i, '')
+  .replace(
+    /<div class="contact-form-content">[\s\S]*?<\/div>/i,
+    `<div class="contact-form-content">
+            <h2>Send us a message</h2>
+            <p>New to Bidview? The fastest start is the <a href="/marketing-audit/">marketing audit request</a>. It asks the questions we need to begin.</p>
+            <p>If you are a current client and cannot reach your account manager, use this form and we will route it.</p>
+          </div>`,
+  )
   .trim();
 
 if (!pageHtml.includes('lead-form')) {
@@ -23,8 +32,8 @@ if (!pageHtml.includes('lead-form')) {
 }
 ---
 <BaseLayout
-  title="Contact Us - Bidview Marketing"
-  metaDescription="First, we have a call and ask some questions to understand your situation better."
+  title="Contact Bidview Marketing"
+  metaDescription="Contact Bidview Marketing. New here? Request a marketing audit. Current clients can reach the team through this form."
   scriptSrc="/scripts/lead-forms.js"
   schema={[{ '@type': 'ContactPage', '@id': 'https://www.bidviewmarketing.com/contact-us/#contactpage', url: 'https://www.bidviewmarketing.com/contact-us/', name: 'Contact Us - Bidview Marketing' }]}
 >
