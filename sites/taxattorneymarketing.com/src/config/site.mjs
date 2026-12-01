@@ -40,7 +40,7 @@ export const SITE = {
     chapters: [
       { time: '00:00', title: 'Why textbook IRS notice articles attract free-advice callers' },
       { time: '00:28', title: 'Live comparison: informational query vs. ChatGPT hiring prompt' },
-      { time: '01:08', title: 'How one 45-minute partner interview feeds YouTube + practice pages' },
+      { time: '01:08', title: 'How one 45-minute partner interview feeds YouTube + service pages' },
       { time: '01:55', title: 'Reconciling raw inquiries to held controversy consultations' },
     ],
     transcriptSummary:
@@ -64,7 +64,7 @@ export const SITE = {
       },
       {
         count: '01',
-        unit: 'Practice-Page Integration',
+        unit: 'Service-Page Integration',
         detail: 'Reviewed video placement and structured copy/transcript update on a priority IRS or state controversy page.',
       },
       {
@@ -76,7 +76,7 @@ export const SITE = {
     includedPillars: [
       'Monthly editorial planning around priority IRS and state tax matters',
       'Remote recording direction, editing, captions, and bar-aware claim review',
-      'Ongoing traditional SEO and practice-page authority architecture',
+      'Ongoing traditional SEO and service-page authority architecture',
       'Fixed-prompt AI visibility monitoring across major assistant surfaces',
       'Intake source and consultation stage tracking with unknown-source separation',
     ],
@@ -90,12 +90,12 @@ export function getServiceNavItems() {
       href: '/video-content/',
       label: 'Video Content',
       badge: 'Flagship',
-      summary: 'Turn 45 minutes of partner judgment into YouTube authority, short clips, and practice-page proof.',
+      summary: 'Turn 45 minutes of partner judgment into YouTube authority, short clips, and service-page proof.',
     },
     {
       href: '/seo/',
       label: 'SEO',
-      summary: 'Practice-page architecture for federal IRS defense and state tax controversy.',
+      summary: 'Service-page architecture for federal IRS defense and state tax controversy.',
     },
     {
       href: '/ai-visibility/',

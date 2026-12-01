@@ -33,7 +33,7 @@ export function renderContactPage() {
           Share your firm website and the tax controversy matters your partners want more of.
         </p>
         <p class="prose-note">
-          Ahead of a 25-minute fit call, we inspect your practice pages, video presence, and AI assistant visibility so we can agree on one priority matter type and review an example Month 1 plan. No generic free audit gate.
+          Ahead of a 25-minute fit call, we inspect your service pages, video presence, and AI assistant visibility so we can agree on one priority matter type and review an example Month 1 plan. No generic free audit gate.
         </p>
       </div>
     </div>
@@ -132,7 +132,7 @@ export function renderContactPage() {
         <ol class="editorial-list" style="margin-top:0;">
           <li><strong>Pre-call review:</strong> Cameron and the Bidview search team inspect your current dispute pages, video footprint, and assistant visibility.</li>
           <li><strong>Agree on one priority matter:</strong> On a 25-minute call, we pick the single highest-value controversy area to build around first.</li>
-          <li><strong>Review an example Month 1 plan:</strong> Inspect proposed interview prompts, practice-page updates, and consultation tracking setup.</li>
+          <li><strong>Review an example Month 1 plan:</strong> Inspect proposed interview prompts, service-page updates, and consultation tracking setup.</li>
           <li><strong>Written scope before signature:</strong> Production cadence, revision limits, ownership terms, and monthly fee are confirmed in writing.</li>
         </ol>
         <p class="excerpt-annotation" style="margin-top:16px;">

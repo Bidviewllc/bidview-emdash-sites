@@ -14,7 +14,7 @@ export function renderVideoContentPage() {
         <div class="kicker">Flagship service</div>
         <h1 id="video-h1">Video marketing for tax attorneys.</h1>
         <p class="hero-lead">
-          Roughly 45 minutes of guided partner conversation a month, turned into approved video and practice-page authority.
+          Roughly 45 minutes of guided partner conversation a month, turned into approved video and service-page authority.
         </p>
         <p class="prose-note">
           Partners at tax controversy firms rarely struggle to explain an audit or collection notice across a conference table. They stall when asked to write scripts or manage freelance editors. Bidview prepares the questions, directs the remote recording, edits the batch, and publishes only after your attorney signs off.
@@ -56,7 +56,7 @@ export function renderVideoContentPage() {
           <ul class="editorial-list">
             <li><strong>Question research:</strong> Pull actual search queries, AI assistant prompts, and intake questions around your priority matters.</li>
             <li><strong>Editing, captions &amp; reviewed transcript:</strong> Cut the flagship YouTube video and short clips with accurate IRC and procedural captions.</li>
-            <li><strong>Practice-page integration:</strong> Embed lightweight non-autoplay video and structured Q&amp;A copy onto your commercial pages and track inquiries.</li>
+            <li><strong>Service-page integration:</strong> Embed lightweight non-autoplay video and structured Q&amp;A copy onto your commercial pages and track inquiries.</li>
           </ul>
         </div>
       </div>
@@ -106,9 +106,9 @@ export function renderVideoContentPage() {
         </li>
         <li class="ruled-row-numbered">
           <span class="row-num">04</span>
-          <h3 class="row-title">Publish to YouTube and priority practice pages</h3>
+          <h3 class="row-title">Publish to YouTube and priority service pages</h3>
           <p class="row-body">
-            Approved videos go live with captions and accessible transcripts on your <a href="/seo/">SEO practice pages</a>, supporting both human conversion and accurate <a href="/ai-visibility/">AI visibility</a> citations.
+            Approved videos go live with captions and accessible transcripts on your <a href="/seo/">SEO service pages</a>, supporting both human conversion and accurate <a href="/ai-visibility/">AI visibility</a> citations.
           </p>
         </li>
       </ol>
@@ -119,7 +119,7 @@ export function renderVideoContentPage() {
 
   ${renderClosingCta({
     heading: 'Discuss video and marketing for your firm.',
-    body: 'Share the IRS or state tax disputes your partners want to grow. On a 25-minute call, we walk through the first three interview prompts we would record with your firm and how they connect to your practice pages.',
+    body: 'Share the IRS or state tax disputes your partners want to grow. On a 25-minute call, we walk through the first three interview prompts we would record with your firm and how they connect to your service pages.',
     primaryLabel: 'Discuss video and marketing for your firm',
   })}
   `;
@@ -128,7 +128,7 @@ export function renderVideoContentPage() {
     pathname: '/video-content/',
     title: 'Video Marketing for Tax Attorneys | Tax Attorney Marketing by Bidview',
     description:
-      'Turn roughly 45 minutes of guided partner recording into attorney-approved YouTube videos, short clips, reviewed transcripts, and higher-converting tax law practice pages.',
+      'Turn roughly 45 minutes of guided partner recording into attorney-approved YouTube videos, short clips, reviewed transcripts, and higher-converting tax law service pages.',
     bodyHtml,
   });
 }

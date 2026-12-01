@@ -87,7 +87,7 @@ function buildLlmsTxt() {
 
 ## Core Program & Capabilities
 - [Overview & Attorney-Led Growth Program](${SITE.canonicalOrigin}/): Integrated monthly engagement combining guided partner video recording (~45 minutes per cycle), search visibility, AI assistant monitoring, and consultation tracking.
-- [Video Marketing for Tax Attorneys](${SITE.canonicalOrigin}/video-content/): Guided partner interviews turned into approved YouTube videos, short clips, captions, reviewed transcripts, and practice-page placements. Zero synthetic voice or likeness.
+- [Video Marketing for Tax Attorneys](${SITE.canonicalOrigin}/video-content/): Guided partner interviews turned into approved YouTube videos, short clips, captions, reviewed transcripts, and service-page placements. Zero synthetic voice or likeness.
 - [SEO for Tax Attorneys](${SITE.canonicalOrigin}/seo/): Matter-specific federal IRS defense pages, state revenue dispute pages, verified attorney credentials, and eligible local visibility.
 - [AI Visibility for Tax Attorneys](${SITE.canonicalOrigin}/ai-visibility/): Multi-run fixed prompt testing across ChatGPT, Google AI Mode, and Perplexity, citation and credential accuracy checks, and entity remediation.
 - [Google Ads for Tax Attorneys](${SITE.canonicalOrigin}/google-ads/): Optional scoped paid search matching ads and video-backed landing pages to high-stakes disputes while screening out DIY tax relief queries.

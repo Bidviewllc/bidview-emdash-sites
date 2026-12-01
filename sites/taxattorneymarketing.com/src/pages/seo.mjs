@@ -14,7 +14,7 @@ export function renderSeoPage() {
         <div class="kicker">Traditional &amp; local search</div>
         <h1 id="seo-h1">SEO for tax attorneys.</h1>
         <p class="hero-lead">
-          Build commercial practice pages around the federal IRS and state tax disputes your firm actually wants to represent.
+          Build commercial service pages around the federal IRS and state tax disputes your firm actually wants to represent.
         </p>
         <p class="prose-note">
           Tax controversy search does not work like neighborhood personal injury SEO. Federal IRS practice crosses state lines under Circular 230 and U.S. Tax Court admission, while state revenue disputes and local map visibility depend on state licensure and verified physical offices.
@@ -75,9 +75,9 @@ export function renderSeoPage() {
   <section class="band" aria-labelledby="seo-video-heading">
     <div class="wrap split-6-6">
       <div>
-        <h2 id="seo-video-heading" style="font-size:clamp(1.65rem,2.6vw,2.25rem);">Where reviewed video and transcripts fit on practice pages.</h2>
+        <h2 id="seo-video-heading" style="font-size:clamp(1.65rem,2.6vw,2.25rem);">Where reviewed video and transcripts fit on service pages.</h2>
         <p class="prose-note">
-          Ranking a commercial tax page gets the click; showing how your partner evaluates the dispute earns the consultation. Embedding approved <a href="/video-content/">Video Content</a> and structured Q&amp;A transcripts directly on priority practice pages replaces generic freelance copy with your firm&rsquo;s actual issue-spotting reasoning.
+          Ranking a commercial tax page gets the click; showing how your partner evaluates the dispute earns the consultation. Embedding approved <a href="/video-content/">Video Content</a> and structured Q&amp;A transcripts directly on priority service pages replaces generic freelance copy with your firm&rsquo;s actual issue-spotting reasoning.
         </p>
       </div>
 
@@ -93,7 +93,7 @@ export function renderSeoPage() {
   ${renderRelatedServices('/seo/')}
 
   ${renderClosingCta({
-    heading: 'See which practice pages your firm should upgrade first.',
+    heading: 'See which service pages your firm should upgrade first.',
     body: 'Send over your firm website and priority IRS or state tax matters. On a 25-minute working call, we walk through gaps in your current page structure and show how Month 1 video and SEO fit together.',
   })}
   `;

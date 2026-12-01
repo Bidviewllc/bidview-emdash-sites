@@ -18,7 +18,7 @@ export function renderHomePage() {
           Turn your attorneys&rsquo; expertise into video people can find, and track which inquiries become consultations.
         </p>
         <p class="prose-note">
-          Built for independent U.S. tax controversy and tax law firms handling IRS and state disputes. One guided partner conversation a month powers YouTube, your priority practice pages, and consultation-level reporting.
+          Built for independent U.S. tax controversy and tax law firms handling IRS and state disputes. One guided partner conversation a month powers YouTube, your priority service pages, and consultation-level reporting.
         </p>
 
         <div class="action-group">
@@ -96,7 +96,7 @@ export function renderHomePage() {
           <span class="row-num">02</span>
           <h3 class="row-title">Turn approved excerpts into search and referral assets</h3>
           <p class="row-body">
-            After written partner sign-off, one conversation becomes a captioned YouTube video, short-form clips, and a reviewed transcript and Q&amp;A placement on the matching commercial practice page.
+            After written partner sign-off, one conversation becomes a captioned YouTube video, short-form clips, and a reviewed transcript and Q&amp;A placement on the matching commercial service page.
           </p>
         </li>
         <li class="ruled-row-numbered">
@@ -116,7 +116,7 @@ export function renderHomePage() {
         </div>
         <div class="sequence-step">
           <div class="sequence-step-label">Step 2 &middot; Owned distribution</div>
-          <p class="sequence-step-title">Practice-page &amp; YouTube placement</p>
+          <p class="sequence-step-title">Service-page &amp; YouTube placement</p>
           <p class="sequence-step-desc">Approved video, captions, and structured transcript strengthen the target dispute page.</p>
         </div>
         <div class="sequence-step">
@@ -152,7 +152,7 @@ export function renderHomePage() {
         <li class="ruled-row">
           <h3 class="row-title"><a href="/video-content/">Put real partner judgment on <span style="white-space:nowrap;">camera&nbsp;&rarr;</span></a></h3>
           <p class="row-body">
-            <strong>Video Content:</strong> Guided remote interviews edited into YouTube videos, short clips, captions, and reviewed practice-page transcripts, always gated by partner sign-off.
+            <strong>Video Content:</strong> Guided remote interviews edited into YouTube videos, short clips, captions, and reviewed service-page transcripts, always gated by partner sign-off.
           </p>
         </li>
         <li class="ruled-row">
