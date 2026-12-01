@@ -180,6 +180,7 @@ test('Bidview voice & PRD compliance: zero em dashes, banned buzzwords, 10/80/10
     }
 
     assert.equal(/10\s*\/\s*80\s*\/\s*10/.test(visible), false, `Internal 10/80/10 ratio must not appear on ${route.pathname}`);
+    assert.equal(/practice[- ]pages?/i.test(visible), false, `Prohibited "practice page(s)" phrasing found on ${route.pathname}`);
     assert.equal(/\b40%/.test(visible), false, `Unverified founder stat 40% must not appear on ${route.pathname}`);
     assert.equal(/\$3,500/.test(visible), false, `Informal $3,500 anchor must not appear on ${route.pathname}`);
 

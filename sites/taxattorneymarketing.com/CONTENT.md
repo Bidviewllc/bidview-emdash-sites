@@ -32,7 +32,7 @@ Single source of copy constraints, approved operator facts, and open commercial 
 Until Cameron and the delivery lead sign off on unit economics, fee, revision limits, and term:
 - Present the **Attorney-Led Growth Program** on `/#offer` as an integrated monthly engagement with an **illustrative monthly baseline scoped per firm**:
   - Target attorney time: roughly 45 minutes of guided recording per monthly cycle plus one consolidated partner approval.
-  - Illustrative monthly output under review: 1 flagship YouTube video, 4 short-form vertical clips, 1 priority practice-page video/transcript update, and 1 consultation scorecard, alongside ongoing SEO, AI visibility monitoring, and intake tracking.
+  - Illustrative monthly output under review: 1 flagship YouTube video, 4 short-form vertical clips, 1 priority service-page video/transcript update, and 1 consultation scorecard, alongside ongoing SEO, AI visibility monitoring, and intake tracking.
   - Google Ads management is scoped only when specified in a firm's proposal, with media spend itemized and paid separately.
   - Revision limits, production cadence, content/account ownership, and handoff terms are documented in writing before signature.
 

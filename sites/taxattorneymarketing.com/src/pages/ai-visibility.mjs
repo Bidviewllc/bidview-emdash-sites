@@ -70,7 +70,7 @@ export function renderAiVisibilityPage() {
           </p>
         </li>
         <li class="ruled-row">
-          <h3 class="row-title">Practice pages + reviewed transcripts</h3>
+          <h3 class="row-title">Service pages + reviewed transcripts</h3>
           <p class="row-body">
             Publish partner-approved <a href="/video-content/">video transcripts</a> and specific Q&amp;A sections on dedicated <a href="/seo/">controversy pages</a> so assistants can attribute nuanced procedural explanations directly to named counsel.
           </p>

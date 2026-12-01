@@ -16,7 +16,7 @@ export function renderAboutPage() {
           An engineering-led marketing firm built for professionals whose own work starts with diagnosis and evidence.
         </p>
         <p class="prose-note">
-          Tax Attorney Marketing is operated by <a href="${escapeHtml(SITE.operatorUrl)}">Bidview Marketing</a>, founded in 2019 by former mechanical engineer <a href="${escapeHtml(SITE.founderUrl)}">Cameron LiButti</a>. Across more than 200 businesses and 170 managed locations, Bidview built its practice on measuring what is actually broken before prescribing work, and holding marketing accountable to real consultations.
+          Tax Attorney Marketing is operated by <a href="${escapeHtml(SITE.operatorUrl)}">Bidview Marketing</a>, founded in 2019 by former mechanical engineer <a href="${escapeHtml(SITE.founderUrl)}">Cameron LiButti</a>. Across more than 200 businesses and 170 managed locations, Bidview built its reputation on measuring what is actually broken before prescribing work, and holding marketing accountable to real consultations.
         </p>
         <div class="action-group">
           <a class="btn-primary" href="${SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
@@ -49,7 +49,7 @@ export function renderAboutPage() {
           Before entering marketing, Cameron spent roughly five years in Chicago retrofitting boiler and mechanical systems for 1920s and 1930s high-rises and universities. When a building owner asks for new boilers, an engineer audits the distribution system and measures the actual load before anyone buys hardware.
         </p>
         <p class="prose-note">
-          Tax controversy attorneys work the same way: you pull IRS transcripts, verify assessment dates, and read the notice before advising a client. We apply that same discipline to practice pages, attorney video, and consultation tracking.
+          Tax controversy attorneys work the same way: you pull IRS transcripts, verify assessment dates, and read the notice before advising a client. We apply that same discipline to service pages, attorney video, and consultation tracking.
         </p>
       </div>
 
@@ -92,13 +92,13 @@ export function renderAboutPage() {
         <li class="ruled-row">
           <h3 class="row-title">Vince &amp; Fe &middot; Senior Search &amp; SEO Quality Leads</h3>
           <p class="row-body">
-            Lead technical search architecture, practice-page implementation, AI visibility benchmarking, and claim-to-source QA (supported by Arianne on keyword and competitor brief research).
+            Lead technical search architecture, service-page implementation, AI visibility benchmarking, and claim-to-source QA (supported by Arianne on keyword and competitor brief research).
           </p>
         </li>
         <li class="ruled-row">
           <h3 class="row-title">Your Designated Partner &middot; Final Publication Gate</h3>
           <p class="row-body">
-            No video cut, clip, transcript, or practice-page update ever goes live without written approval from your firm.
+            No video cut, clip, transcript, or service-page update ever goes live without written approval from your firm.
           </p>
         </li>
       </ul>

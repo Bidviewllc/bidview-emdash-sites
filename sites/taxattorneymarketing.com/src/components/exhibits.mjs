@@ -50,7 +50,7 @@ export function renderScorecardTable({ compact = false } = {}) {
         </thead>
         <tbody>
           <tr>
-            <td>Practice pages + partner video</td>
+            <td>Google organic search</td>
             <td class="num">19</td>
             ${compact ? '' : '<td class="num">7</td>'}
             <td class="num">12</td>
@@ -122,7 +122,7 @@ export function renderVideoStoryboard() {
           <tr>
             <td><strong>Flagship YouTube video</strong></td>
             <td>6 to 9 min, captioned</td>
-            <td>Firm YouTube channel + practice page</td>
+            <td>Firm YouTube channel + service page</td>
             <td>Walks through Form 2848 authority, eggshell audit exposure, and document scope without sharing client facts.</td>
           </tr>
           <tr>
@@ -132,7 +132,7 @@ export function renderVideoStoryboard() {
             <td>Single-issue answers on specific audit turning points reviewed and approved in the same batch.</td>
           </tr>
           <tr>
-            <td><strong>Practice-page update</strong></td>
+            <td><strong>Service-page update</strong></td>
             <td>Reviewed transcript &amp; Q&amp;A</td>
             <td>Priority audit defense page</td>
             <td>Gives prospective clients, vetting CPAs, and search/AI crawlers specific reasoning tied to the attorney&rsquo;s bio.</td>
@@ -176,7 +176,7 @@ export function renderAiVisibilitySampleTable() {
             <td>&ldquo;Tax controversy attorney for high-net-worth IRS audit appeal&rdquo;</td>
             <td>Google AI Mode &middot; National</td>
             <td class="num">0 / 3</td>
-            <td>Competitor practice guides, ABA Tax Section articles</td>
+            <td>Competitor firm guides, ABA Tax Section articles</td>
             <td>Attorney bio lacked structured U.S. Tax Court admission and standalone Appeals page.</td>
           </tr>
           <tr>
