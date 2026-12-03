@@ -59,18 +59,16 @@ const toDate = (value) => {
   const d = value instanceof Date ? value : new Date(value);
   return Number.isNaN(d.getTime()) ? null : d;
 };
-const isoDay = (d) => d.toISOString().slice(0, 10);
-const longDay = (d) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const publishedDate = isBlogEntry ? toDate(data.publishedAt) : null;
 const updatedRaw = isBlogEntry ? toDate(data.updatedAt) : null;
-const updatedDate = publishedDate && updatedRaw && isoDay(updatedRaw) > isoDay(publishedDate) ? updatedRaw : null;
+const updatedDate = publishedDate && updatedRaw && updatedRaw > publishedDate ? updatedRaw : null;
 const blogPostingSchema = publishedDate
   ? {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
       headline: title,
-      datePublished: isoDay(publishedDate),
-      dateModified: isoDay(updatedDate || publishedDate),
+      datePublished: publishedDate.toISOString(),
+      dateModified: (updatedDate || publishedDate).toISOString(),
       url: new URL(Astro.url.pathname, Astro.url.origin).href,
       mainEntityOfPage: new URL(Astro.url.pathname, Astro.url.origin).href,
       author: articleAuthor,
