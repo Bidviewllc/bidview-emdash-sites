@@ -41,15 +41,11 @@ const LOCATIONS = {
   arvada: {
     name: "Arvada",
     address: "8721 Wadsworth Blvd, Suite C, Arvada, CO 80003",
-    phone: "(303) 639-5323",
-    page: "/audiologist-hearing-aids-arvada-colorado/",
     other: { name: "Littleton", href: "/littleton-reviews/" }
   },
   littleton: {
     name: "Littleton",
     address: "5808 S Rapp St Ste 102, Littleton, CO 80120",
-    phone: "(720) 689-7989",
-    page: "/audiologist-hearing-aids-littleton-colorado/",
     other: { name: "Arvada", href: "/arvada-reviews/" }
   }
 };
@@ -67,27 +63,6 @@ const stars = (n) => "★★★★★".slice(0, Math.round(n || 0)).padEnd(Math.
 const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
 // Alternate the avatar accent so the wall of cards doesn't read as one block.
 const avatarClass = (i) => (i % 2 === 1 ? "testimonial-avatar testimonial-avatar--accent" : "testimonial-avatar");
-
-// Rich results: aggregate + the individual reviews that carry text.
-const withText = reviews.filter((r) => r.text && r.text.trim());
-const schema = {
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  name: `New Leaf Hearing Care - ${info.name}`,
-  address: { "@type": "PostalAddress", streetAddress: info.address.split(",")[0], addressLocality: info.name, addressRegion: "CO", addressCountry: "US" },
-  telephone: info.phone,
-  url: new URL(Astro.url.pathname, Astro.url.origin).href,
-  ...(rating && votes
-    ? { aggregateRating: { "@type": "AggregateRating", ratingValue: String(rating), reviewCount: String(votes), bestRating: "5", worstRating: "1" } }
-    : {}),
-  review: withText.slice(0, 50).map((r) => ({
-    "@type": "Review",
-    author: { "@type": "Person", name: r.author },
-    reviewRating: { "@type": "Rating", ratingValue: String(r.rating), bestRating: "5", worstRating: "1" },
-    ...(r.publishedAt ? { datePublished: r.publishedAt.slice(0, 10) } : {}),
-    reviewBody: r.text
-  }))
-};
 ---
 
 <section class="internal-hero-section new-leaf-texture-overlay" aria-labelledby="internal-page-heading">
@@ -161,8 +136,6 @@ const schema = {
     )}
   </div>
 </section>
-
-<script type="application/ld+json" set:html={JSON.stringify(schema)} />
 
 <script is:inline>
   (function () {

@@ -2,7 +2,7 @@
 import PortableRichText from "./PortableRichText.astro";
 import { getSidebarBlogLinks } from "../utils/sidebarBlogLinks";
 
-const { data, collection } = Astro.props;
+const { data, collection, slug } = Astro.props;
 const title = data.page_title || data.title || "Page";
 const introContent = data.intro_content || [];
 const content = data.content || [];
@@ -24,8 +24,26 @@ const getImage = (image) => {
   };
 };
 
-const featuredImage = isBlogEntry ? getImage(data.featured_image) : null;
-const displayedAuthorName = data.displayed_author_name || "";
+const holidayGatheringsImage = {
+  src: "/assets/blog-hearing-at-holiday-gatherings.webp",
+  alt: "Family members listening to each other over a holiday dinner"
+};
+const featuredImage = isBlogEntry
+  ? getImage(data.featured_image) ?? (slug === "hearing-loss-holiday-gatherings" ? holidayGatheringsImage : null)
+  : null;
+const organization = {
+  "@type": "Organization",
+  "@id": "https://newleafhearing.com/#organization",
+  name: "New Leaf Hearing Care",
+  url: "https://newleafhearing.com/"
+};
+const displayedAuthorName = data.displayed_author_name?.trim() || organization.name;
+const articleAuthor = displayedAuthorName.toLowerCase() === organization.name.toLowerCase()
+  ? organization
+  : { "@type": "Person", name: displayedAuthorName };
+const imageUrl = featuredImage && URL.canParse(featuredImage.src, Astro.url.origin)
+  ? new URL(featuredImage.src, Astro.url.origin)
+  : null;
 const displayedPublishDate = data.displayed_publish_date || "";
 const displayedTags = data.displayed_tags || "";
 const blogDate = displayedPublishDate ? new Date(displayedPublishDate) : null;
@@ -55,8 +73,9 @@ const blogPostingSchema = publishedDate
       dateModified: isoDay(updatedDate || publishedDate),
       url: new URL(Astro.url.pathname, Astro.url.origin).href,
       mainEntityOfPage: new URL(Astro.url.pathname, Astro.url.origin).href,
-      ...(displayedAuthorName ? { author: { "@type": "Person", name: displayedAuthorName } } : {}),
-      publisher: { "@type": "Organization", name: "New Leaf Hearing Care" }
+      author: articleAuthor,
+      publisher: { "@id": organization["@id"] },
+      ...(imageUrl && /^https?:$/.test(imageUrl.protocol) ? { image: imageUrl.href } : {})
     }
   : null;
 ---
@@ -72,14 +91,12 @@ const blogPostingSchema = publishedDate
       <h1 id="internal-page-heading" class="internal-hero-title">{title}</h1>
       {isBlogEntry && (
         <div class="blog-info-container" aria-label="Blog post information">
-          {displayedAuthorName && (
-            <span class="blog-info-item">
-              <svg aria-hidden="true" viewBox="0 0 448 512">
-                <path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512h388.6c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304h-91.4z" />
-              </svg>
-              <span>{displayedAuthorName}</span>
-            </span>
-          )}
+          <span class="blog-info-item">
+            <svg aria-hidden="true" viewBox="0 0 448 512">
+              <path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512h388.6c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304h-91.4z" />
+            </svg>
+            <span>{displayedAuthorName}</span>
+          </span>
           {displayedPublishDate && (
             <span class="blog-info-item">
               <svg aria-hidden="true" viewBox="0 0 448 512">
@@ -100,7 +117,7 @@ const blogPostingSchema = publishedDate
       )}
     </div>
   </section>
-  {blogPostingSchema && <script type="application/ld+json" set:html={JSON.stringify(blogPostingSchema)} />}
+  {blogPostingSchema && <script type="application/ld+json" set:html={JSON.stringify(blogPostingSchema).replace(/</g, "\\u003c")} />}
 
   <section class="internal-content-section">
     <div class="internal-content-container">
