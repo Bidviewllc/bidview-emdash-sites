@@ -50,36 +50,6 @@ const rating = reviewsData.rating;
 const total = reviewsData.review_count;
 const fmtDate = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "long", timeZone: "UTC" });
 
-const schema = {
-  "@context": "https://schema.org",
-  "@type": ["LocalBusiness", "MedicalBusiness"],
-  name: "Ontario Hearing Center",
-  url: `https://ontariohearing.com/${slug}/`,
-  telephone: "585-442-4180",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "2210 Monroe Avenue",
-    addressLocality: "Rochester",
-    addressRegion: "NY",
-    postalCode: "14618",
-    addressCountry: "US",
-  },
-  areaServed: { "@type": "City", name: `${city}, NY` },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: String(rating),
-    reviewCount: String(total),
-    bestRating: "5",
-    worstRating: "1",
-  },
-  review: reviews.map(r => ({
-    "@type": "Review",
-    author: { "@type": "Person", name: r.name },
-    datePublished: r.date,
-    reviewRating: { "@type": "Rating", ratingValue: String(r.rating), bestRating: "5", worstRating: "1" },
-    reviewBody: r.text,
-  })),
-};
 ---
 <Interior
   title={`${city} Reviews | Ontario Hearing Center`}
@@ -89,7 +59,6 @@ const schema = {
   breadcrumbLabel={`${city} Reviews`}
   breadcrumbs={[{ label: "Home", href: "/" }]}
   canonical={`https://ontariohearing.com/${slug}/`}
-  schemaJsonLd={schema}
 >
   <section>
     <div class="rev-summary">
