@@ -6,6 +6,7 @@
 
 export const SITE_URL = 'https://www.bidviewmarketing.com';
 export const SITE_NAME = 'Bidview Marketing';
+export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
 /** Google tag already used by the live WordPress site (Site Kit). */
 export const GA_TAG_ID = 'GT-TNF2R9W';
@@ -60,9 +61,10 @@ export function baseSchemaGraph() {
   return [
     {
       '@type': 'Organization',
-      '@id': `${SITE_URL}/#organization`,
+      '@id': ORGANIZATION_ID,
       name: SITE_NAME,
       url: `${SITE_URL}/`,
+      description: 'Bidview Marketing helps professional service businesses attract clients through websites, search visibility, and lead generation.',
       logo: {
         '@type': 'ImageObject',
         '@id': `${SITE_URL}/#logo`,
@@ -70,13 +72,17 @@ export function baseSchemaGraph() {
         width: 760,
         height: 220,
       },
+      sameAs: [
+        'https://www.facebook.com/BidviewMarketingllc/',
+        'https://www.linkedin.com/company/bidview-marketing',
+      ],
     },
     {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
-      publisher: { '@id': `${SITE_URL}/#organization` },
+      publisher: { '@id': ORGANIZATION_ID },
       inLanguage: 'en-US',
     },
   ];
