@@ -27,5 +27,9 @@
     "@astrojs/check": "^0.9.7",
     "@cloudflare/workers-types": "^5.20260831.1",
     "wrangler": "^4.168.0"
+  },
+  "overrides": {
+    "ws": "8.23.1",
+    "cross-spawn": "7.1.2"
   }
 }
