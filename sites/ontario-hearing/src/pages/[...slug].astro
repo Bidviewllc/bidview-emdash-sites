@@ -346,6 +346,11 @@ const pageUrl = `${SITE}${fallback.url_path}`;
 const extraSchemas: any[] = [];
 
 if (resolvedType === "blog") {
+  const authorName = blogByline?.author?.trim();
+  const organizationName = "Ontario Hearing Center";
+  const author = authorName && authorName.toLowerCase() !== organizationName.toLowerCase()
+    ? { "@type": "Person", "name": authorName }
+    : { "@type": "Organization", "@id": `${SITE}/#organization`, "name": organizationName, "url": SITE };
   extraSchemas.push({
     "@context": "https://schema.org",
     "@type": "Article",
@@ -355,10 +360,7 @@ if (resolvedType === "blog") {
     "image": heroImage || undefined,
     "datePublished": blogByline?.date ? new Date(blogByline.date).toISOString() : undefined,
     "dateModified": updatedIso ? new Date(updatedIso + "T12:00:00Z").toISOString() : undefined,
-    "author": blogByline?.author ? {
-      "@type": "Person",
-      "name": blogByline.author,
-    } : { "@id": `${SITE}/#organization` },
+    "author": author,
     "publisher": { "@id": `${SITE}/#organization` },
     "mainEntityOfPage": pageUrl,
     "articleSection": blogByline?.category || undefined,

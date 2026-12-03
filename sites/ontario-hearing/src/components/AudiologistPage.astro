@@ -17,9 +17,7 @@ const site = "https://ontariohearing.com";
 const profileUrl = `${site}/${person.slug}/`;
 const personId = `${profileUrl}#person`;
 const profile = person.profile;
-const photoUrl = profile
-  ? new URL(person.photo, site).href
-  : `https://ontario-hearing.cameron-239.workers.dev${person.photo}`;
+const photoUrl = new URL(person.photo, site).href;
 const personSchema = {
   "@context": "https://schema.org",
   "@type": profile ? ["Person", "IndividualPhysician"] : "Person",
@@ -49,7 +47,7 @@ const personSchema = {
   breadcrumbs={[{ label: "Home", href: "/" }, { label: "About Us", href: "/about-us/" }]}
   canonical={profileUrl}
   ogImage={photoUrl}
-  profileOf={profile ? personId : undefined}
+  profileOf={personId}
   ogType="profile"
   schemaJsonLd={personSchema}
 >
