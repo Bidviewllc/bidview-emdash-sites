@@ -13,7 +13,15 @@
 // Every step that edits markup checks that it found what it expected and throws
 // otherwise, so a changed snapshot fails loudly instead of shipping a dead form.
 
-import { FORMS_ENDPOINT, LEAD_FORM_HIDDEN_FIELDS, ROBOTS_INDEX, SITE_URL } from './site';
+import {
+  absoluteUrl,
+  baseSchemaGraph,
+  FORMS_ENDPOINT,
+  LEAD_FORM_HIDDEN_FIELDS,
+  ORGANIZATION_ID,
+  ROBOTS_INDEX,
+  SITE_URL,
+} from './site';
 
 export interface SnapshotOptions {
   /** The page's own path, e.g. "/audiology-marketing/". */
@@ -23,6 +31,36 @@ export interface SnapshotOptions {
 }
 
 const abs = (u: string) => (u === '' ? SITE_URL : u.startsWith('/') ? SITE_URL + u : u);
+const legacyOrganizationId = absoluteUrl('/#person');
+const legacyCameronUrl = absoluteUrl('/author/cameron/');
+const cameronUrl = 'https://cameronlibutti.com/';
+const cameronAuthor = {
+  '@type': 'Person',
+  '@id': cameronUrl + '#person',
+  name: 'Cameron LiButti',
+  url: cameronUrl,
+  jobTitle: 'Founder and CEO',
+  worksFor: { '@id': ORGANIZATION_ID },
+  image: {
+    '@type': 'ImageObject',
+    url: cameronUrl + 'images/cameron-libutti-portrait.jpg',
+    width: 800,
+    height: 1000,
+  },
+};
+const cosmeticArticlePaths = new Set([
+  '/cosmetic-healthcare-marketing-services/',
+  '/cosmetic-healthcare-marketing-services/cosmetic-healthcare-seo/',
+  '/social-media-marketing-for-cosmetic-clinics/',
+]);
+const cosmeticImageUrl = absoluteUrl('/Assets/bidviewmarketing-cosmetic-healthcare.webp');
+const cosmeticArticleImage = {
+  '@type': 'ImageObject',
+  '@id': cosmeticImageUrl,
+  url: cosmeticImageUrl,
+  width: 1448,
+  height: 1086,
+};
 
 function replaceOnce(html: string, pattern: RegExp, replacement: string | ((...m: string[]) => string), what: string) {
   if (!pattern.test(html)) throw new Error(`wp-snapshot: ${what} not found`);
@@ -30,26 +68,33 @@ function replaceOnce(html: string, pattern: RegExp, replacement: string | ((...m
   return html.replace(pattern, replacement as any);
 }
 
-/** Absolute URLs + no WordPress author archive in the Rank Math schema graph. */
-function fixSchema(json: string): string {
+/** Normalize WordPress entities and add the missing image on the audited articles. */
+function fixSchema(json: string, path: string): string {
   let data: unknown;
   try {
     data = JSON.parse(json);
   } catch {
     return json; // leave unparseable schema as-is rather than failing the page
   }
+  const [organization, website] = baseSchemaGraph();
   const walk = (node: any): any => {
     if (Array.isArray(node)) return node.map(walk).filter((v) => v !== '');
     if (node && typeof node === 'object') {
       const out: any = {};
       for (const [k, v] of Object.entries(node)) {
         if (typeof v === 'string' && ['@id', 'url', 'contentUrl', 'item', 'target'].includes(k)) {
-          out[k] = v.startsWith('/author/') ? `${SITE_URL}/#author-${v.split('/')[2]}` : abs(v);
+          const url = abs(v);
+          if (url === legacyOrganizationId) out[k] = ORGANIZATION_ID;
+          else if (url === legacyCameronUrl) out[k] = cameronAuthor['@id'];
+          else out[k] = v.startsWith('/author/') ? `${SITE_URL}/#author-${v.split('/')[2]}` : url;
         } else {
           out[k] = walk(v);
         }
       }
-      // An author archive page does not exist on this site — keep the person, drop the link.
+      if (out['@type'] && out['@id'] === ORGANIZATION_ID) return organization;
+      if (out['@type'] === 'WebSite' && out['@id'] === website['@id']) return website;
+      if (out['@type'] === 'Person' && out['@id'] === cameronAuthor['@id']) return cameronAuthor;
+      // Other WordPress author archive pages do not exist on this site.
       if (typeof out['@id'] === 'string' && out['@id'].includes('/#author-')) {
         delete out.url;
         if (Array.isArray(out.sameAs) && out.sameAs.length === 0) delete out.sameAs;
@@ -58,7 +103,19 @@ function fixSchema(json: string): string {
     }
     return node;
   };
-  return JSON.stringify(walk(data)).replace(/</g, '\\u003c');
+  const schema = walk(data);
+  if (cosmeticArticlePaths.has(path) && Array.isArray(schema?.['@graph'])) {
+    const graph = schema['@graph'];
+    const article = graph.find((node: any) => node['@type'] === 'Article');
+    if (article && !article.image) {
+      const image = { '@id': cosmeticArticleImage['@id'] };
+      article.image = image;
+      const webPage = graph.find((node: any) => node['@id'] === article.mainEntityOfPage?.['@id']);
+      if (webPage && !webPage.primaryImageOfPage) webPage.primaryImageOfPage = image;
+      if (!graph.some((node: any) => node['@id'] === image['@id'])) graph.push(cosmeticArticleImage);
+    }
+  }
+  return JSON.stringify(schema).replace(/</g, '\\u003c');
 }
 
 export function renderSnapshot(raw: string, { path, staging }: SnapshotOptions): string {
@@ -81,7 +138,7 @@ export function renderSnapshot(raw: string, { path, staging }: SnapshotOptions):
   // --- head: schema --------------------------------------------------------
   html = html.replace(
     /(<script type="application\/ld\+json"[^>]*>)([\s\S]*?)(<\/script>)/g,
-    (_m, open, json, close) => open + fixSchema(json) + close,
+    (_m, open, json, close) => open + fixSchema(json, path) + close,
   );
 
   // --- head/body: WordPress-only bits --------------------------------------
