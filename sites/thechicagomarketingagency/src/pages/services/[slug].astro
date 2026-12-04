@@ -11,6 +11,7 @@ import DepthBody from "../../components/DepthBody.astro";
 import { serviceDepth } from "../../lib/depth";
 import { AUDIT_PROMISE, AUDIT_TITLE } from "../../lib/offer";
 import { SUBURBS } from "../../data/places";
+import { ORG_ID, SITE, serviceAreasServed } from "../../lib/areaServed";
 import { safeCtaHeading, scrubAgencyResultClaims, scrubUnverified } from "../../lib/proof";
 
 export const cacheHint = 3600;
@@ -100,18 +101,12 @@ const icons = {
 	<script type="application/ld+json" set:html={JSON.stringify({
 		"@context": "https://schema.org",
 		"@type": "Service",
+		"@id": `${SITE}/services/${slug}/#service`,
 		"name": d.title,
 		"description": d.intro || d.excerpt || "",
 		"image": d.hero_image || "",
-		"provider": {
-			"@type": "MarketingAgency",
-			"name": "The Chicago Marketing Agency",
-			"url": "https://thechicagomarketingagency.com"
-		},
-		"areaServed": {
-			"@type": "City",
-			"name": "Chicago"
-		},
+		"provider": { "@id": ORG_ID },
+		"areaServed": serviceAreasServed(),
 		"url": `https://thechicagomarketingagency.com/services/${slug}/`
 	})} />
 	{faqs.length > 0 && (

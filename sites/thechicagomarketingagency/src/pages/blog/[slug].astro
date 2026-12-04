@@ -4,6 +4,7 @@ import { PortableText, emdashComponents } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
 import BreadcrumbJsonLd from "../../components/BreadcrumbJsonLd.astro";
 import { crumbName } from "../../lib/breadcrumb";
+import { ORG_ID, serviceAreasServed } from "../../lib/areaServed";
 import { scrubAgencyResultClaims, scrubContentTree } from "../../lib/proof";
 import { faqsFromPortableText } from "../../lib/faqFromPortableText";
 
@@ -69,19 +70,9 @@ const dateModifiedIso = (modifiedDate ?? publishedDate ?? new Date()).toISOStrin
 		"image": data.featured_image?.src,
 		"datePublished": datePublishedIso,
 		"dateModified": dateModifiedIso,
-		"author": {
-			"@type": "Organization",
-			"name": "The Chicago Marketing Agency",
-			"url": "https://thechicagomarketingagency.com"
-		},
-		"publisher": {
-			"@type": "Organization",
-			"name": "The Chicago Marketing Agency",
-			"logo": {
-				"@type": "ImageObject",
-				"url": "https://thechicagomarketingagency.com/logo.png"
-			}
-		},
+		"author": { "@id": ORG_ID },
+		"publisher": { "@id": ORG_ID },
+		"spatialCoverage": serviceAreasServed(),
 		"mainEntityOfPage": {
 			"@type": "WebPage",
 			"@id": `https://thechicagomarketingagency.com/blog/${slug}/`

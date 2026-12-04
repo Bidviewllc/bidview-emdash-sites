@@ -8,6 +8,7 @@ import Objections from "../../components/Objections.astro";
 import FaqBlock from "../../components/FaqBlock.astro";
 import DepthBody from "../../components/DepthBody.astro";
 import { industryDepth } from "../../lib/depth";
+import { ORG_ID, serviceAreasServed } from "../../lib/areaServed";
 
 export const cacheHint = 3600;
 
@@ -417,26 +418,15 @@ const siteUrl = "https://thechicagomarketingagency.com";
 	<script type="application/ld+json" set:html={JSON.stringify({
 		"@context": "https://schema.org",
 		"@type": "Service",
+		"@id": `${siteUrl}/industries/${slug}/#service`,
 		"name": `${industry.name} Marketing Chicago`,
 		"description": pageDesc,
 		"image": industry.image,
-		"provider": {
-			"@type": "MarketingAgency",
-			"name": "The Chicago Marketing Agency",
-			"url": siteUrl
-		},
-		"areaServed": {
-			"@type": "City",
-			"name": "Chicago",
-			"sameAs": "https://www.wikidata.org/wiki/Q1297"
-		},
+		"provider": { "@id": ORG_ID },
+		"areaServed": serviceAreasServed(),
 		"audience": {
-			"@type": industry.schemaType,
-			"name": industry.name,
-			"location": {
-				"@type": "City",
-				"name": "Chicago"
-			}
+			"@type": "BusinessAudience",
+			"audienceType": industry.name
 		},
 		"url": `${siteUrl}/industries/${slug}/`
 	})} />

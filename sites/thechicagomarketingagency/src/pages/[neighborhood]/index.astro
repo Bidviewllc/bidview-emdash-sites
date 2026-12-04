@@ -5,6 +5,7 @@ import BreadcrumbJsonLd from "../../components/BreadcrumbJsonLd.astro";
 import { crumbName } from "../../lib/breadcrumb";
 import AuditForm from "../../components/AuditForm.astro";
 import { NEIGHBORHOOD_NOTES } from "../../data/places";
+import { ORG_ID, neighborhoodAreaServed } from "../../lib/areaServed";
 import { AUDIT_PROMISE, AUDIT_TITLE } from "../../lib/offer";
 
 export const cacheHint = 3600;
@@ -339,17 +340,16 @@ const baseUrl = "https://thechicagomarketingagency.com";
 ---
 
 <Base title={pageTitle} description={pageDesc}>
-	<!-- ── JSON-LD: LocalBusiness ── -->
+	<!-- ── JSON-LD: Service ── -->
 	<script type="application/ld+json" set:html={JSON.stringify({
 		"@context": "https://schema.org",
-		"@type": "MarketingAgency",
+		"@type": "Service",
+		"@id": `${baseUrl}/${neighborhood}/#service`,
 		"name": "The Chicago Marketing Agency",
 		"url": baseUrl,
 		"description": pageDesc,
-		"areaServed": {
-			"@type": "Place",
-			"name": `${neighborhoodName}, Chicago, Illinois`
-		}
+		"provider": { "@id": ORG_ID },
+		"areaServed": neighborhoodAreaServed(neighborhood as string),
 	})} />
 	<BreadcrumbJsonLd items={[
 		{ name: "Home", path: "/" },

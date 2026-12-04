@@ -4,6 +4,7 @@ import BreadcrumbJsonLd from "../../components/BreadcrumbJsonLd.astro";
 import { crumbName } from "../../lib/breadcrumb";
 import AuditForm from "../../components/AuditForm.astro";
 import { SUBURBS } from "../../data/places";
+import { ORG_ID, suburbAreaServed } from "../../lib/areaServed";
 import { AUDIT_PROMISE, AUDIT_TITLE } from "../../lib/offer";
 
 export const cacheHint = 3600;
@@ -21,23 +22,15 @@ const canonical = `https://thechicagomarketingagency.com/suburbs/${place.slug}/`
 <Base title={pageTitle} description={pageDesc}>
 	<script type="application/ld+json" set:html={JSON.stringify({
 		"@context": "https://schema.org",
-		"@type": ["Service", "LocalBusiness"],
-		"name": "The Chicago Marketing Agency",
+		"@type": "Service",
+		"@id": `${canonical}#service`,
+		"name": `Digital marketing in ${place.name}`,
+		"serviceType": "Digital marketing",
 		"url": canonical,
-		"email": "hello@thechicagomarketingagency.com",
 		"image": "https://thechicagomarketingagency.com/og.png",
 		"description": pageDesc,
-		"areaServed": {
-			"@type": "City",
-			"name": place.name,
-			"addressRegion": "IL",
-			"addressCountry": "US"
-		},
-		"provider": {
-			"@type": "Organization",
-			"name": "The Chicago Marketing Agency",
-			"url": "https://thechicagomarketingagency.com"
-		}
+		"provider": { "@id": ORG_ID },
+		"areaServed": suburbAreaServed(place.slug),
 	})} />
 	<section class="place-hero">
 		<div class="container place-hero-inner">
