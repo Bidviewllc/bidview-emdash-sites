@@ -82,6 +82,9 @@ function renderGoogleHeadTags() {
   return tags.map((tag) => `\n  ${tag}`).join('');
 }
 
+// Pages whose hero carries the short inquiry form; the sticky mobile CTA jumps to that form instead of /contact/.
+const FORM_ABOVE_FOLD_PATHS = ['/', '/seo/', '/resources/seo-for-tax-attorneys/'];
+
 // Short hero inquiry form (home and /seo/). Posts to the same /api/contact handler as the full
 // contact form. Field ids are prefixed per form so each form on a page stays unique.
 export function renderShortInquiryForm({ idPrefix = 'hero', source = 'hero' } = {}) {
@@ -142,11 +145,17 @@ export function renderLayout({
   description,
   bodyHtml,
   extraJsonLd = [],
+  graphNodes = [],
+  ogType = 'website',
   noindex = false,
 }) {
   const canonicalUrl = buildCanonicalUrl(pathname);
   const serviceItems = getServiceNavItems();
   const baseJsonLd = buildOrganizationJsonLd(canonicalUrl, title, description, pathname);
+  // graphNodes are extra schema.org nodes (Article, FAQPage, CollectionPage) merged into the single sitewide @graph.
+  if (graphNodes.length > 0) {
+    baseJsonLd[0]['@graph'].push(...graphNodes);
+  }
   const fullJsonLd = [...baseJsonLd, ...extraJsonLd];
 
   const flatNavItems = [
@@ -159,6 +168,7 @@ export function renderLayout({
   if (SITE.features.resultsApproved) {
     flatNavItems.push({ href: '/results/', label: 'Results' });
   }
+  flatNavItems.push({ href: '/resources/', label: 'Resources' });
   flatNavItems.push({ href: '/about/', label: 'About' });
 
   const desktopNavHtml = flatNavItems
@@ -191,7 +201,7 @@ export function renderLayout({
   <meta name="description" content="${escapeHtml(description)}" />
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
   ${noindex ? '<meta name="robots" content="noindex, nofollow" />' : '<meta name="robots" content="index, follow" />'}
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="${escapeHtml(ogType)}" />
   <meta property="og:site_name" content="${escapeHtml(SITE.brandName)}" />
   <meta property="og:title" content="${escapeHtml(title)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
@@ -242,7 +252,7 @@ export function renderLayout({
     pathname === '/contact/'
       ? ''
       : `<div class="sticky-mobile-cta" data-sticky-cta>
-    <a class="btn-primary" href="${['/', '/seo/'].includes(pathname) ? '#hero-inquiry' : SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
+    <a class="btn-primary" href="${FORM_ABOVE_FOLD_PATHS.includes(pathname) ? '#hero-inquiry' : SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
   </div>`
   }
 
@@ -274,6 +284,7 @@ export function renderLayout({
           <div class="footer-heading">Company</div>
           <ul class="footer-links">
             <li><a href="/#offer">Attorney-Led Growth Program</a></li>
+            <li><a href="/resources/">Resources</a></li>
             <li><a href="/about/">About the Bidview Team</a></li>
             <li><a href="/contact/">Contact</a></li>
             <li><a href="/privacy/">Privacy Notice</a></li>
