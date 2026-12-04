@@ -143,24 +143,54 @@ export function buildCanonicalUrl(pathname) {
   return `${SITE.canonicalOrigin}${clean}`;
 }
 
-export function buildOrganizationJsonLd(pageUrl, pageTitle, pageDescription) {
-  return [
+// Stable sitewide Organization @id. Every WebSite, WebPage, and Service node references it.
+export const ORG_ID = `${SITE.canonicalOrigin}/#organization`;
+
+const US_AREA = { '@type': 'Country', name: 'United States' };
+const FIRM_AUDIENCE = {
+  '@type': 'BusinessAudience',
+  audienceType: 'Independent U.S. Tax Law Firms and Tax Controversy Attorneys',
+};
+
+// Service pages: one Service node each, provider = the sitewide Organization.
+export const SERVICE_PAGES = {
+  '/video-content/': {
+    name: 'Video Marketing for Tax Attorneys',
+    serviceType: 'Attorney-led video marketing',
+  },
+  '/seo/': {
+    name: 'SEO for Tax Attorneys and Tax Law Firms',
+    serviceType: 'Search engine optimization',
+  },
+  '/ai-visibility/': {
+    name: 'AI Visibility for Tax Attorneys',
+    serviceType: 'AI search visibility and answer engine optimization',
+  },
+  '/google-ads/': {
+    name: 'Google Ads for Tax Attorneys',
+    serviceType: 'Paid search advertising management',
+  },
+  '/intake-tracking/': {
+    name: 'Intake and Consultation Tracking for Tax Law Firms',
+    serviceType: 'Marketing intake and consultation tracking',
+  },
+};
+
+function stripContext(node) {
+  const { '@context': _c, ...rest } = node;
+  return rest;
+}
+
+export function buildOrganizationJsonLd(pageUrl, pageTitle, pageDescription, pathname = '/') {
+  const graph = [
     {
-      '@context': 'https://schema.org',
-      '@type': 'MarketingAgency',
-      '@id': `${SITE.canonicalOrigin}/#agency`,
+      '@type': 'Organization',
+      '@id': ORG_ID,
       name: SITE.brandName,
       url: `${SITE.canonicalOrigin}/`,
       description:
         'B2B marketing agency program by Bidview Marketing producing attorney-led video, SEO, AI visibility, Google Ads, and consultation tracking for independent U.S. tax law firms.',
-      areaServed: {
-        '@type': 'Country',
-        name: 'United States',
-      },
-      audience: {
-        '@type': 'BusinessAudience',
-        audienceType: 'Independent U.S. Tax Law Firms and Tax Controversy Attorneys',
-      },
+      areaServed: US_AREA,
       parentOrganization: {
         '@type': 'Organization',
         name: SITE.operatorName,
@@ -181,21 +211,36 @@ export function buildOrganizationJsonLd(pageUrl, pageTitle, pageDescription) {
       ],
     },
     {
-      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      '@id': `${SITE.canonicalOrigin}/#website`,
+      name: SITE.brandName,
+      url: `${SITE.canonicalOrigin}/`,
+      publisher: { '@id': ORG_ID },
+    },
+    {
       '@type': 'WebPage',
       '@id': `${pageUrl}#webpage`,
       url: pageUrl,
       name: pageTitle,
       description: pageDescription,
-      isPartOf: {
-        '@type': 'WebSite',
-        '@id': `${SITE.canonicalOrigin}/#website`,
-        name: SITE.brandName,
-        url: `${SITE.canonicalOrigin}/`,
-        publisher: {
-          '@id': `${SITE.canonicalOrigin}/#agency`,
-        },
-      },
+      isPartOf: { '@id': `${SITE.canonicalOrigin}/#website` },
+      about: { '@id': ORG_ID },
     },
   ];
+
+  const service = SERVICE_PAGES[pathname];
+  if (service) {
+    graph.push({
+      '@type': 'Service',
+      '@id': `${pageUrl}#service`,
+      name: service.name,
+      serviceType: service.serviceType,
+      description: pageDescription,
+      url: pageUrl,
+      provider: { '@id': ORG_ID },
+      areaServed: US_AREA,
+    });
+  }
+
+  return [{ '@context': 'https://schema.org', '@graph': graph }];
 }

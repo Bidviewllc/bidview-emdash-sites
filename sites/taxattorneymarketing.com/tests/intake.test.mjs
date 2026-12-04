@@ -79,6 +79,10 @@ async function mountContactFormHarness(fetchImpl, initialSubmissionId = 'aaaaaaa
   const checkedMatter = { value: 'IRS Payroll Tax & Trust Fund Defense (§ 6672)' };
 
   const form = {
+    querySelector(selector) {
+      const id = String(selector).replace(/^#/, '');
+      return elementsById[id] || null;
+    },
     ...fields,
     querySelectorAll(sel) {
       if (sel === 'input[name="matterTypes"]:checked') return [checkedMatter];
@@ -130,7 +134,7 @@ async function mountContactFormHarness(fetchImpl, initialSubmissionId = 'aaaaaaa
       setItem: (k, v) => sessionStore.set(k, v),
     },
     document: {
-      querySelectorAll: () => [],
+      querySelectorAll: (selector) => (selector === 'form.js-firm-inquiry' ? [form] : []),
       querySelector: () => null,
       addEventListener: () => {},
       getElementById: (id) => elementsById[id] || null,
