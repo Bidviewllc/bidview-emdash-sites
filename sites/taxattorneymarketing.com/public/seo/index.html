@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/main.css" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"MarketingAgency","@id":"https://taxattorneymarketing.com/#agency","name":"Tax Attorney Marketing by Bidview","url":"https://taxattorneymarketing.com/","description":"B2B marketing agency program by Bidview Marketing producing attorney-led video, SEO, AI visibility, Google Ads, and consultation tracking for independent U.S. tax law firms.","areaServed":{"@type":"Country","name":"United States"},"audience":{"@type":"BusinessAudience","audienceType":"Independent U.S. Tax Law Firms and Tax Controversy Attorneys"},"parentOrganization":{"@type":"Organization","name":"Bidview Marketing","url":"https://bidviewmarketing.com/","founder":{"@type":"Person","name":"Cameron LiButti","url":"https://cameronlibutti.com/"}},"knowsAbout":["Tax attorney marketing","Tax law firm marketing","Attorney video marketing","Law firm SEO","AI search visibility for attorneys","Law firm consultation tracking"]},{"@context":"https://schema.org","@type":"WebPage","@id":"https://taxattorneymarketing.com/seo/#webpage","url":"https://taxattorneymarketing.com/seo/","name":"SEO for Tax Attorneys & Tax Law Firms | Bidview","description":"Service-page architecture, verified attorney credentials, eligible local office visibility, and consultation-level SEO measurement for independent U.S. tax law firms.","isPartOf":{"@type":"WebSite","@id":"https://taxattorneymarketing.com/#website","name":"Tax Attorney Marketing by Bidview","url":"https://taxattorneymarketing.com/","publisher":{"@id":"https://taxattorneymarketing.com/#agency"}}}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://taxattorneymarketing.com/#organization","name":"Tax Attorney Marketing by Bidview","url":"https://taxattorneymarketing.com/","description":"B2B marketing agency program by Bidview Marketing producing attorney-led video, SEO, AI visibility, Google Ads, and consultation tracking for independent U.S. tax law firms.","areaServed":{"@type":"Country","name":"United States"},"parentOrganization":{"@type":"Organization","name":"Bidview Marketing","url":"https://bidviewmarketing.com/","founder":{"@type":"Person","name":"Cameron LiButti","url":"https://cameronlibutti.com/"}},"knowsAbout":["Tax attorney marketing","Tax law firm marketing","Attorney video marketing","Law firm SEO","AI search visibility for attorneys","Law firm consultation tracking"]},{"@type":"WebSite","@id":"https://taxattorneymarketing.com/#website","name":"Tax Attorney Marketing by Bidview","url":"https://taxattorneymarketing.com/","publisher":{"@id":"https://taxattorneymarketing.com/#organization"}},{"@type":"WebPage","@id":"https://taxattorneymarketing.com/seo/#webpage","url":"https://taxattorneymarketing.com/seo/","name":"SEO for Tax Attorneys & Tax Law Firms | Bidview","description":"Service-page architecture, verified attorney credentials, eligible local office visibility, and consultation-level SEO measurement for independent U.S. tax law firms.","isPartOf":{"@id":"https://taxattorneymarketing.com/#website"},"about":{"@id":"https://taxattorneymarketing.com/#organization"}},{"@type":"Service","@id":"https://taxattorneymarketing.com/seo/#service","name":"SEO for Tax Attorneys and Tax Law Firms","serviceType":"Search engine optimization","description":"Service-page architecture, verified attorney credentials, eligible local office visibility, and consultation-level SEO measurement for independent U.S. tax law firms.","url":"https://taxattorneymarketing.com/seo/","provider":{"@id":"https://taxattorneymarketing.com/#organization"},"areaServed":{"@type":"Country","name":"United States"}}]}]</script>
   <meta name="google-site-verification" content="plmhFyV0dXjH-zVpKyoKJy_DR_k6VIm867PdsfYktuE" />
   <script>(function(){if(location.hostname!=='taxattorneymarketing.com')return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-H0HBXV9MP1';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};window.gtag('js',new Date());window.gtag('config','G-H0HBXV9MP1');})();</script>
 </head>
@@ -74,11 +74,66 @@
           Tax controversy search does not work like neighborhood personal injury SEO. Federal IRS practice crosses state lines under Circular 230 and U.S. Tax Court admission, while state revenue disputes and local map visibility depend on state licensure and verified physical offices.
         </p>
         <div class="action-group">
-          <a class="btn-primary" href="/contact/">See what we’d build for your firm</a>
+          <a class="btn-primary" href="#hero-inquiry">See what we’d build for your firm</a>
           <a class="text-link" href="/video-content/">See how partner video supports SEO &rarr;</a>
         </div>
       </div>
 
+      
+  <div class="hero-inquiry" id="hero-inquiry">
+    <div class="excerpt-label">For law firms only (not a law firm)</div>
+    <p class="hero-inquiry-title">See what we&rsquo;d build for your firm.</p>
+    <p class="hero-inquiry-note">Share four details. Bidview reviews your firm website and replies within one business day.</p>
+    <form id="hero-firm-form" class="intake-form hero-inquiry-form js-firm-inquiry" method="post" action="/api/contact" novalidate data-form-source="seo_hero">
+      <div class="hp-trap" aria-hidden="true">
+        <label for="hero-fax_number">Leave this field blank</label>
+        <input type="text" id="hero-fax_number" name="fax_number" tabindex="-1" autocomplete="off" />
+      </div>
+      <input type="hidden" name="submissionId" id="hero-submissionId" value="" />
+      <input type="hidden" name="landingPage" id="hero-landingPage" value="/" />
+      <input type="hidden" name="utmSource" id="hero-utmSource" value="" />
+      <input type="hidden" name="utmMedium" id="hero-utmMedium" value="" />
+      <input type="hidden" name="utmCampaign" id="hero-utmCampaign" value="" />
+      <input type="hidden" name="utmTerm" id="hero-utmTerm" value="" />
+      <input type="hidden" name="utmContent" id="hero-utmContent" value="" />
+      <input type="hidden" name="contentId" id="hero-contentId" value="" />
+
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="hero-contactName">Your name &amp; role <span class="req" aria-hidden="true">*</span></label>
+          <input class="text-input" type="text" id="hero-contactName" name="contactName" required maxlength="120" autocomplete="name" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="hero-workEmail">Work email <span class="req" aria-hidden="true">*</span></label>
+          <input class="text-input" type="email" id="hero-workEmail" name="workEmail" required maxlength="254" autocomplete="email" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="hero-firmName">Law firm name <span class="req" aria-hidden="true">*</span></label>
+          <input class="text-input" type="text" id="hero-firmName" name="firmName" required maxlength="160" autocomplete="organization" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="hero-firmWebsite">Firm website <span class="req" aria-hidden="true">*</span></label>
+          <input class="text-input" type="url" id="hero-firmWebsite" name="firmWebsite" required maxlength="240" autocomplete="url" placeholder="https://" />
+        </div>
+      </div>
+
+      <div id="hero-form-status" class="form-status" role="status" aria-live="polite" hidden></div>
+
+      <div class="action-group" style="margin-top:4px;">
+        <button type="submit" class="btn-primary" id="hero-contact-submit-btn">Send Firm Inquiry</button>
+        <span class="sample-caption"><a href="/contact/">Full inquiry form</a> &middot; <a href="/privacy/">Privacy Notice</a></span>
+      </div>
+    </form>
+  </div>
+
+    </div>
+  </section>
+
+  <!-- Search measurement discipline (moved below the hero so the inquiry form sits above the fold) -->
+  <section class="band band-surface">
+    <div class="wrap">
       <aside class="editorial-excerpt" aria-label="Search measurement discipline">
         <div class="excerpt-label">How we measure search work</div>
         <p style="font-size:0.95rem;color:var(--ink);margin-bottom:12px;">
@@ -193,6 +248,10 @@
   </section>
   
   </main>
+
+  <div class="sticky-mobile-cta" data-sticky-cta>
+    <a class="btn-primary" href="#hero-inquiry">See what we’d build for your firm</a>
+  </div>
 
   <footer class="site-footer">
     <div class="wrap">

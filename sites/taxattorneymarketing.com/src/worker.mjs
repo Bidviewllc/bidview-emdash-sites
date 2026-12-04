@@ -935,6 +935,19 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
+    // Permanent trailing-slash redirect for page URLs without an extension (e.g. /about -> /about/).
+    // The static assets handler answers these with a temporary 307; search engines treat 301 as permanent.
+    if (
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      url.pathname.length > 1 &&
+      !url.pathname.endsWith('/') &&
+      !url.pathname.startsWith('/api/') &&
+      !/\.[a-z0-9]+$/i.test(url.pathname)
+    ) {
+      url.pathname = `${url.pathname}/`;
+      return Response.redirect(url.toString(), 301);
+    }
+
     // Protect preview / staging from search indexing on robots.txt
     if (!isProductionHost && url.pathname === '/robots.txt') {
       return new Response('User-agent: *\nDisallow: /\n', {

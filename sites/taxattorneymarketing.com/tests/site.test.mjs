@@ -96,9 +96,26 @@ test('unique titles, descriptions, single H1, self-referencing canonicals, and v
     const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert.ok(ldMatch, `Missing JSON-LD on ${route.pathname}`);
     const parsedLd = JSON.parse(ldMatch[1]);
-    assert.ok(Array.isArray(parsedLd) && parsedLd.length >= 2);
-    assert.equal(parsedLd[0]['@type'], 'MarketingAgency');
-    assert.equal(parsedLd[0].parentOrganization.name, 'Bidview Marketing');
+    assert.ok(Array.isArray(parsedLd) && parsedLd.length === 1, `Expected one JSON-LD @graph on ${route.pathname}`);
+    const graph = parsedLd[0]['@graph'];
+    assert.ok(Array.isArray(graph), `Missing @graph on ${route.pathname}`);
+    const org = graph.find((n) => n['@type'] === 'Organization' && n['@id'] === 'https://taxattorneymarketing.com/#organization');
+    assert.ok(org, `Missing stable Organization #organization on ${route.pathname}`);
+    assert.equal(org.parentOrganization.name, 'Bidview Marketing');
+    const forbidden = ['MarketingAgency', 'LocalBusiness', 'PostalAddress', 'AggregateRating', 'Review'];
+    for (const t of forbidden) {
+      assert.equal(ldMatch[1].includes(`"${t}"`), false, `Forbidden schema type ${t} on ${route.pathname}`);
+    }
+    assert.equal(/"(telephone|address)"\s*:/.test(ldMatch[1]), false, `telephone/address must not appear in JSON-LD on ${route.pathname}`);
+    const servicePaths = ['/video-content/', '/seo/', '/ai-visibility/', '/google-ads/', '/intake-tracking/'];
+    const serviceNodes = graph.filter((n) => n['@type'] === 'Service');
+    if (servicePaths.includes(route.pathname)) {
+      assert.equal(serviceNodes.length, 1, `Expected one Service node on ${route.pathname}`);
+      assert.equal(serviceNodes[0].provider['@id'], 'https://taxattorneymarketing.com/#organization');
+      assert.equal(serviceNodes[0].areaServed.name, 'United States');
+    } else {
+      assert.equal(serviceNodes.length, 0, `Unexpected Service node on ${route.pathname}`);
+    }
 
     // Verify no autoplay video
     assert.equal(/<video\b[^>]*autoplay/i.test(html), false, `Autoplay video prohibited on ${route.pathname}`);

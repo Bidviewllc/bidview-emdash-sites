@@ -51,7 +51,7 @@ export function renderContactPage() {
 
         <h2 id="intake-form-heading" style="font-size:1.6rem;margin-bottom:20px;">Firm inquiry</h2>
 
-        <form id="firm-contact-form" class="intake-form" method="post" action="/api/contact" novalidate>
+        <form id="firm-contact-form" class="intake-form js-firm-inquiry" method="post" action="/api/contact" novalidate>
           <div class="hp-trap" aria-hidden="true">
             <label for="fax_number">Leave this field blank</label>
             <input type="text" id="fax_number" name="fax_number" tabindex="-1" autocomplete="off" />

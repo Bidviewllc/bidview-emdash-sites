@@ -81,6 +81,60 @@ function renderGoogleHeadTags() {
   return tags.map((tag) => `\n  ${tag}`).join('');
 }
 
+// Short hero inquiry form (home and /seo/). Posts to the same /api/contact handler as the full
+// contact form. Field ids are prefixed per form so each form on a page stays unique.
+export function renderShortInquiryForm({ idPrefix = 'hero', source = 'hero' } = {}) {
+  const id = (name) => `${idPrefix}-${name}`;
+  return `
+  <div class="hero-inquiry" id="${idPrefix}-inquiry">
+    <div class="excerpt-label">For law firms only (not a law firm)</div>
+    <p class="hero-inquiry-title">See what we&rsquo;d build for your firm.</p>
+    <p class="hero-inquiry-note">Share four details. Bidview reviews your firm website and replies within one business day.</p>
+    <form id="${idPrefix}-firm-form" class="intake-form hero-inquiry-form js-firm-inquiry" method="post" action="/api/contact" novalidate data-form-source="${escapeHtml(source)}">
+      <div class="hp-trap" aria-hidden="true">
+        <label for="${id('fax_number')}">Leave this field blank</label>
+        <input type="text" id="${id('fax_number')}" name="fax_number" tabindex="-1" autocomplete="off" />
+      </div>
+      <input type="hidden" name="submissionId" id="${id('submissionId')}" value="" />
+      <input type="hidden" name="landingPage" id="${id('landingPage')}" value="/" />
+      <input type="hidden" name="utmSource" id="${id('utmSource')}" value="" />
+      <input type="hidden" name="utmMedium" id="${id('utmMedium')}" value="" />
+      <input type="hidden" name="utmCampaign" id="${id('utmCampaign')}" value="" />
+      <input type="hidden" name="utmTerm" id="${id('utmTerm')}" value="" />
+      <input type="hidden" name="utmContent" id="${id('utmContent')}" value="" />
+      <input type="hidden" name="contentId" id="${id('contentId')}" value="" />
+
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="${id('contactName')}">Your name &amp; role <span class="req" aria-hidden="true">*</span></label>
+          <input class="text-input" type="text" id="${id('contactName')}" name="contactName" required maxlength="120" autocomplete="name" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="${id('workEmail')}">Work email <span class="req" aria-hidden="true">*</span></label>
+          <input class="text-input" type="email" id="${id('workEmail')}" name="workEmail" required maxlength="254" autocomplete="email" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="${id('firmName')}">Law firm name <span class="req" aria-hidden="true">*</span></label>
+          <input class="text-input" type="text" id="${id('firmName')}" name="firmName" required maxlength="160" autocomplete="organization" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="${id('firmWebsite')}">Firm website <span class="req" aria-hidden="true">*</span></label>
+          <input class="text-input" type="url" id="${id('firmWebsite')}" name="firmWebsite" required maxlength="240" autocomplete="url" placeholder="https://" />
+        </div>
+      </div>
+
+      <div id="${id('form-status')}" class="form-status" role="status" aria-live="polite" hidden></div>
+
+      <div class="action-group" style="margin-top:4px;">
+        <button type="submit" class="btn-primary" id="${id('contact-submit-btn')}">Send Firm Inquiry</button>
+        <span class="sample-caption"><a href="/contact/">Full inquiry form</a> &middot; <a href="/privacy/">Privacy Notice</a></span>
+      </div>
+    </form>
+  </div>`;
+}
+
 export function renderLayout({
   pathname,
   title,
@@ -91,7 +145,7 @@ export function renderLayout({
 }) {
   const canonicalUrl = buildCanonicalUrl(pathname);
   const serviceItems = getServiceNavItems();
-  const baseJsonLd = buildOrganizationJsonLd(canonicalUrl, title, description);
+  const baseJsonLd = buildOrganizationJsonLd(canonicalUrl, title, description, pathname);
   const fullJsonLd = [...baseJsonLd, ...extraJsonLd];
 
   const flatNavItems = [
@@ -183,6 +237,14 @@ export function renderLayout({
   <main id="main-content">
     ${bodyHtml}
   </main>
+
+  ${
+    pathname === '/contact/'
+      ? ''
+      : `<div class="sticky-mobile-cta" data-sticky-cta>
+    <a class="btn-primary" href="${['/', '/seo/'].includes(pathname) ? '#hero-inquiry' : SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
+  </div>`
+  }
 
   <footer class="site-footer">
     <div class="wrap">

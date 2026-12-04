@@ -4,6 +4,7 @@ import {
   renderClosingCta,
   renderLayout,
   renderRelatedServices,
+  renderShortInquiryForm,
 } from '../components/layout.mjs';
 
 export function renderSeoPage() {
@@ -20,11 +21,19 @@ export function renderSeoPage() {
           Tax controversy search does not work like neighborhood personal injury SEO. Federal IRS practice crosses state lines under Circular 230 and U.S. Tax Court admission, while state revenue disputes and local map visibility depend on state licensure and verified physical offices.
         </p>
         <div class="action-group">
-          <a class="btn-primary" href="${SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
+          <a class="btn-primary" href="#hero-inquiry">${escapeHtml(SITE.primaryCtaLabel)}</a>
           <a class="text-link" href="/video-content/">See how partner video supports SEO &rarr;</a>
         </div>
       </div>
 
+      ${renderShortInquiryForm({ idPrefix: 'hero', source: 'seo_hero' })}
+
+    </div>
+  </section>
+
+  <!-- Search measurement discipline (moved below the hero so the inquiry form sits above the fold) -->
+  <section class="band band-surface">
+    <div class="wrap">
       <aside class="editorial-excerpt" aria-label="Search measurement discipline">
         <div class="excerpt-label">How we measure search work</div>
         <p style="font-size:0.95rem;color:var(--ink);margin-bottom:12px;">

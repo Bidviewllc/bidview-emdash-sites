@@ -1,6 +1,6 @@
 import { SITE } from '../config/site.mjs';
 import { getApprovedCaseStudies } from '../config/proof-staging.mjs';
-import { escapeHtml, renderClosingCta, renderLayout } from '../components/layout.mjs';
+import { escapeHtml, renderClosingCta, renderLayout, renderShortInquiryForm } from '../components/layout.mjs';
 import {
   renderApprovedCaseProofSection,
   renderHeroExcerpt,
@@ -22,11 +22,18 @@ export function renderHomePage() {
         </p>
 
         <div class="action-group">
-          <a class="btn-primary" href="${SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
+          <a class="btn-primary" href="#hero-inquiry">${escapeHtml(SITE.primaryCtaLabel)}</a>
           <a class="text-link" href="/video-content/">How attorney-led video works &rarr;</a>
         </div>
       </div>
 
+      ${renderShortInquiryForm({ idPrefix: 'hero', source: 'home_hero' })}
+    </div>
+  </section>
+
+  <!-- 1b. ILLUSTRATIVE EXCERPT (moved below the hero so the inquiry form sits above the fold) -->
+  <section class="band band-surface hero-excerpt-band" aria-label="Illustrative example of attorney judgment">
+    <div class="wrap">
       ${renderHeroExcerpt(SITE.founderVideo)}
     </div>
   </section>
