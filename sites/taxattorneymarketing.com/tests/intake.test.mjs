@@ -9,7 +9,7 @@ import worker, { DELIVERY_STATUS } from '../src/worker.mjs';
 import { createLocalWorkerEnv } from '../scripts/dev-server.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const SITE_JS_PATH = path.resolve(__dirname, '../public/assets/site.js');
+const SITE_JS_PATH = path.resolve(__dirname, '../src/scripts/site.js');
 
 function makePostRequest(
   payload,
@@ -707,4 +707,46 @@ test('cloudflare_email mode: sends once through the EMAIL binding with a stable 
   const rows = timeoutEnv.DB._sqlite.prepare('SELECT * FROM lead_submissions WHERE submission_id = ?').all(timeoutSubId);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].delivery_status, DELIVERY_STATUS.AMBIGUOUS_TIMEOUT);
+});
+
+test('worker sets long immutable cache on static assets and short cache on HTML', async () => {
+  const env = await createLocalWorkerEnv();
+  const origin = 'https://taxattorneymarketing.com';
+
+  const html = await worker.fetch(new Request(`${origin}/`), env);
+  assert.equal(html.status, 200);
+  assert.equal(html.headers.get('Cache-Control'), 'public, max-age=0, must-revalidate');
+
+  const assetsDir = path.resolve(__dirname, '../public/assets');
+  const assetFiles = (await fs.readdir(assetsDir)).filter((f) => /\.(css|js)$/.test(f));
+  assert.ok(assetFiles.length >= 2, 'Expected hashed CSS and JS in public/assets');
+  for (const file of assetFiles) {
+    const res = await worker.fetch(new Request(`${origin}/assets/${file}`), env);
+    assert.equal(res.status, 200, `Expected 200 for /assets/${file}`);
+    assert.equal(res.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');
+  }
+
+  const fontRes = await worker.fetch(new Request(`${origin}/fonts/newsreader-latin.woff2`), env);
+  assert.equal(fontRes.status, 200);
+  assert.equal(fontRes.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');
+  assert.match(fontRes.headers.get('Content-Type') || '', /font\/woff2|application\/octet-stream/);
+
+  const imageRes = await worker.fetch(new Request(`${origin}/images/cameron-libutti-portrait.webp`), env);
+  assert.equal(imageRes.status, 200);
+  assert.equal(imageRes.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');
+
+  const missing = await worker.fetch(new Request(`${origin}/fonts/does-not-exist.woff2`), env);
+  assert.equal(missing.status, 404);
+  assert.equal(missing.headers.get('Cache-Control'), 'no-store');
+
+  const sitemap = await worker.fetch(new Request(`${origin}/sitemap.xml`), env);
+  assert.equal(sitemap.status, 200);
+  assert.equal(sitemap.headers.get('Cache-Control'), 'public, max-age=300');
+});
+
+test('inquiry script queues form_start and generate_lead through the gtag stub', async () => {
+  const siteJs = await fs.readFile(SITE_JS_PATH, 'utf8');
+  assert.match(siteJs, /gtag\('event', 'form_start'/);
+  assert.match(siteJs, /gtag\('event', 'generate_lead'/);
+  assert.match(siteJs, /form\.addEventListener\('focusin', trackFormStart\)/);
 });

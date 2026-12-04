@@ -137,6 +137,22 @@
     var q = function (id) {
       return form.querySelector('#' + id) || form.querySelector('[id$="-' + id + '"]');
     };
+    var formStarted = false;
+    function trackFormStart() {
+      if (formStarted) return;
+      formStarted = true;
+      try {
+        if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+          window.gtag('event', 'form_start', {
+            form_id: form.getAttribute('data-form-source') || 'contact_form',
+          });
+        }
+      } catch (_gaStartErr) {
+        // Analytics must never block the inquiry flow.
+      }
+    }
+    form.addEventListener('focusin', trackFormStart);
+
     function makeUuid() {
       if (window.crypto && typeof window.crypto.randomUUID === 'function') {
         return window.crypto.randomUUID();
@@ -334,7 +350,6 @@
   // Sticky mobile CTA: hide it while an inquiry form (or the footer) is on screen so it never covers a form.
   var stickyCta = document.querySelector('[data-sticky-cta]');
   if (stickyCta) {
-    document.body.classList.add('has-sticky-cta');
     if ('IntersectionObserver' in window) {
       var watched = Array.prototype.slice.call(document.querySelectorAll('form.js-firm-inquiry, .site-footer'));
       var visible = new Set();

@@ -1,8 +1,10 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { SITE, buildCanonicalUrl } from '../src/config/site.mjs';
+import { setAssetUrls } from '../src/asset-urls.mjs';
 import { getApprovedCaseStudies } from '../src/config/proof-staging.mjs';
 import { renderHomePage } from '../src/pages/home.mjs';
 import { renderVideoContentPage } from '../src/pages/video-content.mjs';
@@ -20,6 +22,28 @@ import { renderResultsPage } from '../src/pages/results.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT, 'public');
+const FONTS_DIR = path.join(ROOT, 'src/fonts');
+const SITE_JS_SOURCE = path.join(ROOT, 'src/scripts/site.js');
+
+function contentHash(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex').slice(0, 10);
+}
+
+async function writeOrCheckBinary(targetPath, expectedBytes, checkMode, mismatches) {
+  if (checkMode) {
+    try {
+      const actual = await fs.readFile(targetPath);
+      if (!actual.equals(expectedBytes)) {
+        mismatches.push(path.relative(ROOT, targetPath));
+      }
+    } catch {
+      mismatches.push(path.relative(ROOT, targetPath));
+    }
+    return;
+  }
+  await fs.mkdir(path.dirname(targetPath), { recursive: true });
+  await fs.writeFile(targetPath, expectedBytes);
+}
 
 export function getRouteManifest() {
   const routes = [
@@ -119,9 +143,31 @@ async function main() {
   const mismatches = [];
   const routes = getRouteManifest();
 
-  // Copy stylesheet into public/assets/main.css
+  // Copy self-hosted fonts into public/fonts/
+  const fontFiles = (await fs.readdir(FONTS_DIR)).filter((name) => !name.startsWith('.'));
+  for (const file of fontFiles) {
+    const bytes = await fs.readFile(path.join(FONTS_DIR, file));
+    await writeOrCheckBinary(path.join(PUBLIC_DIR, 'fonts', file), bytes, checkMode, mismatches);
+  }
+
+  // Hash CSS and JS so the worker can serve them with a long immutable cache.
   const cssSource = await fs.readFile(path.join(ROOT, 'src/styles/main.css'), 'utf8');
-  await writeOrCheckFile(path.join(PUBLIC_DIR, 'assets/main.css'), cssSource, checkMode, mismatches);
+  const jsSource = await fs.readFile(SITE_JS_SOURCE, 'utf8');
+  const cssName = `main.${contentHash(cssSource)}.css`;
+  const jsName = `site.${contentHash(jsSource)}.js`;
+  await writeOrCheckFile(path.join(PUBLIC_DIR, 'assets', cssName), cssSource, checkMode, mismatches);
+  await writeOrCheckFile(path.join(PUBLIC_DIR, 'assets', jsName), jsSource, checkMode, mismatches);
+  setAssetUrls({ css: `/assets/${cssName}`, js: `/assets/${jsName}` });
+
+  if (!checkMode) {
+    const assetsDir = path.join(PUBLIC_DIR, 'assets');
+    const keep = new Set([cssName, jsName]);
+    for (const file of await fs.readdir(assetsDir)) {
+      if (/^(main|site)(?:\.[a-f0-9]+)?\.(css|js)$/.test(file) && !keep.has(file)) {
+        await fs.unlink(path.join(assetsDir, file));
+      }
+    }
+  }
 
   // Render every route
   for (const route of routes) {

@@ -126,12 +126,26 @@ test('all internal links and homepage #offer anchor resolve cleanly', async () =
   const routes = getRouteManifest();
   const validPaths = new Set(routes.map((r) => r.pathname));
   validPaths.add('/favicon.svg');
-  validPaths.add('/assets/main.css');
-  validPaths.add('/assets/site.js');
   validPaths.add('/sitemap.xml');
   validPaths.add('/robots.txt');
   validPaths.add('/llms.txt');
   validPaths.add('/api/contact');
+
+  async function addPublicFiles(relDir, urlPrefix) {
+    const dir = path.join(PUBLIC_DIR, relDir);
+    let entries = [];
+    try {
+      entries = await fs.readdir(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.isFile()) validPaths.add(`${urlPrefix}/${entry.name}`);
+    }
+  }
+  await addPublicFiles('assets', '/assets');
+  await addPublicFiles('fonts', '/fonts');
+  await addPublicFiles('images', '/images');
 
   const homeHtml = await fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
   assert.match(homeHtml, /id="offer"/, 'Homepage must expose #offer section');
@@ -237,5 +251,41 @@ test('staged Michael Raff case study never leaks before approval, and renders cl
     assert.equal(resultsHtml.includes('\u2014'), false, 'Rendered /results/ must contain zero em dashes');
   } finally {
     SITE.features.resultsApproved = prevFlag;
+  }
+});
+
+test('pages self-host fonts, preload the LCP families, and defer gtag', async () => {
+  const routes = getRouteManifest();
+  const homeHtml = await fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+  const cssHref = homeHtml.match(/<link rel="stylesheet" href="([^"]+)"/);
+  assert.ok(cssHref, 'Missing stylesheet href');
+  assert.match(cssHref[1], /^\/assets\/main\.[a-f0-9]{10}\.css$/);
+  const jsSrc = homeHtml.match(/<script src="([^"]+)" defer><\/script>/);
+  assert.ok(jsSrc, 'Missing deferred site.js');
+  assert.match(jsSrc[1], /^\/assets\/site\.[a-f0-9]{10}\.js$/);
+  await fs.stat(path.join(PUBLIC_DIR, cssHref[1].slice(1)));
+  await fs.stat(path.join(PUBLIC_DIR, jsSrc[1].slice(1)));
+
+  const css = await fs.readFile(path.join(PUBLIC_DIR, cssHref[1].slice(1)), 'utf8');
+  assert.match(css, /font-display:\s*swap/);
+  assert.match(css, /url\('\/fonts\/newsreader-latin\.woff2'\)/);
+  assert.match(css, /url\('\/fonts\/plus-jakarta-sans-latin\.woff2'\)/);
+  assert.match(css, /url\('\/fonts\/jetbrains-mono-latin\.woff2'\)/);
+  assert.match(css, /body:has\(\.sticky-mobile-cta\)/);
+
+  for (const file of ['newsreader-latin.woff2', 'plus-jakarta-sans-latin.woff2', 'jetbrains-mono-latin.woff2']) {
+    const stat = await fs.stat(path.join(PUBLIC_DIR, 'fonts', file));
+    assert.ok(stat.size > 1000, `Expected font ${file} to be present`);
+  }
+
+  for (const route of routes) {
+    const html = await fs.readFile(path.join(PUBLIC_DIR, route.outFile), 'utf8');
+    assert.equal(html.includes('fonts.googleapis.com'), false, `Google Fonts CSS still referenced on ${route.pathname}`);
+    assert.equal(html.includes('fonts.gstatic.com'), false, `fonts.gstatic still referenced on ${route.pathname}`);
+    assert.match(html, /rel="preload" href="\/fonts\/newsreader-latin\.woff2"/);
+    assert.match(html, /rel="preload" href="\/fonts\/plus-jakarta-sans-latin\.woff2"/);
+    assert.match(html, /requestIdleCallback/);
+    assert.match(html, /pointerdown/);
+    assert.match(html, /function load\(\)\{if\(loaded\)return;loaded=true;/);
   }
 });
