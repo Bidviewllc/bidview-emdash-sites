@@ -57,6 +57,11 @@ const organizationSchema = {
     postalCode: '60045',
     addressCountry: 'US',
   },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: 42.2531133,
+    longitude: -87.8404724,
+  },
   openingHoursSpecification: [
     { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday'], opens: '07:30', closes: '18:00' },
     { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Friday', opens: '07:30', closes: '16:30' },
@@ -70,7 +75,7 @@ const organizationSchema = {
 };
 const schemaList = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 const allSchemas = [organizationSchema, ...schemaList];
-// Only the 13 approved routes receive breadcrumbs; the three held pages stay excluded.
+// Breadcrumbs are listed for canonical interior pages.
 // Labels match each page's rendered H1, including punctuation and trademark symbols.
 const breadcrumbPath = `${Astro.url.pathname.replace(/\/+$/, '')}/`;
 const breadcrumbName = (breadcrumbLabels as Record<string, string>)[breadcrumbPath];
