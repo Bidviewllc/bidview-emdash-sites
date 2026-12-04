@@ -18,6 +18,8 @@ import { renderPrivacyPage } from '../src/pages/privacy.mjs';
 import { renderTermsPage } from '../src/pages/terms.mjs';
 import { renderNotFoundPage } from '../src/pages/not-found.mjs';
 import { renderResultsPage } from '../src/pages/results.mjs';
+import { renderResourcesIndexPage } from '../src/pages/resources.mjs';
+import { renderSeoGuidePage } from '../src/pages/resources-seo-guide.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -53,6 +55,8 @@ export function getRouteManifest() {
     { pathname: '/google-ads/', outFile: 'google-ads/index.html', render: renderGoogleAdsPage, indexable: true, priority: '0.8' },
     { pathname: '/ai-visibility/', outFile: 'ai-visibility/index.html', render: renderAiVisibilityPage, indexable: true, priority: '0.9' },
     { pathname: '/intake-tracking/', outFile: 'intake-tracking/index.html', render: renderIntakeTrackingPage, indexable: true, priority: '0.8' },
+    { pathname: '/resources/', outFile: 'resources/index.html', render: renderResourcesIndexPage, indexable: true, priority: '0.6' },
+    { pathname: '/resources/seo-for-tax-attorneys/', outFile: 'resources/seo-for-tax-attorneys/index.html', render: renderSeoGuidePage, indexable: true, priority: '0.7' },
     { pathname: '/about/', outFile: 'about/index.html', render: renderAboutPage, indexable: true, priority: '0.7' },
     { pathname: '/contact/', outFile: 'contact/index.html', render: renderContactPage, indexable: true, priority: '0.8' },
     { pathname: '/privacy/', outFile: 'privacy/index.html', render: renderPrivacyPage, indexable: true, priority: '0.3' },
@@ -116,6 +120,8 @@ function buildLlmsTxt() {
 - [AI Visibility for Tax Attorneys](${SITE.canonicalOrigin}/ai-visibility/): Multi-run fixed prompt testing across ChatGPT, Google AI Mode, and Perplexity, citation and credential accuracy checks, and entity remediation.
 - [Google Ads for Tax Attorneys](${SITE.canonicalOrigin}/google-ads/): Optional scoped paid search matching ads and video-backed landing pages to high-stakes disputes while screening out DIY tax relief queries.
 - [Intake & Consultation Tracking](${SITE.canonicalOrigin}/intake-tracking/): Deduplicated tracking from inquiry to owner-qualified tax dispute, booked consultation, held consultation, and retained client, with unknown sources separated honestly.
+- [Resources](${SITE.canonicalOrigin}/resources/): Practical guides for partners and marketing leaders at independent U.S. tax law firms.
+- [SEO for Tax Attorneys: A Practical Guide](${SITE.canonicalOrigin}/resources/seo-for-tax-attorneys/): Step-by-step guide for controversy firms: choosing priority matters, mapping service pages, credentials, local versus national visibility, review rules, and measuring qualified consultations.
 - [About the Bidview Team](${SITE.canonicalOrigin}/about/): Engineering roots, editorial review governance, and senior account accountability.
 - [Contact Bidview](${SITE.canonicalOrigin}/contact/): B2B inquiry form for law firms seeking marketing services.
 `;

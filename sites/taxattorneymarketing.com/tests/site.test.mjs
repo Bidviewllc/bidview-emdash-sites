@@ -289,3 +289,24 @@ test('pages self-host fonts, preload the LCP families, and defer gtag', async ()
     assert.match(html, /function load\(\)\{if\(loaded\)return;loaded=true;/);
   }
 });
+
+test('resources guide has Article and FAQPage JSON-LD and is cross-linked from /seo/', async () => {
+  const guideHtml = await fs.readFile(path.join(PUBLIC_DIR, 'resources/seo-for-tax-attorneys/index.html'), 'utf8');
+  const seoHtml = await fs.readFile(path.join(PUBLIC_DIR, 'seo/index.html'), 'utf8');
+
+  const ldMatch = guideHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch, 'Missing JSON-LD on the SEO guide');
+  const graph = JSON.parse(ldMatch[1])[0]['@graph'];
+  const article = graph.find((n) => n['@type'] === 'Article');
+  assert.ok(article, 'Missing Article node on the SEO guide');
+  assert.equal(article.publisher['@id'], 'https://taxattorneymarketing.com/#organization');
+  assert.equal(article.author['@id'], 'https://taxattorneymarketing.com/#organization');
+  const faq = graph.find((n) => n['@type'] === 'FAQPage');
+  assert.ok(faq, 'Missing FAQPage node on the SEO guide');
+  assert.equal(faq.mainEntity.length, 5);
+  assert.equal(faq.mainEntity.every((q) => q['@type'] === 'Question' && q.acceptedAnswer && q.acceptedAnswer.text), true);
+
+  assert.match(seoHtml, /href="\/resources\/seo-for-tax-attorneys\//);
+  assert.match(guideHtml, /href="\/seo\//);
+  assert.match(guideHtml, /href="\/resources\//);
+});

@@ -99,6 +99,24 @@ export function renderSeoPage() {
     </div>
   </section>
 
+  <!-- Practical guide (resources) -->
+  <section class="band band-surface" aria-labelledby="seo-guide-heading">
+    <div class="wrap split-7-5">
+      <div>
+        <div class="kicker">Practical guide</div>
+        <h2 id="seo-guide-heading">Doing the SEO work yourself? Start with the guide.</h2>
+        <p class="prose-note">
+          Our <a href="/resources/seo-for-tax-attorneys/">practical guide to SEO for tax attorneys</a> walks through the steps in order: choosing the matters to pursue, mapping one service page to each, showing verifiable credentials, deciding between local and national visibility, reviewing claims, and measuring qualified consultations. It includes a checklist and a page-type comparison you can use on your own site.
+        </p>
+      </div>
+      <div>
+        <div class="action-group" style="margin-top:6px;">
+          <a class="text-link" href="/resources/seo-for-tax-attorneys/">Read the practical SEO guide &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   ${renderRelatedServices('/seo/')}
 
   ${renderClosingCta({
