@@ -27,6 +27,17 @@ const DEFAULT_SEND_LEASE_MS = 15_000;
 const DEFAULT_AMBIGUOUS_COOLDOWN_MS = 3_000;
 const MAX_CLOUDFLARE_EMAIL_ATTEMPTS = 3;
 
+
+const LONG_CACHE_ASSET = /\.(?:css|js|mjs|woff2|woff|ttf|otf|webp|png|jpe?g|gif|svg|ico)$/i;
+const SHORT_CACHE_TEXT = new Set(['/sitemap.xml', '/robots.txt', '/llms.txt']);
+
+export function cacheControlForPath(pathname, status) {
+  if (status !== 200 && status !== 304) return 'no-store';
+  if (LONG_CACHE_ASSET.test(pathname)) return 'public, max-age=31536000, immutable';
+  if (SHORT_CACHE_TEXT.has(pathname)) return 'public, max-age=300';
+  return 'public, max-age=0, must-revalidate';
+}
+
 export const DELIVERY_STATUS = Object.freeze({
   SUPPRESSED_SPAM: 'suppressed_spam',
   SAVED_PENDING: 'saved_pending',
@@ -976,6 +987,7 @@ export default {
     }
     headers.set('X-Content-Type-Options', 'nosniff');
     headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    headers.set('Cache-Control', cacheControlForPath(url.pathname, assetResponse.status));
 
     return new Response(assetResponse.body, {
       status: assetResponse.status,

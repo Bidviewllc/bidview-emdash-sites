@@ -4,6 +4,7 @@ import {
   buildOrganizationJsonLd,
   getServiceNavItems,
 } from '../config/site.mjs';
+import { assetUrls } from '../asset-urls.mjs';
 
 export function escapeHtml(str) {
   return String(str)
@@ -75,7 +76,7 @@ function renderGoogleHeadTags() {
   }
   if (SITE.features.productionAnalytics && /^G-[A-Z0-9]+$/.test(ga4MeasurementId)) {
     tags.push(
-      `<script>(function(){if(location.hostname!=='${SITE.canonicalHost}')return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${ga4MeasurementId}';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};window.gtag('js',new Date());window.gtag('config','${ga4MeasurementId}');})();</script>`
+      `<script>(function(){if(location.hostname!=='${SITE.canonicalHost}')return;var loaded=false,id='${ga4MeasurementId}';window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};window.gtag('js',new Date());window.gtag('config',id);function load(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);}['pointerdown','keydown','touchstart','scroll'].forEach(function(e){window.addEventListener(e,load,{once:true,passive:true});});if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else setTimeout(load,4000);})();</script>`
     );
   }
   return tags.map((tag) => `\n  ${tag}`).join('');
@@ -199,10 +200,9 @@ export function renderLayout({
   <meta name="twitter:title" content="${escapeHtml(title)}" />
   <meta name="twitter:description" content="${escapeHtml(description)}" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/main.css" />
+  <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="${escapeHtml(assetUrls.css)}" />
   <script type="application/ld+json">${JSON.stringify(fullJsonLd)}</script>${renderGoogleHeadTags()}
 </head>
 <body>
@@ -296,7 +296,7 @@ export function renderLayout({
     </div>
   </footer>
 
-  <script src="/assets/site.js" defer></script>
+  <script src="${escapeHtml(assetUrls.js)}" defer></script>
 </body>
 </html>`;
 }
