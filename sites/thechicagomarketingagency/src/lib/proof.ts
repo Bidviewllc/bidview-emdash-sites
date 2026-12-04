@@ -56,11 +56,15 @@ const AGENCY_RESULT_SENTENCE =
 
 export function scrubAgencyResultClaims(text: string | undefined | null): string {
 	if (!text) return "";
+	const leading = text.match(/^\s*/)?.[0] ?? "";
+	const trailing = text.match(/\s*$/)?.[0] ?? "";
 	const parts = text.split(/(?<=[.!?])\s+/);
 	const kept = parts.map((s) => s.trim()).filter((s) => s && !AGENCY_RESULT_SENTENCE.test(s));
 	if (kept.length === 0) return "";
 	if (kept.length === parts.length && AGENCY_RESULT_SENTENCE.test(text)) return "";
-	return kept.join(" ");
+	const core = kept.join(" ");
+	if (kept.length === parts.filter((s) => s.trim()).length) return `${leading}${core}${trailing}`;
+	return core;
 }
 
 export function scrubContentTree<T>(value: T): T {

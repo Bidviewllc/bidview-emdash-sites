@@ -1,6 +1,7 @@
 ---
 import { EmDashHead } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
+import { ORG_ID, SITE, organizationNode } from "../lib/areaServed";
 import { trackingIds } from "../lib/leads";
 import { AUDIT_PROMISE } from "../lib/offer";
 import WhatNext from "../components/WhatNext.astro";
@@ -104,33 +105,20 @@ const pageCtx = createPublicPageContext({
 				</script>
 			</>
 		)}
-		<script type="application/ld+json" set:html={JSON.stringify([
-			{
-				"@context": "https://schema.org",
-				"@type": "Organization",
-				"name": "The Chicago Marketing Agency",
-				"url": "https://thechicagomarketingagency.com",
-				"logo": "https://thechicagomarketingagency.com/logo.png",
-				"email": "hello@thechicagomarketingagency.com",
-				"description": "Digital marketing for Chicago and the suburbs."
-			},
-			{
-				"@context": "https://schema.org",
-				"@type": "Service",
-				"name": "Digital marketing for Chicago and the suburbs",
-				"serviceType": "Digital marketing",
-				"url": "https://thechicagomarketingagency.com",
-				"provider": {
-					"@type": "Organization",
-					"name": "The Chicago Marketing Agency",
-					"url": "https://thechicagomarketingagency.com"
+		<script type="application/ld+json" set:html={JSON.stringify({
+			"@context": "https://schema.org",
+			"@graph": [
+				organizationNode(),
+				{
+					"@type": "Service",
+					"@id": `${SITE}/#digital-marketing`,
+					"name": "Digital marketing for Chicago and the suburbs",
+					"serviceType": "Digital marketing",
+					"url": `${SITE}/`,
+					"provider": { "@id": ORG_ID },
 				},
-				"areaServed": [
-					{ "@type": "City", "name": "Chicago", "addressRegion": "IL", "addressCountry": "US" },
-					{ "@type": "AdministrativeArea", "name": "Chicago metropolitan area", "addressRegion": "IL", "addressCountry": "US" }
-				]
-			}
-		])} />
+			],
+		})} />
 		{geoNeighborhood && (
 			<>
 				<meta name="geo.region" content="US-IL" />
