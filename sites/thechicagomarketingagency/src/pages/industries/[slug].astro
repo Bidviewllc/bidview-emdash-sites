@@ -24,6 +24,8 @@ const industries: Record<string, {
 	whyUs: string[];
 	blogSlug?: string;
 	blogLabel?: string;
+	studySlug?: string;
+	studyLabel?: string;
 	schemaType: string;
 	faqs: { q: string; a: string }[];
 }> = {
@@ -50,6 +52,8 @@ const industries: Record<string, {
 		],
 		blogSlug: "seo-for-chicago-dentists",
 		blogLabel: "SEO guide for Chicago dentists",
+		studySlug: "dentists-chicago-google-maps-2026",
+		studyLabel: "Dentists in Chicago on Google Maps: a dated snapshot of the top 3 results (original data, Dec 2026)",
 		schemaType: "Dentist",
 		faqs: [
 			{ q: "How long does it take to rank on Google for dental searches in Chicago?", a: "Citywide terms such as 'dentist Chicago' are slower than neighborhood terms. Google Business Profile work is usually the faster lever. We won't put a number of days on it until we've looked at the practice." },
@@ -82,6 +86,8 @@ const industries: Record<string, {
 		],
 		blogSlug: "local-seo-chicago-restaurants",
 		blogLabel: "restaurant local SEO playbook",
+		studySlug: "dentists-chicago-google-maps-2026",
+		studyLabel: "Chicago restaurants and dentists on Google Maps: a dated snapshot of the top 3 results (original data, Dec 2026)",
 		schemaType: "FoodEstablishment",
 		faqs: [
 			{ q: "How do you help restaurants rank higher on Google Maps in Chicago?", a: "We optimize your Google Business Profile with accurate categories, complete menu information, high-quality photos, and a consistent review generation strategy. We also build local citations across restaurant directories like Yelp, TripAdvisor, and OpenTable to strengthen your local SEO signals." },
@@ -480,6 +486,11 @@ const siteUrl = "https://thechicagomarketingagency.com";
 				{industry.blogSlug && (
 					<p class="ind-guide-link">
 						Want a deep dive? Read our complete <a href={`/blog/${industry.blogSlug}/`}>{industry.blogLabel} →</a>
+					</p>
+				)}
+				{industry.studySlug && (
+					<p class="ind-guide-link">
+						Original data: <a href={`/blog/${industry.studySlug}/`}>{industry.studyLabel} →</a>
 					</p>
 				)}
 			</div>
