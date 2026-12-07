@@ -3,6 +3,7 @@ import {
   renderClosingCta,
   renderLayout,
   renderRelatedServices,
+  renderServiceBreadcrumb,
 } from '../components/layout.mjs';
 import { renderVideoStoryboard } from '../components/exhibits.mjs';
 
@@ -11,6 +12,7 @@ export function renderVideoContentPage() {
   <section class="interior-hero" aria-labelledby="video-h1">
     <div class="wrap split-7-5">
       <div>
+        ${renderServiceBreadcrumb('/video-content/')}
         <div class="kicker">Flagship service</div>
         <h1 id="video-h1">Video marketing for tax attorneys.</h1>
         <p class="hero-lead">

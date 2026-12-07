@@ -4,6 +4,7 @@ import {
   renderClosingCta,
   renderLayout,
   renderRelatedServices,
+  renderServiceBreadcrumb,
   renderShortInquiryForm,
 } from '../components/layout.mjs';
 
@@ -12,6 +13,7 @@ export function renderSeoPage() {
   <section class="interior-hero" aria-labelledby="seo-h1">
     <div class="wrap split-7-5">
       <div>
+        ${renderServiceBreadcrumb('/seo/')}
         <div class="kicker">Traditional &amp; local search</div>
         <h1 id="seo-h1">SEO for tax attorneys.</h1>
         <p class="hero-lead">

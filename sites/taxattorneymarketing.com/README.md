@@ -8,7 +8,7 @@ Standalone B2B acquisition website operated by **Bidview Marketing** (`https://b
 - **Pre-rendered HTML + Modular ESM Compiler (`scripts/build.mjs`):** Zero third-party build bloat; compiles all routes, `sitemap.xml`, `robots.txt`, and `llms.txt` from centralized config (`src/config/site.mjs`) and copy governance (`CONTENT.md`).
 - **Cloudflare Workers + D1 Lead Persistence (`src/worker.mjs` + `migrations/0001_lead_submissions.sql` + `migrations/0002_delivery_state.sql`):**
   - Enforces `X-Robots-Tag: noindex, nofollow` and `Disallow: /` on `robots.txt` whenever served on a preview host (`*.workers.dev` or `localhost`) or when `ENVIRONMENT !== "production"`.
-  - Redirects `www.taxattorneymarketing.com` to `https://taxattorneymarketing.com` (`301`).
+  - Redirects `www.taxattorneymarketing.com` to `https://taxattorneymarketing.com`, and any `http://` request on the apex or www host to the matching `https://` URL (`301` for GET and HEAD, `308` for other methods). Host, scheme, and trailing-slash fixes are one redirect, so they do not chain.
   - Validates `POST /api/contact` on the server, blocks accidental taxpayer SSNs/EINs (`422`) before persistence, separates honeypot-flagged spam (`202`), keeps one inquiry row per `submissionId` in D1 (`lead_submissions`), separates row persistence from provider notification acceptance (`saved_pending` -> `sending` lease -> `accepted` / `failed_retryable` / `ambiguous_timeout`), recovers failed notifications from the stored inquiry on retry, and prevents duplicate sends across overlapping retries.
   - Sends the inquiry notification through the Cloudflare Email Routing `EMAIL` binding (`CONTACT_DELIVERY_MODE = "cloudflare_email"`). The binding has no idempotency key, so a send that ends without a confirmed outcome is replayed up to 3 total sends, all with the same `Message-ID`. Resend stays in the Worker as an optional transport (`CONTACT_DELIVERY_MODE = "resend"` plus `RESEND_API_KEY` and `CONTACT_FROM_EMAIL`); production does not use it.
 
@@ -22,6 +22,9 @@ Standalone B2B acquisition website operated by **Bidview Marketing** (`https://b
 | `/google-ads/` | Optional scoped paid search & negative-keyword screening | Yes |
 | `/ai-visibility/` | AI visibility, AEO & ChatGPT prompt benchmark + sample report | Yes |
 | `/intake-tracking/` | Five-stage inquiry-to-consultation reconciliation & deduplication | Yes |
+| `/resources/` | Practical guides for tax law firm marketing | Yes |
+| `/resources/seo-for-tax-attorneys/` | Practical SEO guide for tax controversy firms | Yes |
+| `/resources/how-to-get-tax-resolution-clients/` | How to get tax resolution clients: bought leads, CPA referrals, SEO, and Google Ads | Yes |
 | `/about/` | Bidview engineering roots, senior delivery accountability, partner sign-off | Yes |
 | `/contact/` | B2B firm inquiry form with taxpayer PII shield & idempotent retry | Yes |
 | `/privacy/` | Privacy Notice identifying Bidview Marketing as operator | Yes |

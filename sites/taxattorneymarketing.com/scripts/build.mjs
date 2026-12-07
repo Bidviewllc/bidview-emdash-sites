@@ -20,6 +20,7 @@ import { renderNotFoundPage } from '../src/pages/not-found.mjs';
 import { renderResultsPage } from '../src/pages/results.mjs';
 import { renderResourcesIndexPage } from '../src/pages/resources.mjs';
 import { renderSeoGuidePage } from '../src/pages/resources-seo-guide.mjs';
+import { renderTaxResolutionGuidePage } from '../src/pages/resources-tax-resolution-clients.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -57,6 +58,7 @@ export function getRouteManifest() {
     { pathname: '/intake-tracking/', outFile: 'intake-tracking/index.html', render: renderIntakeTrackingPage, indexable: true, priority: '0.8' },
     { pathname: '/resources/', outFile: 'resources/index.html', render: renderResourcesIndexPage, indexable: true, priority: '0.6' },
     { pathname: '/resources/seo-for-tax-attorneys/', outFile: 'resources/seo-for-tax-attorneys/index.html', render: renderSeoGuidePage, indexable: true, priority: '0.7' },
+    { pathname: '/resources/how-to-get-tax-resolution-clients/', outFile: 'resources/how-to-get-tax-resolution-clients/index.html', render: renderTaxResolutionGuidePage, indexable: true, priority: '0.7' },
     { pathname: '/about/', outFile: 'about/index.html', render: renderAboutPage, indexable: true, priority: '0.7' },
     { pathname: '/contact/', outFile: 'contact/index.html', render: renderContactPage, indexable: true, priority: '0.8' },
     { pathname: '/privacy/', outFile: 'privacy/index.html', render: renderPrivacyPage, indexable: true, priority: '0.3' },
@@ -122,6 +124,7 @@ function buildLlmsTxt() {
 - [Intake & Consultation Tracking](${SITE.canonicalOrigin}/intake-tracking/): Deduplicated tracking from inquiry to owner-qualified tax dispute, booked consultation, held consultation, and retained client, with unknown sources separated honestly.
 - [Resources](${SITE.canonicalOrigin}/resources/): Practical guides for partners and marketing leaders at independent U.S. tax law firms.
 - [SEO for Tax Attorneys: A Practical Guide](${SITE.canonicalOrigin}/resources/seo-for-tax-attorneys/): Step-by-step guide for controversy firms: choosing priority matters, mapping service pages, credentials, local versus national visibility, review rules, and measuring qualified consultations.
+- [How to Get Tax Resolution Clients](${SITE.canonicalOrigin}/resources/how-to-get-tax-resolution-clients/): Steps for tax attorneys, enrolled agents, and CPAs comparing bought leads, CPA referrals, SEO, and Google Ads, with cited vendor prices and a CPA referral checklist.
 - [About the Bidview Team](${SITE.canonicalOrigin}/about/): Engineering roots, editorial review governance, and senior account accountability.
 - [Contact Bidview](${SITE.canonicalOrigin}/contact/): B2B inquiry form for law firms seeking marketing services.
 `;

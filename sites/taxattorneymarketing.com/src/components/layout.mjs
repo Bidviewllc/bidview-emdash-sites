@@ -1,5 +1,6 @@
 import {
   SITE,
+  SERVICE_PAGES,
   buildCanonicalUrl,
   buildOrganizationJsonLd,
   getServiceNavItems,
@@ -83,7 +84,12 @@ function renderGoogleHeadTags() {
 }
 
 // Pages whose hero carries the short inquiry form; the sticky mobile CTA jumps to that form instead of /contact/.
-const FORM_ABOVE_FOLD_PATHS = ['/', '/seo/', '/resources/seo-for-tax-attorneys/'];
+const FORM_ABOVE_FOLD_PATHS = [
+  '/',
+  '/seo/',
+  '/resources/seo-for-tax-attorneys/',
+  '/resources/how-to-get-tax-resolution-clients/',
+];
 
 // Short hero inquiry form (home and /seo/). Posts to the same /api/contact handler as the full
 // contact form. Field ids are prefixed per form so each form on a page stays unique.
@@ -139,6 +145,17 @@ export function renderShortInquiryForm({ idPrefix = 'hero', source = 'hero' } = 
   </div>`;
 }
 
+export function renderServiceBreadcrumb(pathname) {
+  const service = SERVICE_PAGES[pathname];
+  if (!service) return '';
+  return `<nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-current="page">${escapeHtml(service.breadcrumbLabel)}</li>
+          </ol>
+        </nav>`;
+}
+
 export function renderLayout({
   pathname,
   title,
@@ -151,12 +168,21 @@ export function renderLayout({
 }) {
   const canonicalUrl = buildCanonicalUrl(pathname);
   const serviceItems = getServiceNavItems();
-  const baseJsonLd = buildOrganizationJsonLd(canonicalUrl, title, description, pathname);
-  // graphNodes are extra schema.org nodes (Article, FAQPage, CollectionPage) merged into the single sitewide @graph.
+  const fullJsonLd = buildOrganizationJsonLd(canonicalUrl, title, description, pathname);
+  // graphNodes are extra schema.org nodes (Article, FAQPage, CollectionPage, BreadcrumbList)
+  // merged into the single sitewide @graph object. The script is one object, not an array.
   if (graphNodes.length > 0) {
-    baseJsonLd[0]['@graph'].push(...graphNodes);
+    fullJsonLd['@graph'].push(...graphNodes);
   }
-  const fullJsonLd = [...baseJsonLd, ...extraJsonLd];
+  for (const extra of extraJsonLd) {
+    if (!extra || typeof extra !== 'object') continue;
+    if (Array.isArray(extra['@graph'])) {
+      fullJsonLd['@graph'].push(...extra['@graph']);
+    } else {
+      const { '@context': _context, ...node } = extra;
+      fullJsonLd['@graph'].push(node);
+    }
+  }
 
   const flatNavItems = [
     { href: '/video-content/', label: 'Video Content' },
