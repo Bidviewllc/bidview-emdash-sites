@@ -8,6 +8,7 @@ import { SITE, buildCanonicalUrl } from '../src/config/site.mjs';
 import { STAGED_CASE_STUDIES } from '../src/config/proof-staging.mjs';
 import { renderResultsPage } from '../src/pages/results.mjs';
 import { getRouteManifest } from '../scripts/build.mjs';
+import { GUIDE_FAQS as RESOLUTION_FAQS } from '../src/pages/resources-tax-resolution-clients.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -96,9 +97,13 @@ test('unique titles, descriptions, single H1, self-referencing canonicals, and v
     const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert.ok(ldMatch, `Missing JSON-LD on ${route.pathname}`);
     const parsedLd = JSON.parse(ldMatch[1]);
-    assert.ok(Array.isArray(parsedLd) && parsedLd.length === 1, `Expected one JSON-LD @graph on ${route.pathname}`);
-    const graph = parsedLd[0]['@graph'];
+    assert.equal(Array.isArray(parsedLd), false, `JSON-LD must be one object, not an array, on ${route.pathname}`);
+    assert.equal(parsedLd['@context'], 'https://schema.org', `Missing @context on ${route.pathname}`);
+    const graph = parsedLd['@graph'];
     assert.ok(Array.isArray(graph), `Missing @graph on ${route.pathname}`);
+    for (const type of ['Organization', 'WebSite', 'WebPage']) {
+      assert.ok(graph.some((n) => n['@type'] === type), `Missing ${type} on ${route.pathname}`);
+    }
     const org = graph.find((n) => n['@type'] === 'Organization' && n['@id'] === 'https://taxattorneymarketing.com/#organization');
     assert.ok(org, `Missing stable Organization #organization on ${route.pathname}`);
     assert.equal(org.parentOrganization.name, 'Bidview Marketing');
@@ -113,6 +118,15 @@ test('unique titles, descriptions, single H1, self-referencing canonicals, and v
       assert.equal(serviceNodes.length, 1, `Expected one Service node on ${route.pathname}`);
       assert.equal(serviceNodes[0].provider['@id'], 'https://taxattorneymarketing.com/#organization');
       assert.equal(serviceNodes[0].areaServed.name, 'United States');
+      const crumbs = graph.filter((n) => n['@type'] === 'BreadcrumbList');
+      assert.equal(crumbs.length, 1, `Expected one BreadcrumbList on ${route.pathname}`);
+      assert.deepEqual(
+        crumbs[0].itemListElement.map((item) => item.name),
+        ['Home', crumbs[0].itemListElement[1].name]
+      );
+      assert.equal(crumbs[0].itemListElement[0].item, 'https://taxattorneymarketing.com/');
+      assert.equal(crumbs[0].itemListElement[1].item, buildCanonicalUrl(route.pathname));
+      assert.match(html, new RegExp(`<nav class="breadcrumb"[\\s\\S]*aria-current="page">${crumbs[0].itemListElement[1].name}</li>`));
     } else {
       assert.equal(serviceNodes.length, 0, `Unexpected Service node on ${route.pathname}`);
     }
@@ -296,7 +310,7 @@ test('resources guide has Article and FAQPage JSON-LD and is cross-linked from /
 
   const ldMatch = guideHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(ldMatch, 'Missing JSON-LD on the SEO guide');
-  const graph = JSON.parse(ldMatch[1])[0]['@graph'];
+  const graph = JSON.parse(ldMatch[1])['@graph'];
   const article = graph.find((n) => n['@type'] === 'Article');
   assert.ok(article, 'Missing Article node on the SEO guide');
   assert.equal(article.publisher['@id'], 'https://taxattorneymarketing.com/#organization');
@@ -309,4 +323,44 @@ test('resources guide has Article and FAQPage JSON-LD and is cross-linked from /
   assert.match(seoHtml, /href="\/resources\/seo-for-tax-attorneys\//);
   assert.match(guideHtml, /href="\/seo\//);
   assert.match(guideHtml, /href="\/resources\//);
+});
+
+function wordCount(text) {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+test('tax resolution client guide is published, sourced, and linked', async () => {
+  const guidePath = 'resources/how-to-get-tax-resolution-clients/index.html';
+  const guideHtml = await fs.readFile(path.join(PUBLIC_DIR, guidePath), 'utf8');
+  const homeHtml = await fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+  const resourcesHtml = await fs.readFile(path.join(PUBLIC_DIR, 'resources/index.html'), 'utf8');
+  const sitemap = await fs.readFile(path.join(PUBLIC_DIR, 'sitemap.xml'), 'utf8');
+  const llms = await fs.readFile(path.join(PUBLIC_DIR, 'llms.txt'), 'utf8');
+
+  assert.match(homeHtml, /href="\/resources\/how-to-get-tax-resolution-clients\//);
+  assert.match(resourcesHtml, /href="\/resources\/how-to-get-tax-resolution-clients\//);
+  assert.match(sitemap, /https:\/\/taxattorneymarketing\.com\/resources\/how-to-get-tax-resolution-clients\//);
+  assert.match(llms, /\/resources\/how-to-get-tax-resolution-clients\//);
+  assert.equal(guideHtml.includes('$35 to $150'), false, 'Unverified $35 to $150 range must not be published');
+  assert.match(guideHtml, /https:\/\/taxreliefleadsco\.com\/pricing/);
+  assert.match(guideHtml, /https:\/\/leadscompany\.com\/leads\/tax-relief/);
+  assert.match(guideHtml, /December 7, 2026/);
+
+  const ldMatch = guideHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch, 'Missing JSON-LD on the tax resolution guide');
+  const graph = JSON.parse(ldMatch[1])['@graph'];
+  assert.ok(graph.find((n) => n['@type'] === 'Article'), 'Missing Article node');
+  const faq = graph.find((n) => n['@type'] === 'FAQPage');
+  assert.ok(faq, 'Missing FAQPage node');
+  assert.equal(faq.mainEntity.length, RESOLUTION_FAQS.length);
+  assert.ok(graph.find((n) => n['@type'] === 'BreadcrumbList'), 'Missing BreadcrumbList');
+  assert.equal(graph.filter((n) => n['@type'] === 'Service').length, 0);
+
+  assert.equal(RESOLUTION_FAQS.length, 5);
+  for (const item of RESOLUTION_FAQS) {
+    assert.ok(wordCount(item.a) < 50, `FAQ answer is ${wordCount(item.a)} words: ${item.q}`);
+    assert.match(guideHtml, new RegExp(item.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    const schemaAnswer = faq.mainEntity.find((q) => q.name === item.q);
+    assert.equal(schemaAnswer.acceptedAnswer.text, item.a);
+  }
 });

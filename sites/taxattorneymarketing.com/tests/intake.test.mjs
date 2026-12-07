@@ -5,7 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-import worker, { DELIVERY_STATUS } from '../src/worker.mjs';
+import worker, { DELIVERY_STATUS, canonicalRedirect } from '../src/worker.mjs';
 import { createLocalWorkerEnv } from '../scripts/dev-server.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -183,6 +183,56 @@ test('preview hosts emit X-Robots-Tag noindex and Disallow robots.txt; productio
   const prodHome = await worker.fetch(new Request('https://taxattorneymarketing.com/'), prodEnv);
   assert.equal(prodHome.status, 200);
   assert.equal(prodHome.headers.get('X-Robots-Tag'), null);
+});
+
+test('production http requests redirect once to the matching https URL', async () => {
+  const env = await createLocalWorkerEnv();
+  const prodEnv = { ...env, ENVIRONMENT: 'production' };
+
+  const cases = [
+    ['http://taxattorneymarketing.com/', 'https://taxattorneymarketing.com/'],
+    ['http://taxattorneymarketing.com/seo', 'https://taxattorneymarketing.com/seo/'],
+    ['http://taxattorneymarketing.com/seo/', 'https://taxattorneymarketing.com/seo/'],
+    ['http://www.taxattorneymarketing.com/seo', 'https://taxattorneymarketing.com/seo/'],
+    ['https://www.taxattorneymarketing.com/seo', 'https://taxattorneymarketing.com/seo/'],
+    ['https://www.taxattorneymarketing.com/', 'https://taxattorneymarketing.com/'],
+    ['https://taxattorneymarketing.com/seo', 'https://taxattorneymarketing.com/seo/'],
+    ['http://taxattorneymarketing.com/seo?utm=1', 'https://taxattorneymarketing.com/seo/?utm=1'],
+    ['http://taxattorneymarketing.com/sitemap.xml', 'https://taxattorneymarketing.com/sitemap.xml'],
+  ];
+
+  for (const [from, to] of cases) {
+    const res = await worker.fetch(new Request(from), prodEnv);
+    assert.equal(res.status, 301, from);
+    assert.equal(res.headers.get('Location'), to, from);
+    const follow = await worker.fetch(new Request(to), prodEnv);
+    assert.equal(follow.status, 200, `follow-up of ${from} must not redirect again`);
+    assert.equal(canonicalRedirect(new Request(to), 'taxattorneymarketing.com'), null);
+  }
+
+  const hiddenHttp = await worker.fetch(
+    new Request('https://taxattorneymarketing.com/', {
+      headers: { 'CF-Visitor': '{"scheme":"http"}' },
+    }),
+    prodEnv
+  );
+  assert.equal(hiddenHttp.status, 301);
+  assert.equal(hiddenHttp.headers.get('Location'), 'https://taxattorneymarketing.com/');
+
+  const previewHttp = await worker.fetch(new Request('http://taxattorneymarketing.workers.dev/'), env);
+  assert.equal(previewHttp.status, 200);
+  assert.equal(previewHttp.headers.get('Location'), null);
+
+  const localHttp = await worker.fetch(new Request('http://127.0.0.1:4388/'), env);
+  assert.equal(localHttp.status, 200);
+  assert.equal(localHttp.headers.get('Location'), null);
+
+  const post = await worker.fetch(
+    new Request('http://taxattorneymarketing.com/api/contact', { method: 'POST' }),
+    prodEnv
+  );
+  assert.equal(post.status, 308);
+  assert.equal(post.headers.get('Location'), 'https://taxattorneymarketing.com/api/contact');
 });
 
 test('valid submission persists to SQLite/D1 and retry after success never sends again', async () => {

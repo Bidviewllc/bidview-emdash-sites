@@ -1,6 +1,8 @@
 // Cloudflare Worker for Tax Attorney Marketing by Bidview (taxattorneymarketing.com)
 // Responsibilities:
-// 1. Canonical host redirect (www -> apex) on production host.
+// 1. Canonical redirect on the production host: http -> https, www -> apex, and
+//    extensionless page paths -> trailing slash, collapsed into one redirect so
+//    those rules do not chain. Preview hosts keep their own host and scheme.
 // 2. Preview indexing shield: sets X-Robots-Tag: noindex, nofollow and serves Disallow: / robots.txt on any preview hostname.
 // 3. Server-validated B2B intake at POST /api/contact:
 //    - Rejects accidental taxpayer SSNs/EINs before persistence
@@ -30,6 +32,65 @@ const MAX_CLOUDFLARE_EMAIL_ATTEMPTS = 3;
 
 const LONG_CACHE_ASSET = /\.(?:css|js|mjs|woff2|woff|ttf|otf|webp|png|jpe?g|gif|svg|ico)$/i;
 const SHORT_CACHE_TEXT = new Set(['/sitemap.xml', '/robots.txt', '/llms.txt']);
+
+function needsTrailingSlash(pathname, method) {
+  return (
+    (method === 'GET' || method === 'HEAD') &&
+    pathname.length > 1 &&
+    !pathname.endsWith('/') &&
+    !pathname.startsWith('/api/') &&
+    !/\.[a-z0-9]+$/i.test(pathname)
+  );
+}
+
+// Live checks on this zone showed http://taxattorneymarketing.com/ returning 200
+// and the slash redirect preserving http in Location, so request.url still carries
+// the visitor scheme. CF-Visitor is also honored: some edge paths rewrite request.url
+// to https while the browser connection was http. CF-Visitor reflects that connection,
+// so the follow-up request after this redirect is https and does not loop.
+function visitorScheme(request) {
+  const raw = request.headers.get('CF-Visitor');
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && (parsed.scheme === 'http' || parsed.scheme === 'https')) return parsed.scheme;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function canonicalRedirect(request, canonicalHost = 'taxattorneymarketing.com') {
+  const url = new URL(request.url);
+  const host = url.hostname.toLowerCase();
+  const apex = String(canonicalHost || 'taxattorneymarketing.com').toLowerCase();
+  const onSiteHost = host === apex || host === `www.${apex}`;
+
+  if (!onSiteHost) {
+    if (!needsTrailingSlash(url.pathname, request.method)) return null;
+    const next = new URL(url.toString());
+    next.pathname = `${next.pathname}/`;
+    return { location: next.toString(), status: 301 };
+  }
+
+  const target = new URL(url.toString());
+  target.protocol = 'https:';
+  target.hostname = apex;
+  target.port = '';
+  if (needsTrailingSlash(target.pathname, request.method)) {
+    target.pathname = `${target.pathname}/`;
+  }
+
+  const schemeIsHttp = url.protocol === 'http:' || visitorScheme(request) === 'http';
+  const pathChanged = target.pathname !== url.pathname;
+  const hostChanged = host !== apex;
+  if (!schemeIsHttp && !pathChanged && !hostChanged) return null;
+
+  // 301 for page navigations. 308 for other methods so a POST body is not dropped
+  // the way browsers drop it when following a 301.
+  const status = request.method === 'GET' || request.method === 'HEAD' ? 301 : 308;
+  return { location: target.toString(), status };
+}
 
 export function cacheControlForPath(pathname, status) {
   if (status !== 200 && status !== 304) return 'no-store';
@@ -939,24 +1000,11 @@ export default {
     const requestHost = url.hostname.toLowerCase();
     const isProductionHost = requestHost === canonicalHost && env.ENVIRONMENT === 'production';
 
-    // Redirect www.<canonicalHost> -> https://<canonicalHost>
-    if (requestHost === `www.${canonicalHost}`) {
-      url.hostname = canonicalHost;
-      url.protocol = 'https:';
-      return Response.redirect(url.toString(), 301);
-    }
-
-    // Permanent trailing-slash redirect for page URLs without an extension (e.g. /about -> /about/).
-    // The static assets handler answers these with a temporary 307; search engines treat 301 as permanent.
-    if (
-      (request.method === 'GET' || request.method === 'HEAD') &&
-      url.pathname.length > 1 &&
-      !url.pathname.endsWith('/') &&
-      !url.pathname.startsWith('/api/') &&
-      !/\.[a-z0-9]+$/i.test(url.pathname)
-    ) {
-      url.pathname = `${url.pathname}/`;
-      return Response.redirect(url.toString(), 301);
+    // One hop to the canonical URL: https, apex host, and a trailing slash on page paths.
+    // Doing these separately would chain (http /seo -> https /seo -> https /seo/).
+    const redirect = canonicalRedirect(request, canonicalHost);
+    if (redirect) {
+      return Response.redirect(redirect.location, redirect.status);
     }
 
     // Protect preview / staging from search indexing on robots.txt

@@ -4,6 +4,7 @@ import {
   renderClosingCta,
   renderLayout,
   renderRelatedServices,
+  renderServiceBreadcrumb,
 } from '../components/layout.mjs';
 import { renderScorecardTable } from '../components/exhibits.mjs';
 
@@ -12,6 +13,7 @@ export function renderIntakeTrackingPage() {
   <section class="interior-hero" aria-labelledby="intake-h1">
     <div class="wrap split-7-5">
       <div>
+        ${renderServiceBreadcrumb('/intake-tracking/')}
         <div class="kicker">Consultation attribution</div>
         <h1 id="intake-h1">Intake and consultation tracking for tax law firms.</h1>
         <p class="hero-lead">

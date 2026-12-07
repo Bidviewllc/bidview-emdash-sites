@@ -3,6 +3,7 @@ import {
   renderClosingCta,
   renderLayout,
   renderRelatedServices,
+  renderServiceBreadcrumb,
 } from '../components/layout.mjs';
 import { renderAiVisibilitySampleTable } from '../components/exhibits.mjs';
 
@@ -11,6 +12,7 @@ export function renderAiVisibilityPage() {
   <section class="interior-hero" aria-labelledby="ai-h1">
     <div class="wrap split-7-5">
       <div>
+        ${renderServiceBreadcrumb('/ai-visibility/')}
         <div class="kicker">AI visibility, AEO &amp; ChatGPT visibility</div>
         <h1 id="ai-h1">AI visibility for tax attorneys.</h1>
         <p class="hero-lead">

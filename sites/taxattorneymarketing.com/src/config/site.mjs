@@ -157,22 +157,27 @@ export const SERVICE_PAGES = {
   '/video-content/': {
     name: 'Video Marketing for Tax Attorneys',
     serviceType: 'Attorney-led video marketing',
+    breadcrumbLabel: 'Video Content',
   },
   '/seo/': {
     name: 'SEO for Tax Attorneys and Tax Law Firms',
     serviceType: 'Search engine optimization',
+    breadcrumbLabel: 'SEO',
   },
   '/ai-visibility/': {
     name: 'AI Visibility for Tax Attorneys',
     serviceType: 'AI search visibility and answer engine optimization',
+    breadcrumbLabel: 'AI Visibility',
   },
   '/google-ads/': {
     name: 'Google Ads for Tax Attorneys',
     serviceType: 'Paid search advertising management',
+    breadcrumbLabel: 'Google Ads',
   },
   '/intake-tracking/': {
     name: 'Intake and Consultation Tracking for Tax Law Firms',
     serviceType: 'Marketing intake and consultation tracking',
+    breadcrumbLabel: 'Intake Tracking',
   },
 };
 
@@ -240,7 +245,15 @@ export function buildOrganizationJsonLd(pageUrl, pageTitle, pageDescription, pat
       provider: { '@id': ORG_ID },
       areaServed: US_AREA,
     });
+    graph.push({
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.canonicalOrigin}/` },
+        { '@type': 'ListItem', position: 2, name: service.breadcrumbLabel, item: pageUrl },
+      ],
+    });
   }
 
-  return [{ '@context': 'https://schema.org', '@graph': graph }];
+  return { '@context': 'https://schema.org', '@graph': graph };
 }

@@ -4,6 +4,7 @@ import {
   renderClosingCta,
   renderLayout,
   renderRelatedServices,
+  renderServiceBreadcrumb,
 } from '../components/layout.mjs';
 
 export function renderGoogleAdsPage() {
@@ -11,6 +12,7 @@ export function renderGoogleAdsPage() {
   <section class="interior-hero" aria-labelledby="ads-h1">
     <div class="wrap split-7-5">
       <div>
+        ${renderServiceBreadcrumb('/google-ads/')}
         <div class="kicker">Optional scoped paid search</div>
         <h1 id="ads-h1">Google Ads for tax attorneys.</h1>
         <p class="hero-lead">

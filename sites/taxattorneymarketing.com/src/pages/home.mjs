@@ -214,8 +214,30 @@ export function renderHomePage() {
   <!-- OPTIONAL GATED CASE PROOF -->
   ${SITE.features.resultsApproved ? renderApprovedCaseProofSection(getApprovedCaseStudies()) : ''}
 
+  <!-- 5b. RESOURCES -->
+  <section class="band band-surface" aria-labelledby="guides-heading">
+    <div class="wrap">
+      <div class="kicker">Resources</div>
+      <h2 id="guides-heading">Guides you can use with or without Bidview.</h2>
+      <ul class="ruled-list">
+        <li class="ruled-row">
+          <h3 class="row-title"><a href="/resources/how-to-get-tax-resolution-clients/">How to get tax resolution clients&nbsp;&rarr;</a></h3>
+          <p class="row-body">
+            Steps, a CPA referral checklist, and a comparison of bought leads, CPA referrals, SEO, and Google Ads. Vendor prices are cited and dated. Bidview is not a lead seller.
+          </p>
+        </li>
+        <li class="ruled-row">
+          <h3 class="row-title"><a href="/resources/seo-for-tax-attorneys/">SEO for tax attorneys: a practical guide&nbsp;&rarr;</a></h3>
+          <p class="row-body">
+            Eight steps for controversy firms: priority matters, one page per matter, verifiable credentials, and measurement by held consultations.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
   <!-- 6. FIT & CLOSE -->
-  <section class="band band-surface" aria-labelledby="fit-heading">
+  <section class="band" aria-labelledby="fit-heading">
     <div class="wrap">
       <h2 id="fit-heading">Who this fits, and when to pass.</h2>
       <div class="passage-pair" style="margin-top:24px;">

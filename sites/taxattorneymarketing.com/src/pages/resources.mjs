@@ -6,6 +6,14 @@ export const RESOURCES_PATH = '/resources/';
 // Guides published under /resources/. Add new guides here; the index, and nothing else, lists them.
 export const RESOURCE_GUIDES = [
   {
+    href: '/resources/how-to-get-tax-resolution-clients/',
+    kicker: 'Practical guide',
+    title: 'How to get tax resolution clients',
+    summary:
+      'Steps for tax attorneys, enrolled agents, and CPAs: name the matters you will take, set a callback rule, use a CPA referral checklist, and compare bought leads, referrals, SEO, and Google Ads. Lead prices are one seller’s posted card, dated and cited.',
+    updated: 'December 7, 2026',
+  },
+  {
     href: '/resources/seo-for-tax-attorneys/',
     kicker: 'Practical guide',
     title: 'SEO for tax attorneys: a practical guide',
@@ -65,7 +73,7 @@ export function renderResourcesIndexPage() {
     pathname: RESOURCES_PATH,
     title: 'Resources: Guides for Tax Law Firm Marketing | Tax Attorney Marketing by Bidview',
     description:
-      'Practical, sourced marketing guides for partners and marketing leaders at independent U.S. tax controversy and tax law firms, starting with SEO for tax attorneys.',
+      'Practical, sourced marketing guides for partners and marketing leaders at independent U.S. tax controversy and tax law firms, including SEO and tax resolution clients.',
     bodyHtml,
     graphNodes: [
       {
