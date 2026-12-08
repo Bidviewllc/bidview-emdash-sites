@@ -1,0 +1,16 @@
+# Grant C. Meyer Homes (`sites/gcm-homes/`)
+
+Hybrid EmDash + Astro luxury real estate site (Incline Village / Lake Tahoe) on Cloudflare Workers with Trestle MLS replication into D1.
+
+## Cloudflare & Secrets
+- Worker: `gcm-homes-emdash` (Cameron's CF account `239e9d015c7a3a39cdc2e9400312f553`), D1 `gcm-homes-db` (`614044b7-3e0c-41ee-ac78-7805cbab6d99`), R2 `gcm-homes-media`.
+- Contact leads: `LEAD_TO=TeamMeyer@cbselectre.com` (BCC `local@bidviewmarketing.com`), Worker secret `RESEND_API_KEY`.
+- GitHub Actions sync secrets: `GCM_TRESTLE_CLIENT_ID`, `GCM_TRESTLE_CLIENT_SECRET`, `GCM_CF_API_TOKEN`.
+
+## Production Gotchas (Do Not Re-Learn)
+- **Trestle WAF blocks Cloudflare egress IPs:** Imperva 403s Cloudflare Workers pre-auth at Trestle's OAuth endpoint. NEVER move MLS sync to a Cloudflare Cron Trigger. Sync runs via [.github/workflows/gcm-homes-trestle-sync.yml](../../.github/workflows/gcm-homes-trestle-sync.yml) (`0 */2 * * *`, serialized via `concurrency`) executing `trestle-test/cf-worker/sync/sync.mjs`. Never log MLS payloads in public Actions logs.
+- **One-page-per-home & dual mirror copy:** `ec_listings` is keyed by parcel (`p-<parcel>`), preserving Grant's owner columns and `show_grant` across relists; `property_slugs` drives 301s. `trestle-test/cf-worker/sync/sync.mjs` (`mirrorEmdashHomes()`) duplicates `emdash/seed/lib/homes.mjs` (`mirrorHomes()`) because Actions sparse-checkouts only `trestle-test` — **always update both**. Mirror failures are caught as `(non-fatal):` and emit Actions `::warning::` annotations — check workflow summaries, not just exit status.
+- **EmDash 1.x upgrade & irreversible D1 migrations:** All custom DB writers must emit UTC ISO timestamps with ms (migration `079_datetime_normalization`). Never set a site timezone in admin before running 1.x migrations. `seed/push-collections.mjs` uses `_seeded_at` + `ON CONFLICT DO UPDATE` (never `INSERT OR REPLACE`, which cascades-deletes `_emdash_fields`). Always capture `npx wrangler d1 time-travel info gcm-homes-db` before migrations — rollback requires BOTH `wrangler rollback` AND `wrangler d1 time-travel restore`.
+- **Seeding & Astro/Cloudflare bindings:** Redeploying does NOT re-seed `emdash/seed/seed.json` (`needsSetup` gate). Push schema/content updates via `cd emdash && node --env-file=.env seed/push-collections.mjs`. Access D1 via `import { env } from "cloudflare:workers"` (`Astro.locals.runtime.env` was removed in Astro 6). Install with `npm install --ignore-scripts --legacy-peer-deps`.
+- **Edge cache & dev server traps (`emdash/src/worker.ts`):** `caches.default` caches anonymous HTML (`s-maxage=300`) and runs in `astro dev` too; bump `CACHE_VERSION` to invalidate or bypass with `Cookie: emdash-session=x`. Never run `astro build` while `astro dev` is running (`node_modules/.vite` corruption — stop dev server first).
+- **Trestle production feed quirks:** Both Trestle credential slots are used (`trestle_...20260709064338` owner unconfirmed — never reset/delete without asking). Derive category from `PropertyType` BEFORE `PropertySubType` (Land parcels report `SingleFamilyResidence`). `SubdivisionName` is null; `WaterfrontYN` is `true`/`null` only; keep `ResourceRecordKey in (...)` media batches <= 50. Reference: [TRESTLE-FIELD-AVAILABILITY.md](TRESTLE-FIELD-AVAILABILITY.md).
