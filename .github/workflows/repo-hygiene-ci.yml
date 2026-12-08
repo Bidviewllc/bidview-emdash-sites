@@ -1,0 +1,27 @@
+name: Repo Hygiene CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  repo-hygiene:
+    name: Repo Hygiene Lint & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run repo hygiene linter
+        run: node scripts/lint-repo-hygiene.mjs
+
+      - name: Run repo hygiene unit tests
+        run: node --test scripts/lint-repo-hygiene.test.mjs

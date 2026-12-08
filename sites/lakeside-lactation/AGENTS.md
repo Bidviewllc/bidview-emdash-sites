@@ -1,38 +1,15 @@
-This is an EmDash site -- a CMS built on Astro with a full admin UI.
+# Lakeside Lactation (`sites/lakeside-lactation/`)
 
-## Commands
+Live Astro + EmDash site (`lakeside-lactation.com` and `www.lakeside-lactation.com`, Libertyville, IL) on Cameron's Cloudflare account (`239e9d015c7a3a39cdc2e9400312f553`).
 
-```bash
-npx emdash dev        # Start dev server (runs migrations, seeds, generates types)
-npx emdash types      # Regenerate TypeScript types from schema
-npx emdash seed seed/seed.json --validate  # Validate seed file
-```
+## Cloudflare Resources & Deploy
+- Worker: `lakeside-lactation` (`wrangler.jsonc`), D1 `lakeside-lactation-db` (`c26964c5-8804-4f65-8595-a99ab845d844`), R2 `lakeside-lactation-media`, shared KV `SESSION` (`028dfa4da881449cb1fcfb8ae46b6e2e`).
+- Deploy: `npm run build` then `npm run deploy` (after merging to `main` and bumping `CACHE_VERSION` in `src/worker.ts`). If Wrangler prints `fetch failed` after `Uploaded`, retry once.
 
-The admin UI is at `http://localhost:4321/_emdash/admin`.
-
-## Key Files
-
-| File                     | Purpose                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| `astro.config.mjs`       | Astro config with `emdash()` integration, database, and storage                  |
-| `src/live.config.ts`     | EmDash loader registration (boilerplate -- don't modify)                         |
-| `seed/seed.json`         | Schema definition + demo content (collections, fields, taxonomies, menus, widgets) |
-| `emdash-env.d.ts`      | Generated types for collections (auto-regenerated on dev server start)             |
-| `src/layouts/Base.astro` | Base layout with EmDash wiring (menus, search, page contributions)               |
-| `src/pages/`             | Astro pages -- all server-rendered                                                 |
-
-## Skills
-
-Agent skills are in `.agents/skills/`. Load them when working on specific tasks:
-
-- **building-emdash-site** -- Querying content, rendering Portable Text, schema design, seed files, site features (menus, widgets, search, SEO, comments, bylines). Start here.
-- **creating-plugins** -- Building EmDash plugins with hooks, storage, admin UI, API routes, and Portable Text block types.
-- **emdash-cli** -- CLI commands for content management, seeding, type generation, and visual editing flow.
-
-## Rules
-
-- All content pages must be server-rendered (`output: "server"`). No `getStaticPaths()` for CMS content.
-- Image fields are objects (`{ src, alt }`), not strings. Use `<Image image={...} />` from `"emdash/ui"`.
-- `entry.id` is the slug (for URLs). `entry.data.id` is the database ULID (for API calls like `getEntryTerms`).
-- Always call `Astro.cache.set(cacheHint)` on pages that query content.
-- Taxonomy names in queries must match the seed's `"name"` field exactly (e.g., `"category"` not `"categories"`).
+## Production Gotchas (Do Not Re-Learn)
+- **Elementor ID scoping (CRITICAL):** CSS in `public/v3-css/` / `combined.css` scopes to `.page-1122 .el.el-XXXXXXXX`. Every dynamic Astro component rendering CMS data (`Services`, `Testimonials`, `FAQ`) MUST preserve the exact `el-XXXXXXXX` class and `data-id` attributes or per-element typography/colors fall back to broken defaults.
+- **Component twin trap:** Check `src/pages/index.astro` imports before editing section files:
+  - `Services.astro` is what renders; sibling `Services.html` is NOT rendered (editing it is a no-op).
+  - `Testimonials.astro` imports `Testimonials.html?raw`, injects `<style id="loop-701">`, and swaps only the swiper slides — preserve the outer wrapper-close depth so `.page-1122` does not collapse before Services.
+- **Local `.wrangler/state/` route override:** EmDash D1 pages can override filesystem routes in local dev. If edits do not appear locally, stop dev, delete `.wrangler/state/`, and restart.
+- **Clean URLs & third-party wiring:** Footer/legal links MUST use clean absolute paths (`/privacy-policy/`, `/terms-of-service/`, `mailto:lauren@lakeside-lactation.com`, `#about`/`#services`/`#faq`), never legacy `*/index.html` or `cdn-cgi/l/email-protection` paths (Workers returns 404). Keep GTM (`GTM-TWJJQRHW`), GA4 (`GT-5MRPRLX3`), and IntakeQ booking modal (`popup%3Aopen` intercept) intact.
