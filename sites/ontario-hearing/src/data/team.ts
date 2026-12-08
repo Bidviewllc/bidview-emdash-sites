@@ -99,7 +99,7 @@ Our office makes it a point of ensuring that we spend sufficient time with our p
         { name: "Fellow, American Academy of Audiology (FAAA)", category: "Fellowship" },
       ],
     },
-    metaTitle: "Elizabeth Orlando, Au.D | Ontario Hearing Center, Rochester NY",
+    metaTitle: "Dr. Elizabeth Orlando, Au.D. | Ontario Hearing Center",
     metaDescription:
       "Elizabeth Orlando, Au.D. is an audiologist providing hearing aids, hearing tests, and other audiology services in Rochester, NY.",
     bio: `**_Elizabeth Orlando, Au.D. is an audiologist providing hearing aids, hearing tests, and other audiology services in Rochester, NY._**
