@@ -9,6 +9,16 @@ export const prerender = true;
 
 const SITE = "https://ontariohearing.com";
 
+// Utility and legal pages marked `noindex` in src/pages/[...slug].astro must not appear in sitemap.xml.
+const NOINDEX_SLUGS = new Set([
+  "disclaimer",
+  "privacy-policy",
+  "terms-conditions",
+  "sitemap",
+  "thank-you",
+  "thank-you-for-contacting-us",
+]);
+
 type Page = {
   slug: string;
   url_path: string;
@@ -40,7 +50,9 @@ const changefreq = (type: string, slug: string) => {
 const lastmods = new Map<string, string>(Object.entries(lastmodData as Record<string, string>));
 
 export const GET: APIRoute = async () => {
-  const urls = (pagesData as Page[]).map(p => {
+  const urls = (pagesData as Page[])
+    .filter(p => !NOINDEX_SLUGS.has(p.slug))
+    .map(p => {
     const loc = SITE + p.url_path;
     return `  <url>
     <loc>${loc}</loc>

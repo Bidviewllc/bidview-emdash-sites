@@ -29,6 +29,47 @@ const personSchema = {
   url: profileUrl,
   worksFor: { "@id": `${site}/#organization` },
   ...(profile ? {
+    telephone: "+1-585-442-4180",
+    priceRange: "$$",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "2210 Monroe Avenue",
+      addressLocality: "Rochester",
+      addressRegion: "NY",
+      postalCode: "14618",
+      addressCountry: "US",
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: 43.122282,
+      longitude: -77.559438,
+    },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday"],
+        opens: "08:00",
+        closes: "12:00",
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday"],
+        opens: "13:00",
+        closes: "17:00",
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: "Friday",
+        opens: "09:00",
+        closes: "12:00",
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: "Friday",
+        opens: "13:00",
+        closes: "16:00",
+      },
+    ],
     alumniOf: profile.schools.map((name) => ({ "@type": "CollegeOrUniversity", name })),
     hasCredential: profile.awards.map(({ name, category }) => ({
       "@type": "EducationalOccupationalCredential",

@@ -52,7 +52,7 @@ const initials = (name: string) => name.trim().slice(0, 1).toUpperCase() || 'G';
       {reviews.map((review, index) => (
         <article class="review-card" data-review-card hidden={index >= 10}>
           <header>
-            {review.profileImageUrl ? <img src={review.profileImageUrl} alt="" loading="lazy" referrerpolicy="no-referrer" /> : <span class="avatar-initial" aria-hidden="true">{initials(review.authorName)}</span>}
+            {review.profileImageUrl ? <img src={review.profileImageUrl} alt={review.authorName} loading="lazy" referrerpolicy="no-referrer" /> : <span class="avatar-initial" aria-hidden="true">{initials(review.authorName)}</span>}
             <div class="review-person"><h3>{review.authorName}</h3><p>{formatDate(review.timestamp) || review.relativeTime}</p></div><span class="source-mark" aria-label="Google review">G</span>
           </header>
           <div class="stars" aria-label={`${review.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, star) => <span class:list={['star', { empty: star >= Math.round(review.rating) }]} aria-hidden="true">★</span>)}</div>

@@ -3,14 +3,16 @@ import Interior from '../layouts/Interior.astro';
 
 const SITE = 'https://duethearing.com';
 const description = "DUET Method® Training & Certification: a comprehensive hearing and brain health framework for clinicians, integrating biologic assessment, auditory neuroscience, vestibular function, cognitive wellness, and ear-to-brain rehabilitation.";
+// Google Course List rich results require Course.description <= 60 characters and Organization provider.
+const courseDescription = 'Clinician training in DUET Method® ear-to-brain care.';
 
 const courseSchema = {
   '@context': 'https://schema.org',
   '@type': 'Course',
   name: 'DUET Method® Training & Certification',
-  description,
+  description: courseDescription,
   provider: {
-    '@type': ['MedicalBusiness', 'MedicalOrganization'],
+    '@type': 'Organization',
     '@id': `${SITE}/#organization`,
     name: 'Duet Hearing',
   },
@@ -81,7 +83,7 @@ const allSchemas = [courseSchema, businessService];
         <div class="side-cta-body">
           <h3>Schedule your first visit</h3>
           <p>Begin with a one-on-one consult to discuss your hearing health goals.</p>
-          <a class="btn-schedule" href="#">
+          <a class="btn-schedule" href="#contact">
             <span class="btn-schedule-text">Schedule</span>
             <span class="btn-arrow" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">

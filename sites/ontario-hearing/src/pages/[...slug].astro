@@ -348,6 +348,9 @@ const extraSchemas: any[] = [];
 if (resolvedType === "blog") {
   const authorName = blogByline?.author?.trim();
   const organizationName = "Ontario Hearing Center";
+  const absArticleImage = heroImage
+    ? (heroImage.startsWith("http://") || heroImage.startsWith("https://") ? heroImage : new URL(heroImage, SITE).href)
+    : `${SITE}/assets/og-image.webp`;
   const author = authorName && authorName.toLowerCase() !== organizationName.toLowerCase()
     ? { "@type": "Person", "name": authorName }
     : { "@type": "Organization", "@id": `${SITE}/#organization`, "name": organizationName, "url": SITE };
@@ -357,7 +360,7 @@ if (resolvedType === "blog") {
     "@id": `${pageUrl}#article`,
     "headline": cleanTitle,
     "description": metaDescription,
-    "image": heroImage || undefined,
+    "image": absArticleImage,
     "datePublished": blogByline?.date ? new Date(blogByline.date).toISOString() : undefined,
     "dateModified": updatedIso ? new Date(updatedIso + "T12:00:00Z").toISOString() : undefined,
     "author": author,
@@ -367,6 +370,10 @@ if (resolvedType === "blog") {
     "inLanguage": "en-US",
   });
 }
+
+const absHeroImage = heroImage
+  ? (heroImage.startsWith("http://") || heroImage.startsWith("https://") ? heroImage : new URL(heroImage, SITE).href)
+  : `${SITE}/assets/og-image.webp`;
 
 // Reusable areaServed + service-location blocks (per technical SEO audit)
 const AREA_SERVED = ["Rochester", "Brighton", "Pittsford", "Fairport", "Greece"].map(n => ({ "@type": "City", name: n }));
@@ -378,26 +385,8 @@ const SERVICE_LOCATION = {
 
 if (resolvedType === "brand") {
   const brandName = d.brand_name || (BRAND_LOGOS[fallback.slug]?.alt) || cleanTitle.replace(/\s*Hearing Aids.*/i, "").trim();
-  // Product schema (with brand + offer) — per audit
-  extraSchemas.push({
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": cleanTitle,
-    "description": metaDescription,
-    "url": pageUrl,
-    ...(heroImage ? { image: heroImage } : {}),
-    "brand": { "@type": "Brand", name: brandName },
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "USD",
-      "price": "0",
-      "availability": "https://schema.org/InStock",
-      "itemCondition": "https://schema.org/NewCondition",
-      "seller": { "@id": `${SITE}/#organization` },
-      "url": pageUrl,
-    },
-  });
-  // Service schema (hearing-aid fitting) — per audit
+  // Service schema for prescription hearing-aid fittings (not an e-commerce Product with $0 Offer,
+  // which triggered Google Product Merchant Listings errors on all 10 brand pages).
   extraSchemas.push({
     "@context": "https://schema.org",
     "@type": "Service",
@@ -405,7 +394,8 @@ if (resolvedType === "brand") {
     "name": `${brandName} Hearing Aid Fitting in Rochester, NY`,
     "description": `Ontario Hearing Center are an authorized provider of ${brandName} hearing aids in Rochester, NY. Our doctoral-level audiologists provide professional fittings, follow-up care, and ongoing support for all ${brandName} hearing aid models.`,
     "url": pageUrl,
-    ...(heroImage ? { image: heroImage } : {}),
+    "image": absHeroImage,
+    "brand": { "@type": "Brand", name: brandName },
     "serviceType": "Hearing Aid Fitting",
     "category": "Audiology",
     "provider": { "@id": `${SITE}/#organization` },
@@ -424,7 +414,7 @@ if (resolvedType === "brand") {
     "name": cleanTitle,
     "description": metaDescription,
     "url": pageUrl,
-    ...(heroImage ? { image: heroImage } : {}),
+    "image": absHeroImage,
     "category": "Audiology",
     "provider": { "@id": `${SITE}/#organization` },
     "areaServed": AREA_SERVED,

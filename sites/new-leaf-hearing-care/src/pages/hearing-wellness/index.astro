@@ -20,6 +20,7 @@ const logoSrc = '/assets/new-leaf-hearing-care-logo.webp';
   gtag("js", new Date());
   gtag("config", measurementId);
 </script>
+<script is:inline src="/assets/lead-tracking.js" defer></script>
 <style is:global>
 :root{--green-dark:#2D6A35;--green-mid:#5DB83A;--green-light:#8DC63F;--purple-dark:#3D1A6B;--purple-mid:#5B2D8E;--purple-light:#7B52AB;--black:#0A0A0F;--off-white:#F7F5F0;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -367,6 +368,7 @@ async function submitForm() {
     });
     if (!resp.ok) throw new Error('Server error '+resp.status);
     var data = await resp.json();
+    try { window.bvGtag && window.bvGtag('event', 'form_submit', { form_id: 'hearing-wellness', form_name: 'Hearing Wellness Assessment' }); } catch {}
     renderReport(fn, ln, data);
     loading.classList.remove('active');
     closeModal();

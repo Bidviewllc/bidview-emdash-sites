@@ -7,7 +7,7 @@ import emdash from "emdash/astro";
 export default defineConfig({
   output: "server",
   adapter: cloudflare(),
-  site: "https://ontario-hearing.cameron-239.workers.dev",
+  site: "https://ontariohearing.com",
   devToolbar: { enabled: false },
   integrations: [
     react(),
