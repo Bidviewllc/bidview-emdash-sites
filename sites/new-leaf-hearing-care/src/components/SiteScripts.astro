@@ -1,43 +1,6 @@
 <script is:inline>
 
       (() => {
-        const preloader = document.querySelector(".page-preloader");
-        if (!preloader) return;
-
-        const waitForImage = (image) => {
-          if (!image || image.complete) return Promise.resolve();
-
-          return new Promise((resolve) => {
-            image.addEventListener("load", resolve, { once: true });
-            image.addEventListener("error", resolve, { once: true });
-          });
-        };
-
-        const hidePreloader = () => {
-          preloader.classList.add("is-hidden");
-          window.setTimeout(() => {
-            preloader.remove();
-          }, 450);
-        };
-
-        const waitForHeroImage = async () => {
-          const heroImage = document.querySelector('.hero-section img[fetchpriority="high"], .hero-section img[loading="eager"], .internal-hero-section img[loading="eager"]');
-          await Promise.race([
-            waitForImage(heroImage),
-            new Promise((resolve) => window.setTimeout(resolve, 1200))
-          ]);
-          hidePreloader();
-        };
-
-        const minimumVisible = new Promise((resolve) => window.setTimeout(resolve, 450));
-        const ready = document.readyState === "loading"
-          ? new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: true }))
-          : Promise.resolve();
-
-        Promise.all([ready, minimumVisible]).then(waitForHeroImage);
-      })();
-
-      (() => {
         const header = document.querySelector(".site-header");
         const toggle = document.querySelector(".menu-toggle");
         const nav = document.querySelector(".main-nav");

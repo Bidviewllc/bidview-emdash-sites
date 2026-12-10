@@ -1,8 +1,9 @@
 import handler from "@astrojs/cloudflare/entrypoints/server";
+import { getCanonicalRedirect } from "./lib/canonicalRedirect";
 export { PluginBridge } from "@emdash-cms/cloudflare/sandbox";
 
 // Bump this string on each deploy that changes HTML to invalidate the edge cache
-const CACHE_VERSION = "v122";
+const CACHE_VERSION = "v123";
 
 // Paths we never serve from cache — admin UI, API endpoints, internal emdash routes
 const SKIP_CACHE_PATHS = ["/_emdash", "/api"];
@@ -25,6 +26,9 @@ const worker = {
 	...handler,
 
 	async fetch(request: Request, env: any, ctx: ExecutionContext): Promise<Response> {
+		const canonicalRedirect = getCanonicalRedirect(request);
+		if (canonicalRedirect) return canonicalRedirect;
+
 		const url = new URL(request.url);
 		const assetTarget = ASSET_REDIRECTS[url.pathname];
 		if (assetTarget) return Response.redirect(`${url.origin}${assetTarget}`, 301);

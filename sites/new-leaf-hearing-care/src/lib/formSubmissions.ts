@@ -14,7 +14,7 @@ type D1Database = {
   batch(statements: D1Statement[]): Promise<unknown>;
 };
 
-export type SubmissionSource = 'pricing-calculator' | 'hearing-wellness';
+export type SubmissionSource = 'pricing-calculator' | 'hearing-wellness' | 'contact-form';
 export type DeliveryStatus = 'pending' | 'sent' | 'partial' | 'failed';
 
 // Mirrors scripts/sql/form-submissions.sql. Created lazily too, so a fresh or
