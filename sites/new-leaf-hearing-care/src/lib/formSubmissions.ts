@@ -15,7 +15,7 @@ type D1Database = {
 };
 
 export type SubmissionSource = 'pricing-calculator' | 'hearing-wellness' | 'contact-form';
-export type DeliveryStatus = 'pending' | 'sent' | 'partial' | 'failed';
+export type DeliveryStatus = 'pending' | 'sent' | 'partial' | 'failed' | 'blocked';
 
 // Mirrors scripts/sql/form-submissions.sql. Created lazily too, so a fresh or
 // copied database (staging, a rebuilt D1) still stores leads.

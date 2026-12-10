@@ -1,4 +1,4 @@
-/* GA4 lead events (2026-09-29; updated 2026-12-09). The site moved to emdash without the
+/* GA4 lead events (2026-09-29; updated 2026-12-10). The site moved to emdash without the
    old Tag Manager container, so no lead events were being recorded.
 
    TRAP: Base.astro sets up GA with <script define:vars>, which Astro wraps in a function,
@@ -7,8 +7,12 @@
 
    window.bvGtag(...) is a global stand-in for gtag, shared with page scripts (contact,
    pricing calculator, and hearing wellness forms use it).
-   Event names must stay exactly click_phone_number / form_submit / Online Schedule:
-   the weekly Lead Health pulse counts those names. */
+   Phone taps: one delegated listener covers every tel: link on every page, including
+   links added later. Event names must stay exactly click_phone_number / form_submit:
+   the weekly Lead Health pulse counts those names.
+
+   The pulse also counts "Online Schedule" as a completed booking. Do not send it for a
+   click on a booking link: the Suno booking widget is intentionally not tracked. */
 (function () {
   window.bvGtag = function () {
     window.dataLayer = window.dataLayer || [];
@@ -16,42 +20,11 @@
   };
 
   document.addEventListener('click', function (e) {
-    var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    var link = e.target && e.target.closest ? e.target.closest('a[href^="tel:"]') : null;
     if (!link) return;
-    var href = link.getAttribute('href') || '';
-
-    if (href.indexOf('tel:') === 0) {
-      window.bvGtag('event', 'click_phone_number', {
-        link_url: href,
-        page_location: window.location.href
-      });
-      return;
-    }
-
-    if (/\/schedule-appointment\/?(?:[#?]|$)/i.test(href)) {
-      window.bvGtag('event', 'Online Schedule', {
-        link_url: href,
-        link_text: (link.textContent || '').trim().slice(0, 80),
-        page_location: window.location.href
-      });
-    }
-  });
-
-  // Listen for booking confirmation events emitted by the embedded Suno.care scheduler.
-  var sunoBookingReported = false;
-  window.addEventListener('message', function (e) {
-    if (sunoBookingReported || e.origin !== 'https://scheduling.suno.care') return;
-    var raw = typeof e.data === 'string' ? e.data : '';
-    if (!raw && e.data && typeof e.data === 'object') {
-      try { raw = JSON.stringify(e.data); } catch (_) { raw = ''; }
-    }
-    if (/(?:book(?:ed|ing)|confirm(?:ed|ation)|appointment_created|scheduled|submit(?:ted)?)/i.test(raw)) {
-      sunoBookingReported = true;
-      window.bvGtag('event', 'form_submit', {
-        form_id: 'suno-scheduler',
-        form_name: 'Online Schedule Booking',
-        page_location: window.location.href
-      });
-    }
+    window.bvGtag('event', 'click_phone_number', {
+      link_url: link.getAttribute('href'),
+      page_location: window.location.href
+    });
   });
 })();

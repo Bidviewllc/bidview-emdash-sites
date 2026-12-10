@@ -42,19 +42,7 @@ async function getResendApiKey(): Promise<{ key?: string; inWorkers: boolean }> 
   }
 }
 
-export const POST: APIRoute = async ({ request }) => {
-  let body: ContactBody;
-  try {
-    body = (await request.json()) as ContactBody;
-  } catch {
-    return Response.json({ error: 'Invalid JSON' }, { status: 400 });
-  }
-
-  // Honeypot: silently accept spam without storing or emailing.
-  if (typeof body.website === 'string' && body.website.trim() !== '') {
-    return Response.json({ ok: true });
-  }
-
+async function handleSubmission(body: ContactBody, request: Request): Promise<Response> {
   const firstName = clean(body.firstName, 100);
   const lastName = clean(body.lastName, 100);
   const email = clean(body.email, 254);
@@ -63,6 +51,26 @@ export const POST: APIRoute = async ({ request }) => {
   const office = ALLOWED_OFFICES.has(rawOffice) ? rawOffice : 'Either office';
   const topic = clean(body.topic, 120);
   const message = cleanMultiline(body.message, 2000);
+
+  // Honeypot: autofill can fill it for a real person, so never drop the submission.
+  // It is saved flagged `[BLOCKED: reason]` (as on our other sites) and not emailed.
+  const honeypot = clean(body.website, 200);
+  if (honeypot) {
+    const blockedId = await saveSubmission({
+      source: 'contact-form',
+      firstName,
+      lastName,
+      email,
+      phone: phone || undefined,
+      payload: { office, topic: topic || null, message: message || null, website: honeypot, extra: '[BLOCKED: honeypot]' },
+      request,
+    });
+    if (blockedId === null) {
+      return Response.json({ error: 'Could not send your message right now. Please call us.' }, { status: 500 });
+    }
+    await markDelivery(blockedId, 'blocked', '[BLOCKED: honeypot] saved, not emailed');
+    return Response.json({ ok: true, blocked: true });
+  }
 
   if (!firstName || !lastName || !email) {
     return Response.json({ error: 'Please enter your first name, last name, and email address.' }, { status: 400 });
@@ -143,6 +151,30 @@ export const POST: APIRoute = async ({ request }) => {
     await markDelivery(submissionId, 'failed', String(err));
     return Response.json({ error: 'Email unavailable' }, { status: 500 });
   }
+}
+
+// The same form posted without JavaScript arrives form-encoded and is shown as a page.
+function resultPage(ok: boolean, message: string, status: number): Response {
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Contact | New Leaf Hearing Care</title></head><body style="font-family:Arial,Helvetica,sans-serif;max-width:36rem;margin:3rem auto;padding:0 1rem;line-height:1.55;"><h1>${ok ? 'Thank you' : 'Your message was not sent'}</h1><p>${escapeHtml(message)}</p><p>Arvada: <a href="tel:3036395323">(303) 639-5323</a><br>Littleton: <a href="tel:7206897989">(720) 689-7989</a></p><p><a href="/contact-us/">Back to Contact Us</a></p></body></html>`;
+  return new Response(html, { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+export const POST: APIRoute = async ({ request }) => {
+  const isForm = /^(application\/x-www-form-urlencoded|multipart\/form-data)/i.test(request.headers.get('content-type') ?? '');
+  let body: ContactBody;
+  try {
+    body = (isForm ? Object.fromEntries(await request.formData()) : await request.json()) as ContactBody;
+  } catch {
+    return Response.json({ error: 'Invalid request body' }, { status: 400 });
+  }
+
+  const response = await handleSubmission(body, request);
+  if (!isForm) return response;
+  const result = (await response.json()) as { error?: string };
+  const message = response.ok
+    ? 'Your message has been sent to our team. We will follow up during business hours.'
+    : 'Please go back and try again, or call us. ' + (result.error ?? '');
+  return resultPage(response.ok, message, response.status);
 };
 
 export const GET: APIRoute = () =>

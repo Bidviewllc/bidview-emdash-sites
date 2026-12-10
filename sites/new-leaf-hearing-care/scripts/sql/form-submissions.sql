@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS form_submissions (
   email TEXT,
   phone TEXT,
   payload TEXT,                                      -- JSON: estimate + quiz answers, or wellness answers + scores
-  delivery_status TEXT NOT NULL DEFAULT 'pending',   -- pending | sent | partial | failed
+  delivery_status TEXT NOT NULL DEFAULT 'pending',   -- pending | sent | partial | failed | blocked
   delivery_detail TEXT,                              -- why, when not 'sent'
   page_url TEXT,
   user_agent TEXT,
