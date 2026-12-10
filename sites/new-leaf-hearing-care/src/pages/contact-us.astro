@@ -131,7 +131,8 @@ export const cacheHint = 3600;
             throw new Error(data.error || 'Could not send your message right now.');
           }
           try {
-            window.bvGtag && window.bvGtag('event', 'form_submit', {
+            // A flagged (spam-trap) submission is saved but is not counted as a lead.
+            !data.blocked && window.bvGtag && window.bvGtag('event', 'form_submit', {
               form_id: 'contact-form',
               form_name: 'Contact Us',
               office: office
