@@ -1325,7 +1325,8 @@ h2.display, .display {
 .contact__method-value { font-family: var(--font-sans); font-size: 22px; font-weight: 600; color: var(--navy); margin: 0; line-height: 1.35; white-space: pre-line; }
 .contact__method-value a:hover { color: var(--green); text-decoration: underline; }
 .contact__method-note { font-size: 16px; color: var(--muted); margin: 2px 0 0; }
-.contact__form { background: var(--cream); padding: 48px 48px 44px; border-top: 3px solid var(--green); }
+.contact-link { text-decoration: underline; text-underline-offset: 0.18em; }
+.contact__form { scroll-margin-top: 160px; background: var(--cream); padding: 48px 48px 44px; border-top: 3px solid var(--green); }
 .form__intro { display: flex; flex-direction: column; gap: 8px; margin-bottom: 28px; }
 .form__intro h3 { font-family: var(--font-serif); font-weight: 400; font-size: 34px; line-height: 1.2; letter-spacing: -0.01em; color: var(--navy); margin: 0; }
 .form__intro p { margin: 0; color: var(--muted); font-size: 17px; }
@@ -1430,7 +1431,7 @@ h2.display, .display {
 
   .contact { grid-template-columns: 1fr; gap: 40px; }
   .contact__copy { padding-top: 0; max-width: 640px; position: static; top: auto; }
-  .contact__form { padding: 36px 32px 32px; }
+  .contact__form { scroll-margin-top: 108px; padding: 36px 32px 32px; }
   .form__intro h3 { font-size: 26px; }
 
   .contact-grid { grid-template-columns: 1fr; gap: 56px; }

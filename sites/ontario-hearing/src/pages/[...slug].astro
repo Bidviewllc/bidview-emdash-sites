@@ -264,7 +264,16 @@ if (lead) {
   if (idx !== -1) { paras.splice(idx, 1); bodyMd = paras.join("\n\n").trim(); }
 }
 
-const htmlContent = enforceAltInHtml(await marked.parse(bodyMd));
+// The CMS and static fallback both contain legacy email instructions.
+// Normalize after Markdown rendering so plain and linked addresses match.
+let htmlContent = enforceAltInHtml(await marked.parse(bodyMd));
+if (slugStr === "disclaimer" || slugStr === "terms-conditions") {
+  htmlContent = htmlContent
+    .replace(/send an email to (?:<a [^>]*>)?ontariohearingcenters@gmail\.com(?:<\/a>)? that includes the title of the reviewed product as the subject line/i,
+      'use our <a href="/contact-us/#contact-form">contact form</a> and include the title of the reviewed product in your message')
+    .replace(/by sending an e-mail to(?:\s|&nbsp;)+(?:<a [^>]*>)?ontariohearingcenters@gmail\.com(?:<\/a>)?/i,
+      'using our <a href="/contact-us/#contact-form">contact form</a>');
+}
 
 const breadcrumbs: Array<{ label: string; href: string }> = [{ label: "Home", href: "/" }];
 if (resolvedType === "blog") breadcrumbs.push({ label: "Blog", href: "/blog/" });

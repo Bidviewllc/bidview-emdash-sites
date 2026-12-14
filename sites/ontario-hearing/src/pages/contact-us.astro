@@ -50,8 +50,8 @@ const se = cfg?.edit ?? {};
               </svg>
             </div>
             <div class="contact__method-body">
-              <p class="contact__method-label">Email</p>
-              <p class="contact__method-value"><a href={`mailto:${s.email ?? "info@ontariohearing.com"}`} {...se.email}>{s.email ?? "info@ontariohearing.com"}</a></p>
+              <p class="contact__method-label">Online</p>
+              <p class="contact__method-value"><a class="contact-link" href="#contact-form">Send us a message</a></p>
               <p class="contact__method-note">We typically reply within one business day</p>
             </div>
           </div>
@@ -146,8 +146,8 @@ const se = cfg?.edit ?? {};
             </p>
             <p class="info-list__label">Phone</p>
             <p class="info-list__text" style="font-weight: 600; font-size: 25px" {...se.phone}>{s.phone ?? "(585) 442-4180"}</p>
-            <p class="info-list__label">Email</p>
-            <p class="info-list__text" {...se.email}>{s.email ?? "info@ontariohearing.com"}</p>
+            <p class="info-list__label">Online</p>
+            <p class="info-list__text"><a class="contact-link" href="#contact-form">Send us a message</a></p>
           </div>
           <div>
             <p class="info-list__label">Office hours</p>
