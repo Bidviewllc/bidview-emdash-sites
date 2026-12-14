@@ -1,4 +1,5 @@
 ---
+import BreadcrumbSchema from "./BreadcrumbSchema.astro";
 import PortableRichText from "./PortableRichText.astro";
 import { getSidebarBlogLinks, renderSidebarBlogLinks } from "../utils/sidebarBlogLinks";
 import { getPublishedTeamMembers, replaceTeamSections } from "../utils/teamMembers";
@@ -24,6 +25,7 @@ const firstH2Index = beforeFirstH2 ? content.findIndex((block: any) => block?.st
 const contentBeforeH2 = firstH2Index > 0 ? content.slice(0, firstH2Index) : [];
 const contentFromH2 = firstH2Index > 0 ? content.slice(firstH2Index) : content;
 ---
+<BreadcrumbSchema shell={beforeIntro} />
 <Fragment set:html={beforeIntro} />
 <PortableRichText value={introContent} />
 <Fragment set:html={between} />
