@@ -100,6 +100,12 @@ const sitewideSchema = {
         },
       ],
       "hasMap": "https://www.google.com/maps?cid=9213821493223506062",
+      ...(Astro.url.pathname === "/" && {
+        "sameAs": [
+          "https://www.google.com/maps?cid=9213821493223506062",
+          "https://www.youtube.com/channel/UCNg4z_FBhU4yIP5xhHc75ig",
+        ],
+      }),
       "areaServed": [
         { "@type": "City", "name": "Rochester" },
         { "@type": "City", "name": "Brighton" },
