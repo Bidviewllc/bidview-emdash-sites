@@ -1,3 +1,4 @@
+import { CODE_LASTMOD } from "../data/content-lastmod.mjs";
 import { SUBURBS } from "../data/places";
 import { NEIGHBORHOOD_SLUGS } from "./proof";
 
@@ -142,13 +143,20 @@ function maxPrefix(dates: Map<string, string>, prefix: string): string | undefin
 }
 
 /**
- * Sitemap XML. Blog, service, page, and neighborhood lastmod values come from
- * updated_at / published_at. URLs with no stored date omit lastmod rather than
- * using today's date.
+ * Sitemap XML. Every URL gets a lastmod.
+ *
+ * CMS rows (posts, services, and any matching page or neighborhood row) use
+ * updated_at, then published_at. Repo pages use CODE_LASTMOD, which is the
+ * git date of that page's copy, not the day the sitemap was built. When both
+ * exist, the later date is kept. The blog index uses the newest post, because
+ * the index is the post list. Other index pages use their own copy date.
  */
 export async function buildSitemap(db?: SitemapDb): Promise<string> {
 	const dates = new Map<string, string>();
 	const postSlugs = new Set<string>();
+	for (const [path, day] of Object.entries(CODE_LASTMOD)) {
+		remember(dates, path, day);
+	}
 	if (db) {
 		for (const row of await readRows(db, "ec_posts")) {
 			const slug = String(row.slug || "").trim();
@@ -178,12 +186,6 @@ export async function buildSitemap(db?: SitemapDb): Promise<string> {
 	}
 
 	remember(dates, "/blog/", maxPrefix(dates, "/blog/"));
-	remember(dates, "/services/", maxPrefix(dates, "/services/"));
-	let neighborhoodMax: string | undefined;
-	for (const slug of NEIGHBORHOOD_SLUGS) {
-		neighborhoodMax = later(neighborhoodMax, dates.get(`/${slug}/`));
-	}
-	remember(dates, "/neighborhoods/", neighborhoodMax);
 
 	const entries: string[] = [];
 	for (const page of STATIC_PAGES) {
