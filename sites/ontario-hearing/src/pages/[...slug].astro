@@ -443,8 +443,10 @@ if (resolvedType === "brand") {
         {blogByline && (blogByline.author || blogByline.date) && (
           <div class="article-byline">
             {blogByline.author && <span class="article-byline__author" {...e.author}>By {blogByline.author}</span>}
-            {blogByline.date && <span class="article-byline__sep">·</span>}
-            {blogByline.date && <span class="article-byline__date" {...e.date}>{blogByline.date}</span>}
+            {blogByline.date && blogByline.author && <span class="article-byline__sep">·</span>}
+            {blogByline.date && <span class="article-byline__date" {...e.date}>{fallback.published_on && !d.date
+              ? new Date(blogByline.date + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
+              : blogByline.date}</span>}
             {blogByline.date && updatedLabel && <span class="article-byline__sep">·</span>}
             {blogByline.date && updatedLabel && <span class="article-byline__date">Updated {updatedLabel}</span>}
             {blogByline.category && <span class="article-byline__sep">·</span>}
@@ -596,7 +598,16 @@ if (resolvedType === "brand") {
   .article-body :global(em) { font-style: italic; }
   .article-body :global(blockquote) { border-left: 4px solid var(--green); padding: 8px 0 8px 24px; margin: 32px 0; font-style: italic; font-size: 20px; color: var(--ink, #0A2540); }
   .article-body :global(hr) { border: 0; border-top: 1px solid #E1DCC8; margin: 40px 0; }
-  .article-body[data-native-post] { overflow-x: auto; }
+  @media (max-width: 640px) {
+    .article-body[data-native-post] :global(table) {
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+    .article-body[data-native-post] :global(th),
+    .article-body[data-native-post] :global(td) { padding: 9px 4px; }
+  }
   .article-body :global(table) { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 16px; }
   .article-body :global(th), .article-body :global(td) { border-bottom: 1px solid #E1DCC8; padding: 12px 14px; text-align: left; }
   .article-body :global(th) { background: var(--cream); font-weight: 700; color: var(--ink); }
