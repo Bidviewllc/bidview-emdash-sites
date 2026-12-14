@@ -387,6 +387,19 @@ const SERVICE_LOCATION = {
   address: { "@type": "PostalAddress", streetAddress: "2210 Monroe Avenue", addressLocality: "Rochester", addressRegion: "NY", postalCode: "14618", addressCountry: "US" },
 };
 
+const SERVICE_CHANNEL = {
+  "@type": "ServiceChannel",
+  "serviceLocation": SERVICE_LOCATION,
+  "servicePhone": { "@type": "ContactPoint", telephone: "+1-585-442-4180", contactType: "customer service" },
+};
+const serviceTown = new Map([
+  ["audiologists-in-fairport-ny", "Fairport"],
+  ["audiologists-in-pittsford-ny", "Pittsford"],
+  ["audiologists-in-brighton", "Brighton"],
+]).get(fallback.slug);
+const conditionService = ["sensorineural-hearing-loss", "menieres-disease", "hyperacusis"].includes(fallback.slug);
+const scopedService = Boolean(serviceTown || conditionService);
+
 if (resolvedType === "brand") {
   const brandName = d.brand_name || (BRAND_LOGOS[fallback.slug]?.alt) || cleanTitle.replace(/\s*Hearing Aids.*/i, "").trim();
   // Service schema for prescription hearing-aid fittings (not an e-commerce Product with $0 Offer,
@@ -404,24 +417,21 @@ if (resolvedType === "brand") {
     "category": "Audiology",
     "provider": { "@id": `${SITE}/#organization` },
     "areaServed": AREA_SERVED,
-    "availableChannel": {
-      "@type": "ServiceChannel",
-      "serviceLocation": SERVICE_LOCATION,
-      "servicePhone": { "@type": "ContactPoint", telephone: "+1-585-442-4180", contactType: "customer service" },
-    },
+    "availableChannel": SERVICE_CHANNEL,
   });
-} else if (resolvedType === "service" || fallback.slug === "hearing-loss") {
+} else if (resolvedType === "service" || fallback.slug === "hearing-loss" || scopedService) {
   extraSchemas.push({
     "@context": "https://schema.org",
     "@type": "Service",
     "@id": `${pageUrl}#service`,
-    "name": cleanTitle,
+    "name": serviceTown ? `Hearing Care Services in ${serviceTown}, NY` : cleanTitle,
     "description": metaDescription,
     "url": pageUrl,
     "image": absHeroImage,
     "category": "Audiology",
     "provider": { "@id": `${SITE}/#organization` },
-    "areaServed": AREA_SERVED,
+    "areaServed": serviceTown ? [{ "@type": "City", name: serviceTown }] : AREA_SERVED,
+    ...(scopedService && { "availableChannel": SERVICE_CHANNEL }),
   });
 }
 ---
