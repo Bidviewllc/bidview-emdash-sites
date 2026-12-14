@@ -18,7 +18,7 @@ let entries: any[] = [];
 try { const r = await getEmDashCollection("blog_posts", { orderBy: { sort_order: "asc" }, limit: 100 }); entries = (r?.entries ?? []).filter((en: any) => !RETIRED_POSTS.has(en.data?.slug)); } catch {}
 
 // Build list — prefer CMS rows, fall back to static pages.json
-const blogPosts = entries.length > 0
+const existingPosts = entries.length > 0
   ? entries.map(en => ({
       slug: en.data?.slug ?? "",
       title: (en.data?.title ?? "").replace(/\s*[\|—-]\s*Ontario.*$/i, "").trim(),
@@ -36,6 +36,15 @@ const blogPosts = entries.length > 0
         read_time: Math.max(3, Math.round((p.content_markdown?.length ?? 1000) / 1500)) + " min read",
       }));
 
+// Show new static posts alongside CMS posts until a CMS entry takes over the slug.
+const knownSlugs = new Set(existingPosts.map(p => p.slug));
+const newPosts = (pagesData as any[])
+  .filter(p => p.type === "blog" && p.published_on && !knownSlugs.has(p.slug) && !RETIRED_POSTS.has(p.slug))
+  .map(p => ({
+    slug: p.slug, title: p.title, excerpt: p.meta_description, image: p.featured_image,
+    read_time: Math.ceil(p.content_markdown.split(/\s+/).length / 220) + " min read",
+  }));
+const blogPosts = [...newPosts, ...existingPosts];
 const featured = blogPosts[0];
 const rest = blogPosts.slice(1);
 ---

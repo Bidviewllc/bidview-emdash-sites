@@ -155,7 +155,7 @@ const updatedLabel = updatedIso
 // Blog-specific
 const blogByline = resolvedType === "blog" ? {
   author: d.author ?? null,
-  date: d.date ?? null,
+  date: d.date ?? fallback.published_on ?? null,
   category: d.category ?? null,
 } : null;
 
@@ -165,11 +165,13 @@ const cleanTitle = (title ?? "")
   .trim();
 
 // Hero/featured image alt: use the sitewide curated alt (SEO-recommended), else page title.
-const heroAlt = altFor(heroImage, cleanTitle);
+const heroAlt = fallback.published_on && heroImage === fallback.featured_image
+  ? fallback.images[0].alt : altFor(heroImage, cleanTitle);
 
 // 3. Build content — use CMS lead/content if present, else fall back to static markdown
 marked.setOptions({ gfm: true, breaks: false });
-let bodyMd = d.content ?? (() => {
+// Native Markdown posts have no legacy WordPress byline or navigation to strip.
+let bodyMd = d.content ?? (fallback.published_on ? fallback.content_markdown : null) ?? (() => {
   let md = fallback.content_markdown || "";
   md = md.replace(/^# .+$/m, "");
   md = md.replace(/!\[[^\]]*\]\([^)]+Path-419\.svg\)/g, "");
@@ -466,7 +468,7 @@ if (resolvedType === "brand") {
           </figure>
         )}
 
-        <div class="article-body" {...e.content} set:html={htmlContent}></div>
+        <div class="article-body" data-native-post={fallback.published_on ? "true" : undefined} {...e.content} set:html={htmlContent}></div>
 
         <div class="article-cta">
           <h3>Ready to take the next step?</h3>
@@ -594,6 +596,7 @@ if (resolvedType === "brand") {
   .article-body :global(em) { font-style: italic; }
   .article-body :global(blockquote) { border-left: 4px solid var(--green); padding: 8px 0 8px 24px; margin: 32px 0; font-style: italic; font-size: 20px; color: var(--ink, #0A2540); }
   .article-body :global(hr) { border: 0; border-top: 1px solid #E1DCC8; margin: 40px 0; }
+  .article-body[data-native-post] { overflow-x: auto; }
   .article-body :global(table) { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 16px; }
   .article-body :global(th), .article-body :global(td) { border-bottom: 1px solid #E1DCC8; padding: 12px 14px; text-align: left; }
   .article-body :global(th) { background: var(--cream); font-weight: 700; color: var(--ink); }
