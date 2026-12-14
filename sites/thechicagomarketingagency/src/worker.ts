@@ -1,11 +1,11 @@
 import handler from "@astrojs/cloudflare/entrypoints/server";
 import { ROBOTS_HEADERS, robotsTxt } from "./lib/robots";
 import { SITEMAP_CACHE_CONTROL, buildSitemap, type SitemapDb } from "./lib/sitemap";
-import { trailingSlashTarget } from "./lib/trailingSlash";
+import { requestRedirect } from "./lib/redirects.mjs";
 export { PluginBridge } from "@emdash-cms/cloudflare/sandbox";
 
 // Bump this version string on each deploy to bust the Workers Cache
-const CACHE_VERSION = "v26";
+const CACHE_VERSION = "v27";
 const SKIP_CACHE_PATHS = ["/_emdash", "/contact", "/free-seo-audit", "/subscribe", "/api"];
 
 function withWorkersDevNoindex(request: Request, response: Response): Response {
@@ -46,12 +46,8 @@ const worker = {
 
 	async fetch(request: Request, env: any, ctx: ExecutionContext): Promise<Response> {
 		const url = new URL(request.url);
-		const slash = trailingSlashTarget(url.pathname, request.method);
-		if (slash) {
-			const dest = new URL(request.url);
-			dest.pathname = slash;
-			return Response.redirect(dest.toString(), 301);
-		}
+		const redirectTo = requestRedirect(url, request.method);
+		if (redirectTo) return Response.redirect(redirectTo, 301);
 
 		// robots.txt never touches the database or the Astro/EmDash handler.
 		if ((request.method === "GET" || request.method === "HEAD") && url.pathname === "/robots.txt") {

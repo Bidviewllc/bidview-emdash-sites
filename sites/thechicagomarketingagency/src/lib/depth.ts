@@ -42,12 +42,12 @@ export interface DepthPage {
 }
 
 const seo: DepthPage = {
-	title: "Chicago SEO Services",
+	title: "Chicago SEO company for local businesses",
 	description:
-		"Chicago SEO services for local businesses. How an SEO agency in Chicago should scope the work, what you actually receive, and how pricing is set. Free audit.",
-	h1: "Chicago SEO services",
+		"The Chicago Marketing Agency is a Chicago SEO company for local business owners. How the work is scoped for Chicago neighborhoods and suburbs, what you receive, and what this site will not promise.",
+	h1: "Chicago SEO company",
 	eyebrow: "For local businesses",
-	lede: "Chicago SEO services should turn search into calls and booked work, not a report you cannot use. An SEO agency in Chicago worth hiring will show you which pages should earn those visits, what to fix first, and what to leave alone.",
+	lede: "The Chicago Marketing Agency is a Chicago SEO company for local business owners. If you want your business to show up when someone in Chicago searches for what you sell, this is the plain-language version of that work: which page should match the search, what to fix first, and what we will not promise.",
 	sections: [
 		{
 			heading: "What SEO services in Chicago actually include",
@@ -131,28 +131,16 @@ const seo: DepthPage = {
 	],
 	faqs: [
 		{
-			q: "What are Chicago SEO services?",
-			a: "They are the ongoing work of making the right pages show up for the searches your customers use in the city, the neighborhoods, and the suburbs. That includes technical fixes, the local profile, page content, and a record of what changed. It does not include a promise of a specific ranking.",
+			q: "How much do Chicago SEO services cost?",
+			a: "This site does not publish a rate card or a single Chicago SEO price. The pricing guide says what you pay depends on competition, scope, and whether you are targeting a neighborhood or all of Chicagoland, and a written scope comes after the free audit. Source: https://thechicagomarketingagency.com/blog/how-much-does-seo-cost-chicago/",
 		},
 		{
-			q: "Is an SEO agency in Chicago different from a national one?",
-			a: "The mechanics of search are the same. The map of queries is not. Chicago businesses get found by neighborhood and suburb names, not only by the city name. A useful agency writes the scope around the places you actually serve.",
+			q: "What does a report from this Chicago SEO company include?",
+			a: "The results page says a report covers calls, form leads, and rankings. It does not publish a case-study list, a rating, or a promised percentage. Source: https://thechicagomarketingagency.com/results/",
 		},
 		{
-			q: "How long do SEO services in Chicago take?",
-			a: "We will not put a number of months on it before we have seen the site and the queries. Citywide terms usually move slower than a specific neighborhood term. The audit says which of those you are actually chasing.",
-		},
-		{
-			q: "Do you guarantee the first page?",
-			a: "No. Rankings depend on the site, the competition, and what Google does with the query. We will tell you what looks realistic after the audit, and we will not sell a guarantee.",
-		},
-		{
-			q: "Do you work in the suburbs as well as the city?",
-			a: "Yes. Neighborhood hubs and suburb pages are separate on this site. The audit says which of those match how you actually sell.",
-		},
-		{
-			q: "What happens after I request the free audit?",
-			a: "You send your name, email, and website. Our team follows up within one business day with what to fix first. There is no charge for that review and no storefront visit.",
+			q: "Do Chicago neighborhood and suburb searches share one page?",
+			a: "No. The neighborhoods page lists a separate page for each neighborhood this site serves, and suburb towns have their own pages. Source: https://thechicagomarketingagency.com/neighborhoods/",
 		},
 	],
 	links: [
@@ -161,6 +149,11 @@ const seo: DepthPage = {
 		{ href: "/services/web-design/", label: "Web design", note: "When the site itself is what blocks the leads." },
 		{ href: "/industries/construction/", label: "Construction marketing", note: "How contractors get found for project searches." },
 		{ href: "/industries/law-firms/", label: "Law firm marketing", note: "Practice-area search, with claims kept careful." },
+		{
+			href: "/blog/chicago-law-firm-maps-audit-2026/",
+			label: "Chicago law firm Google Maps audit",
+			note: "The first three Maps results for “law firm” in four neighborhoods on November 30, 2026.",
+		},
 		{ href: "/neighborhoods/", label: "Chicago neighborhoods", note: "Local hubs, without a thin service URL per town." },
 		{ href: "/suburbs/", label: "Suburbs", note: "Separate town pages for the suburbs this brand sells." },
 		{ href: "/results/", label: "How we measure results", note: "Calls, form leads, and rankings. No forecast." },
@@ -232,6 +225,11 @@ const paid: DepthPage = {
 		{ href: "/services/conversion-optimization/", label: "Conversion optimization", note: "When the visit is happening and the lead is not." },
 		{ href: "/industries/construction/", label: "Construction", note: "Project leads, not a generic click." },
 		{ href: "/industries/law-firms/", label: "Law firms", note: "Expensive clicks, scoped carefully." },
+		{
+			href: "/blog/law-firm-marketing-budget-chicago/",
+			label: "Chicago law firm marketing budget",
+			note: "Published survey ranges, and how a firm sets a budget from its own cases. This page does not publish a retainer.",
+		},
 		{ href: "/free-seo-audit/", label: "Free audit", note: "Tell us the site. We follow up within one business day." },
 	],
 };
