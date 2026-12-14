@@ -6,6 +6,14 @@ export const RESOURCES_PATH = '/resources/';
 // Guides published under /resources/. Add new guides here; the index, and nothing else, lists them.
 export const RESOURCE_GUIDES = [
   {
+    href: '/resources/irs-notice-pages-for-tax-resolution-firms/',
+    kicker: 'Practical guide',
+    title: 'IRS notice pages for tax resolution firms',
+    summary:
+      'Which notices get a page, what a CP504 page should say versus a CP2000 page, and how the call to action and callback rule change. IRS descriptions are linked. Advertising limits cite 31 CFR 10.30.',
+    updated: 'December 14, 2026',
+  },
+  {
     href: '/resources/how-to-get-tax-resolution-clients/',
     kicker: 'Practical guide',
     title: 'How to get tax resolution clients',
@@ -73,7 +81,7 @@ export function renderResourcesIndexPage() {
     pathname: RESOURCES_PATH,
     title: 'Resources: Guides for Tax Law Firm Marketing | Tax Attorney Marketing by Bidview',
     description:
-      'Practical, sourced marketing guides for partners and marketing leaders at independent U.S. tax controversy and tax law firms, including SEO and tax resolution clients.',
+      'Practical, sourced marketing guides for partners and marketing leaders at independent U.S. tax controversy firms, including IRS notice pages, SEO, and tax resolution clients.',
     bodyHtml,
     graphNodes: [
       {

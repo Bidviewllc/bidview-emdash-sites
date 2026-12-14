@@ -1,11 +1,94 @@
-import { SITE } from '../config/site.mjs';
+import { SITE, buildCanonicalUrl } from '../config/site.mjs';
 import {
+  escapeHtml,
   renderClosingCta,
   renderLayout,
   renderRelatedServices,
   renderServiceBreadcrumb,
+  renderShortInquiryForm,
 } from '../components/layout.mjs';
 import { renderVideoStoryboard } from '../components/exhibits.mjs';
+
+export const VIDEO_PATH = '/video-content/';
+
+// FAQ copy lives in one place so the visible answers and the FAQPage schema always match.
+// Each answer stays under 50 words. No view counts or conversion rates.
+export const VIDEO_FAQS = [
+  {
+    q: 'How much partner time does the monthly video take?',
+    a: 'The planning baseline is roughly 45 minutes of guided recording per monthly cycle, plus one consolidated review of the flagship cut, short clips, captions, and page text. Nothing publishes until the attorney approves that batch.',
+  },
+  {
+    q: 'Do you use a synthetic voice or avatar?',
+    a: 'No. Recording uses the attorney’s own voice and likeness. Bidview does not synthesize a voice or an avatar, and it does not invent client stories or endorsements. Explanations are educational commentary, not advice for one taxpayer.',
+  },
+  {
+    q: 'Where does the approved video go?',
+    a: 'The flagship cut goes on YouTube. Short clips come from the same session. The approved video and transcript also go on the priority service page, so a visitor can see how the attorney thinks about that dispute.',
+  },
+  {
+    q: 'How do you tell if video is working?',
+    a: 'Views are a reach diagnostic. The count that matters is a qualified controversy inquiry that becomes a held consultation. Intake tracking keeps that ledger, and an inquiry with no reliable source stays in Unknown.',
+  },
+  {
+    q: 'Can the video replace the written service page?',
+    a: 'No. The page still has to say who the matter is for, what the attorney reviews first, and how to book a consultation. The video and transcript support that page. They do not stand in for it.',
+  },
+];
+
+const COMPARISON_ROWS = [
+  [
+    'Flagship YouTube video',
+    'A full explanation of one dispute a prospect or referring CPA can watch.',
+    'One guided conversation, then approval of the cut.',
+    'Whether viewers reach the matching service page and become qualified inquiries.',
+  ],
+  [
+    'Short clip',
+    'One issue-spotting point from the same session.',
+    'No second recording. Approval of the clip.',
+    'Whether it sends people to the service page.',
+  ],
+  [
+    'Service-page video',
+    'The hiring page, where a consultation starts.',
+    'Approval of the placement and the words around it.',
+    'Held consultations from that page.',
+  ],
+  [
+    'Transcript and Q&amp;A',
+    'A referring CPA, or an assistant, who reads rather than watches.',
+    'An accuracy review before anything is published.',
+    'Inquiries tied to that page. Views stay a separate diagnostic.',
+  ],
+];
+
+function renderFaqItems() {
+  return VIDEO_FAQS.map(
+    (item, i) => `
+        <div class="faq-item">
+          <h3 class="faq-question" id="video-faq-${i + 1}">${escapeHtml(item.q)}</h3>
+          <p class="faq-answer">${escapeHtml(item.a)}</p>
+        </div>`
+  ).join('');
+}
+
+function buildVideoGraphNodes() {
+  const pageUrl = buildCanonicalUrl(VIDEO_PATH);
+  return [
+    {
+      '@type': 'FAQPage',
+      '@id': `${pageUrl}#faq`,
+      url: pageUrl,
+      isPartOf: { '@id': `${pageUrl}#webpage` },
+      mainEntity: VIDEO_FAQS.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ];
+}
 
 export function renderVideoContentPage() {
   const bodyHtml = `
@@ -15,18 +98,32 @@ export function renderVideoContentPage() {
         ${renderServiceBreadcrumb('/video-content/')}
         <div class="kicker">Flagship service</div>
         <h1 id="video-h1">Video marketing for tax attorneys.</h1>
-        <p class="hero-lead">
-          Roughly 45 minutes of guided partner conversation a month, turned into approved video and service-page authority.
-        </p>
-        <p class="prose-note">
-          Partners at tax controversy firms rarely struggle to explain an audit or collection notice across a conference table. They stall when asked to write scripts or manage freelance editors. Bidview prepares the questions, directs the remote recording, edits the batch, and publishes only after your attorney signs off.
-        </p>
+
+        <div class="answer-summary" aria-labelledby="video-answer-label">
+          <div class="excerpt-label" id="video-answer-label">Short answer</div>
+          <p>
+            A tax controversy firm can turn one guided partner conversation, about 45 minutes a month, into a flagship video, short clips, and a reviewed transcript on the service page for that dispute.
+          </p>
+          <p>
+            Nothing publishes until the attorney approves the batch, and Bidview does not synthesize a voice or likeness.
+          </p>
+          <p>
+            Judge the work by qualified inquiries and held consultations, not by views alone.
+          </p>
+        </div>
+
         <div class="action-group">
-          <a class="btn-primary" href="${SITE.contactPath}">Discuss video and marketing for your firm</a>
+          <a class="btn-primary" href="#hero-inquiry">${escapeHtml(SITE.primaryCtaLabel)}</a>
           <a class="text-link" href="/#offer">See the full monthly program &rarr;</a>
         </div>
       </div>
 
+      ${renderShortInquiryForm({ idPrefix: 'hero', source: 'video_hero' })}
+    </div>
+  </section>
+
+  <section class="band band-surface">
+    <div class="wrap">
       <aside class="editorial-excerpt" aria-label="Partner time and approval rules">
         <div class="excerpt-label">Partner time &amp; publication approval gate</div>
         <p style="font-size:0.95rem;color:var(--ink);margin-bottom:12px;">
@@ -39,8 +136,7 @@ export function renderVideoContentPage() {
     </div>
   </section>
 
-  <!-- PARTNER TIME & DIVISION OF WORK FIRST -->
-  <section class="band band-surface" aria-labelledby="partner-role-heading">
+  <section class="band" aria-labelledby="partner-role-heading">
     <div class="wrap">
       <h2 id="partner-role-heading">What your attorney does versus what Bidview handles.</h2>
       <div class="passage-pair" style="margin-top:28px;">
@@ -65,8 +161,7 @@ export function renderVideoContentPage() {
     </div>
   </section>
 
-  <!-- ILLUSTRATIVE STORYBOARD SPECIMEN -->
-  <section class="band" aria-labelledby="storyboard-heading">
+  <section class="band band-surface" aria-labelledby="storyboard-heading">
     <div class="wrap split-5-7">
       <div>
         <div class="kicker">Example monthly batch</div>
@@ -80,8 +175,7 @@ export function renderVideoContentPage() {
     </div>
   </section>
 
-  <!-- STEP-BY-STEP PRODUCTION SEQUENCE -->
-  <section class="band band-surface" aria-labelledby="workflow-steps-heading">
+  <section class="band" aria-labelledby="workflow-steps-heading">
     <div class="wrap">
       <h2 id="workflow-steps-heading">The monthly recording and publishing workflow.</h2>
       <ol class="ruled-list" style="margin-top:28px;">
@@ -117,6 +211,57 @@ export function renderVideoContentPage() {
     </div>
   </section>
 
+  <section class="band band-surface" id="video-comparison" aria-labelledby="video-comparison-heading">
+    <div class="wrap">
+      <h2 id="video-comparison-heading">What each video asset is for.</h2>
+      <p class="prose-note" style="margin-bottom:32px;">
+        One recording can feed four assets. The comparison is about the job of each asset. It is not a set of view counts or conversion rates.
+      </p>
+      <div class="evidence-block" role="region" aria-label="Comparison of video assets">
+        <div class="evidence-header">
+          <h3 class="evidence-title">Four assets from one approved session</h3>
+          <span class="sample-caption">Planning comparison, not performance data</span>
+        </div>
+        <div class="table-scroll">
+          <table class="report-table comparison-table">
+            <thead>
+              <tr>
+                <th scope="col">Asset</th>
+                <th scope="col">Who it is for</th>
+                <th scope="col">What the attorney adds</th>
+                <th scope="col">What to judge</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${COMPARISON_ROWS.map(
+                (row) => `
+              <tr>
+                <th scope="row">${row[0]}</th>
+                <td data-label="Who it is for">${row[1]}</td>
+                <td data-label="What the attorney adds">${row[2]}</td>
+                <td data-label="What to judge">${row[3]}</td>
+              </tr>`
+              ).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="video-faq" aria-labelledby="video-faq-heading">
+    <div class="wrap split-5-7">
+      <div>
+        <h2 id="video-faq-heading">Questions firms ask about attorney video.</h2>
+        <p class="prose-note">
+          Short answers. The sections above have the workflow. Views stay a diagnostic. Held consultations are the count.
+        </p>
+      </div>
+      <div class="faq-list">${renderFaqItems()}
+      </div>
+    </div>
+  </section>
+
   ${renderRelatedServices('/video-content/')}
 
   ${renderClosingCta({
@@ -127,10 +272,11 @@ export function renderVideoContentPage() {
   `;
 
   return renderLayout({
-    pathname: '/video-content/',
+    pathname: VIDEO_PATH,
     title: 'Video Marketing for Tax Attorneys | Tax Attorney Marketing by Bidview',
     description:
-      'Turn roughly 45 minutes of guided partner recording into attorney-approved YouTube videos, short clips, reviewed transcripts, and higher-converting tax law service pages.',
+      'Turn roughly 45 minutes of guided partner recording into attorney-approved YouTube videos, short clips, reviewed transcripts, and tax law service pages judged by held consultations.',
     bodyHtml,
+    graphNodes: buildVideoGraphNodes(),
   });
 }

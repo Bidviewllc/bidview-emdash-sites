@@ -5,6 +5,7 @@ import {
   renderLayout,
   renderRelatedServices,
   renderServiceBreadcrumb,
+  renderShortInquiryForm,
 } from '../components/layout.mjs';
 import { renderScorecardTable } from '../components/exhibits.mjs';
 
@@ -23,11 +24,17 @@ export function renderIntakeTrackingPage() {
           Raw lead counts hide wasted intake hours when callers want $2,000 personal back-tax help or an IRS phone number. Bidview reconciles web submissions and tracked calls against your firm&rsquo;s own qualification rules without exposing confidential case records.
         </p>
         <div class="action-group">
-          <a class="btn-primary" href="${SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
+          <a class="btn-primary" href="#hero-inquiry">${escapeHtml(SITE.primaryCtaLabel)}</a>
           <a class="text-link" href="/#offer">Review Month 1 deliverables &rarr;</a>
         </div>
       </div>
 
+      ${renderShortInquiryForm({ idPrefix: 'hero', source: 'intake_hero' })}
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
       <aside class="editorial-excerpt" aria-label="Infrastructure note">
         <div class="excerpt-label">Service, not another software login</div>
         <p style="font-size:0.95rem;color:var(--ink);margin-bottom:12px;">
@@ -49,7 +56,7 @@ export function renderIntakeTrackingPage() {
           <span class="row-num">01</span>
           <h3 class="row-title">Inquiry captured</h3>
           <p class="row-body">
-            Web form submission or tracked call recorded with landing page, UTM parameters, and video/content ID when available, deduplicated when the same caller both submits a form and phones the office.
+            Web form submission or tracked call recorded with landing page, UTM parameters, and video/content ID when available, deduplicated when the same caller both submits a form and phones the office. When the landing page is a notice page, log the notice type too. The <a href="/resources/irs-notice-pages-for-tax-resolution-firms/">IRS notice page guide</a> is what those pages should contain.
           </p>
         </li>
         <li class="ruled-row-numbered">
@@ -91,7 +98,7 @@ export function renderIntakeTrackingPage() {
         <div class="kicker">Reporting honesty</div>
         <h2 id="ledger-detail-heading">Deduplication, reporting windows, and Unknown source.</h2>
         <p class="prose-note">
-          Many of a tax law firm&rsquo;s best clients arrive after a CPA referral, type the firm&rsquo;s URL directly, or call from a saved number. When no reliable source tag supports attribution, we leave the record in <strong>Unknown</strong> rather than claiming credit for organic search or video.
+          Many of a tax law firm&rsquo;s best clients arrive after a CPA referral, type the firm&rsquo;s URL directly, or call from a saved number. When no reliable source tag supports attribution, we leave the record in <strong>Unknown</strong> rather than claiming credit for organic search or video. <a href="/resources/how-to-get-tax-resolution-clients/">How to get tax resolution clients</a> is the working checklist for those CPA introductions, and for judging a bought lead by consultations you actually held.
         </p>
         <p class="prose-note">
           Video views, engaged page visits, and Search Console impressions are reported separately as diagnostic signals, and only attributed to a video or page when source data supports it.

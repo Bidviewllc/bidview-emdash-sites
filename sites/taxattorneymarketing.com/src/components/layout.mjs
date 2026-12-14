@@ -87,8 +87,13 @@ function renderGoogleHeadTags() {
 const FORM_ABOVE_FOLD_PATHS = [
   '/',
   '/seo/',
+  '/video-content/',
+  '/google-ads/',
+  '/ai-visibility/',
+  '/intake-tracking/',
   '/resources/seo-for-tax-attorneys/',
   '/resources/how-to-get-tax-resolution-clients/',
+  '/resources/irs-notice-pages-for-tax-resolution-firms/',
 ];
 
 // Short hero inquiry form (home and /seo/). Posts to the same /api/contact handler as the full

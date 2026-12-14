@@ -9,6 +9,8 @@ import { STAGED_CASE_STUDIES } from '../src/config/proof-staging.mjs';
 import { renderResultsPage } from '../src/pages/results.mjs';
 import { getRouteManifest } from '../scripts/build.mjs';
 import { GUIDE_FAQS as RESOLUTION_FAQS } from '../src/pages/resources-tax-resolution-clients.mjs';
+import { GUIDE_FAQS as IRS_NOTICE_FAQS } from '../src/pages/resources-irs-notice-pages.mjs';
+import { VIDEO_FAQS } from '../src/pages/video-content.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -362,5 +364,124 @@ test('tax resolution client guide is published, sourced, and linked', async () =
     assert.match(guideHtml, new RegExp(item.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     const schemaAnswer = faq.mainEntity.find((q) => q.name === item.q);
     assert.equal(schemaAnswer.acceptedAnswer.text, item.a);
+  }
+
+  assert.equal(
+    guideHtml.includes('the TaxReliefLeadsCo, Tax relief lead pricing'),
+    false,
+    'Lead-price citation must read as a page name, not a pasted bibliography label'
+  );
+  assert.match(guideHtml, /TaxReliefLeadsCo's tax relief lead pricing page/);
+  assert.match(guideHtml, /checked December 7, 2026/);
+  assert.match(guideHtml, /\$30\.00 \(balances under \$7,500\) to \$185\.00/);
+  assert.match(guideHtml, /\$12\.00 to \$65\.00/);
+});
+
+test('IRS notice guide is published, sourced, and linked from SEO and intake', async () => {
+  const guidePath = 'resources/irs-notice-pages-for-tax-resolution-firms/index.html';
+  const guideHtml = await fs.readFile(path.join(PUBLIC_DIR, guidePath), 'utf8');
+  const resourcesHtml = await fs.readFile(path.join(PUBLIC_DIR, 'resources/index.html'), 'utf8');
+  const homeHtml = await fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+  const seoHtml = await fs.readFile(path.join(PUBLIC_DIR, 'seo/index.html'), 'utf8');
+  const intakeHtml = await fs.readFile(path.join(PUBLIC_DIR, 'intake-tracking/index.html'), 'utf8');
+  const sitemap = await fs.readFile(path.join(PUBLIC_DIR, 'sitemap.xml'), 'utf8');
+  const llms = await fs.readFile(path.join(PUBLIC_DIR, 'llms.txt'), 'utf8');
+  const robots = await fs.readFile(path.join(PUBLIC_DIR, 'robots.txt'), 'utf8');
+  const resourcesIndex = await fs.readFile(path.join(PUBLIC_DIR, 'resources/index.html'), 'utf8');
+
+  assert.match(homeHtml, /href="\/resources\/irs-notice-pages-for-tax-resolution-firms\//);
+  assert.match(resourcesHtml, /href="\/resources\/irs-notice-pages-for-tax-resolution-firms\//);
+  assert.match(sitemap, /https:\/\/taxattorneymarketing\.com\/resources\/irs-notice-pages-for-tax-resolution-firms\//);
+  assert.match(llms, /\/resources\/irs-notice-pages-for-tax-resolution-firms\//);
+  assert.match(guideHtml, /https:\/\/www\.irs\.gov\/individuals\/understanding-your-cp2000-series-notice/);
+  assert.match(guideHtml, /https:\/\/www\.irs\.gov\/individuals\/understanding-your-cp504-notice/);
+  assert.match(guideHtml, /https:\/\/www\.irs\.gov\/businesses\/small-businesses-self-employed\/what-is-a-levy/);
+  assert.match(guideHtml, /https:\/\/www\.ecfr\.gov\/current\/title-31\/subtitle-A\/part-10\/subpart-B\/section-10\.30/);
+  assert.match(guideHtml, /href="\/seo\//);
+  assert.match(guideHtml, /href="\/intake-tracking\//);
+  assert.match(seoHtml, /href="\/resources\/irs-notice-pages-for-tax-resolution-firms\//);
+  assert.match(intakeHtml, /href="\/resources\/irs-notice-pages-for-tax-resolution-firms\//);
+  assert.match(guideHtml, /Call-back speed/);
+  assert.match(guideHtml, />CP2000</);
+  assert.match(guideHtml, />CP504</);
+  assert.match(guideHtml, /class="answer-summary"/);
+  assert.match(guideHtml, /class="guide-checklist"/);
+
+  assert.match(resourcesIndex, /name="robots" content="index, follow"/);
+  assert.match(resourcesIndex, /rel="canonical" href="https:\/\/taxattorneymarketing\.com\/resources\/"/);
+  assert.match(robots, /Allow: \//);
+  assert.equal(robots.includes('Disallow: /'), false);
+  assert.match(sitemap, /https:\/\/taxattorneymarketing\.com\/resources\/</);
+
+  const ldMatch = guideHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch, 'Missing JSON-LD on the IRS notice guide');
+  const graph = JSON.parse(ldMatch[1])['@graph'];
+  assert.ok(graph.find((n) => n['@type'] === 'Article'), 'Missing Article node');
+  const faq = graph.find((n) => n['@type'] === 'FAQPage');
+  assert.ok(faq, 'Missing FAQPage node');
+  assert.equal(faq.mainEntity.length, IRS_NOTICE_FAQS.length);
+  assert.equal(graph.filter((n) => n['@type'] === 'Service').length, 0);
+  for (const forbidden of ['LocalBusiness', 'PostalAddress', 'AggregateRating']) {
+    assert.equal(ldMatch[1].includes(`"${forbidden}"`), false, `Forbidden schema ${forbidden}`);
+  }
+
+  assert.equal(IRS_NOTICE_FAQS.length, 5);
+  for (const item of IRS_NOTICE_FAQS) {
+    assert.ok(wordCount(item.a) < 50, `FAQ answer is ${wordCount(item.a)} words: ${item.q}`);
+    assert.match(guideHtml, new RegExp(item.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    const schemaAnswer = faq.mainEntity.find((q) => q.name === item.q);
+    assert.equal(schemaAnswer.acceptedAnswer.text, item.a);
+  }
+});
+
+test('tax resolution client guide is linked from SEO, Google Ads, intake, and the SEO guide', async () => {
+  const href = /href="\/resources\/how-to-get-tax-resolution-clients\//;
+  for (const file of [
+    'seo/index.html',
+    'google-ads/index.html',
+    'intake-tracking/index.html',
+    'resources/seo-for-tax-attorneys/index.html',
+  ]) {
+    const html = await fs.readFile(path.join(PUBLIC_DIR, file), 'utf8');
+    assert.match(html, href, `Missing in-body link on ${file}`);
+  }
+});
+
+test('video page uses the guide format and service pages open a short inquiry high on the page', async () => {
+  const videoHtml = await fs.readFile(path.join(PUBLIC_DIR, 'video-content/index.html'), 'utf8');
+  assert.match(videoHtml, /class="answer-summary"/);
+  assert.match(videoHtml, /id="video-comparison"/);
+  assert.match(videoHtml, /id="hero-inquiry"/);
+  assert.match(videoHtml, /href="#hero-inquiry"/);
+  assert.equal(/\$\d/.test(videoHtml.slice(videoHtml.indexOf('id="video-comparison"'), videoHtml.indexOf('id="video-faq"'))), false);
+
+  const ldMatch = videoHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch, 'Missing JSON-LD on /video-content/');
+  const graph = JSON.parse(ldMatch[1])['@graph'];
+  const faq = graph.find((n) => n['@type'] === 'FAQPage');
+  assert.ok(faq, 'Missing FAQPage node on /video-content/');
+  assert.equal(faq.mainEntity.length, VIDEO_FAQS.length);
+  assert.equal(graph.filter((n) => n['@type'] === 'BreadcrumbList').length, 1);
+  assert.equal(VIDEO_FAQS.length, 5);
+  for (const item of VIDEO_FAQS) {
+    assert.ok(wordCount(item.a) < 50, `FAQ answer is ${wordCount(item.a)} words: ${item.q}`);
+    assert.match(videoHtml, new RegExp(item.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    const schemaAnswer = faq.mainEntity.find((q) => q.name === item.q);
+    assert.equal(schemaAnswer.acceptedAnswer.text, item.a);
+  }
+
+  for (const file of [
+    'video-content/index.html',
+    'seo/index.html',
+    'google-ads/index.html',
+    'ai-visibility/index.html',
+    'intake-tracking/index.html',
+  ]) {
+    const html = await fs.readFile(path.join(PUBLIC_DIR, file), 'utf8');
+    const heroEnd = html.indexOf('</section>');
+    const hero = html.slice(0, heroEnd);
+    assert.match(hero, /id="hero-inquiry"/, `Missing high inquiry form on ${file}`);
+    assert.match(hero, /class="intake-form hero-inquiry-form js-firm-inquiry"/, `Form markup changed on ${file}`);
+    assert.match(hero, /action="\/api\/contact"/, `Form action changed on ${file}`);
   }
 });

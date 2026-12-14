@@ -5,6 +5,7 @@ import {
   renderLayout,
   renderRelatedServices,
   renderServiceBreadcrumb,
+  renderShortInquiryForm,
 } from '../components/layout.mjs';
 
 export function renderGoogleAdsPage() {
@@ -22,11 +23,17 @@ export function renderGoogleAdsPage() {
           Broad tax-relief ad campaigns waste budget competing with national call centers for $2,500 installment-plan callers. When scoped into your proposal, Bidview builds tightly filtered dispute campaigns, routes clicks to pages featuring your partner&rsquo;s approved video, and reconciles spend to qualified consultations.
         </p>
         <div class="action-group">
-          <a class="btn-primary" href="${SITE.contactPath}">${escapeHtml(SITE.primaryCtaLabel)}</a>
+          <a class="btn-primary" href="#hero-inquiry">${escapeHtml(SITE.primaryCtaLabel)}</a>
           <a class="text-link" href="/intake-tracking/">See how spend reconciles to consultations &rarr;</a>
         </div>
       </div>
 
+      ${renderShortInquiryForm({ idPrefix: 'hero', source: 'google_ads_hero' })}
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
       <aside class="editorial-excerpt" aria-label="Paid search scope terms">
         <div class="excerpt-label">Commercial scope &amp; honesty</div>
         <p style="font-size:0.95rem;color:var(--ink);margin-bottom:12px;">
@@ -92,7 +99,7 @@ export function renderGoogleAdsPage() {
           <span class="row-num">03</span>
           <h3 class="row-title">Reconciliation against held consultations</h3>
           <p class="row-body">
-            Instead of letting ad platforms optimize toward 30-second wrong-number phone calls, <a href="/intake-tracking/">Intake Tracking</a> reconciles paid spend against owner-qualified matters and held consultations.
+            Instead of letting ad platforms optimize toward 30-second wrong-number phone calls, <a href="/intake-tracking/">Intake Tracking</a> reconciles paid spend against owner-qualified matters and held consultations. <a href="/resources/how-to-get-tax-resolution-clients/">How to get tax resolution clients</a> puts that ad spend next to bought leads and CPA referrals, using cited prices rather than a guessed cost per click.
           </p>
         </li>
       </ol>

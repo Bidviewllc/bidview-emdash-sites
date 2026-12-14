@@ -142,7 +142,7 @@ const STEPS = [
   },
   {
     title: 'Measure qualified consultations and respond fast',
-    body: `Rankings and impressions are diagnostics. The number that matters is how many qualified controversy inquiries become held consultations. Log each inquiry&rsquo;s source, matter type, and outcome, and keep inquiries with no reliable source marked as Unknown. Then look at response time. In its 2024 secret-shop study of 500 law firms, the ${cite('clio2024')} found that 67% of the firms it emailed did not respond at all. A firm that answers priority inquiries quickly gets more from every visit its pages earn.`,
+    body: `Rankings and impressions are diagnostics. The number that matters is how many qualified controversy inquiries become held consultations. Log each inquiry&rsquo;s source, matter type, and outcome, and keep inquiries with no reliable source marked as Unknown. Then look at response time. In its 2024 secret-shop study of 500 law firms, the ${cite('clio2024')} found that 67% of the firms it emailed did not respond at all. A firm that answers priority inquiries quickly gets more from every visit its pages earn. For how those consultations compare with bought leads and CPA referrals, see <a href="/resources/how-to-get-tax-resolution-clients/">how to get tax resolution clients</a>.`,
   },
 ];
 
