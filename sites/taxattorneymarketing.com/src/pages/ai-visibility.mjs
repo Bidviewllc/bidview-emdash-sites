@@ -4,6 +4,7 @@ import {
   renderLayout,
   renderRelatedServices,
   renderServiceBreadcrumb,
+  renderShortInquiryForm,
 } from '../components/layout.mjs';
 import { renderAiVisibilitySampleTable } from '../components/exhibits.mjs';
 
@@ -22,11 +23,17 @@ export function renderAiVisibilityPage() {
           Whether people call it AI visibility, answer engine optimization (AEO), or ChatGPT visibility, prospective clients and referring professionals increasingly ask assistants to shortlist attorneys for specific IRS and state disputes. We benchmark fixed prompt sets, audit cited sources and credential accuracy, upgrade on-site and third-party evidence, and retest under comparable conditions.
         </p>
         <div class="action-group">
-          <a class="btn-primary" href="${SITE.contactPath}">Talk to Bidview about your firm&rsquo;s AI visibility</a>
+          <a class="btn-primary" href="#hero-inquiry">Talk to Bidview about your firm&rsquo;s AI visibility</a>
           <a class="text-link" href="/video-content/">How reviewed transcripts help &rarr;</a>
         </div>
       </div>
 
+      ${renderShortInquiryForm({ idPrefix: 'hero', source: 'ai_visibility_hero' })}
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
       <aside class="editorial-excerpt" aria-label="Labeled sample prompts">
         <div class="excerpt-label">Sample buyer prompts we test (illustrative)</div>
         <ul class="editorial-list" style="margin-top:0;">

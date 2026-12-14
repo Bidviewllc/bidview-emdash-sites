@@ -36,9 +36,9 @@ const SOURCES = {
   },
 };
 
-function cite(key) {
+function cite(key, text) {
   const s = SOURCES[key];
-  return `<a href="${s.url}" rel="noopener">${escapeHtml(s.label)}</a>`;
+  return `<a href="${s.url}" rel="noopener">${escapeHtml(text || s.label)}</a>`;
 }
 
 // FAQ copy lives in one place so the visible answers and the FAQPage schema always match.
@@ -132,7 +132,7 @@ const STEPS = [
   },
   {
     title: 'Read the lead card before you fund a wallet',
-    body: `A bought lead is a record from a seller, and other buyers can often purchase it too. On ${PRICE_CHECK}, the ${cite('trlcPricing')} listed semi-exclusive web leads from $30.00 (balances under $7,500) to $185.00 ($100,000 or more), and shared leads from $12.00 to $65.00 on those same rows. Exclusive pay-per-call on that card runs from $50.00 to $225.00, and live transfers from $65.00 to $285.00. A separate aged-lead table lists $6.00 for leads 7 to 30 days old and $1.00 for leads 180 days or older, and the page header says aged leads from $0.70. The page also says some states may have custom prices shown before you buy. ${cite('leadsCompany')} says those leads are sold through Tax Relief Leads Co, and it summarizes real-time leads as $12 to $185, with aged leads from $0.70. That $12 to $185 span matches the shared and semi-exclusive columns. It does not include the higher exclusive-call prices. On the same pricing page, exclusive calls go to one buyer. Semi-exclusive web leads are sold to at most three buyers and stay semi-exclusive for seven days from each purchase, then may be resold as shared leads. These are that seller&rsquo;s posted prices, checked ${PRICE_CHECK}, not a Bidview study and not a forecast of consultations.`,
+    body: `A bought lead is a record from a seller, and other buyers can often purchase it too. ${cite('trlcPricing', "TaxReliefLeadsCo's tax relief lead pricing page")}, checked ${PRICE_CHECK}, listed semi-exclusive web leads from $30.00 (balances under $7,500) to $185.00 ($100,000 or more), and shared leads from $12.00 to $65.00 on those same rows. Exclusive pay-per-call on that card runs from $50.00 to $225.00, and live transfers from $65.00 to $285.00. A separate aged-lead table lists $6.00 for leads 7 to 30 days old and $1.00 for leads 180 days or older, and the page header says aged leads from $0.70. The page also says some states may have custom prices shown before you buy. ${cite('leadsCompany')} says those leads are sold through Tax Relief Leads Co, and it summarizes real-time leads as $12 to $185, with aged leads from $0.70. That $12 to $185 span matches the shared and semi-exclusive columns. It does not include the higher exclusive-call prices. On the same pricing page, exclusive calls go to one buyer. Semi-exclusive web leads are sold to at most three buyers and stay semi-exclusive for seven days from each purchase, then may be resold as shared leads. These are that seller&rsquo;s posted prices, checked ${PRICE_CHECK}, not a Bidview study and not a forecast of consultations.`,
   },
   {
     title: 'Treat a lien list as a solicitation',
@@ -140,7 +140,7 @@ const STEPS = [
   },
   {
     title: 'Publish one page per matter before you scale ads',
-    body: `Organic pages and ads do different jobs. ${cite('googleSeo')} says it costs nothing to appear in organic results, advertising with Google does not change a site&rsquo;s presence in those results, and no one can guarantee a #1 ranking. ${cite('googleAds')} says you choose the average daily budget for each campaign, and that served cost is the cost of the clicks or impressions the campaign received. Google does not publish a tax-resolution cost per click, so this guide does not invent one. Give each priority matter its own page, using the same list you gave referring CPAs, and send any ads to that page. See <a href="/seo/">SEO for tax attorneys</a> and <a href="/google-ads/">Google Ads for tax attorneys</a> for how Bidview does that work, and the <a href="/resources/seo-for-tax-attorneys/">SEO guide</a> if you want the page-building steps on their own.`,
+    body: `Organic pages and ads do different jobs. ${cite('googleSeo')} says it costs nothing to appear in organic results, advertising with Google does not change a site&rsquo;s presence in those results, and no one can guarantee a #1 ranking. ${cite('googleAds')} says you choose the average daily budget for each campaign, and that served cost is the cost of the clicks or impressions the campaign received. Google does not publish a tax-resolution cost per click, so this guide does not invent one. Give each priority matter its own page, using the same list you gave referring CPAs, and send any ads to that page. See <a href="/seo/">SEO for tax attorneys</a> and <a href="/google-ads/">Google Ads for tax attorneys</a> for how Bidview does that work, the <a href="/resources/seo-for-tax-attorneys/">SEO guide</a> if you want the page-building steps on their own, and <a href="/resources/irs-notice-pages-for-tax-resolution-firms/">IRS notice pages for tax resolution firms</a> for which notices get a page.`,
   },
   {
     title: 'Score every channel by held consultations',

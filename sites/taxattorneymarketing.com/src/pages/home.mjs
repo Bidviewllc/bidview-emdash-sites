@@ -221,6 +221,12 @@ export function renderHomePage() {
       <h2 id="guides-heading">Guides you can use with or without Bidview.</h2>
       <ul class="ruled-list">
         <li class="ruled-row">
+          <h3 class="row-title"><a href="/resources/irs-notice-pages-for-tax-resolution-firms/">IRS notice pages for tax resolution firms&nbsp;&rarr;</a></h3>
+          <p class="row-body">
+            Which notices get a page, what a CP504 page should say versus a CP2000 page, and how the call to action and callback rule change. IRS descriptions are linked. Advertising limits cite 31 CFR 10.30.
+          </p>
+        </li>
+        <li class="ruled-row">
           <h3 class="row-title"><a href="/resources/how-to-get-tax-resolution-clients/">How to get tax resolution clients&nbsp;&rarr;</a></h3>
           <p class="row-body">
             Steps, a CPA referral checklist, and a comparison of bought leads, CPA referrals, SEO, and Google Ads. Vendor prices are cited and dated. Bidview is not a lead seller.

@@ -53,7 +53,7 @@ export function renderSeoPage() {
     <div class="wrap">
       <h2 id="seo-layers-heading">Three-layer search architecture for tax law firms.</h2>
       <p class="prose-note" style="margin-bottom:32px;">
-        Lumping every tax problem onto one &ldquo;Tax Resolution&rdquo; page fails to rank for specific dispute searches and pulls low-balance callers. We separate your site into distinct commercial layers.
+        Lumping every tax problem onto one &ldquo;Tax Resolution&rdquo; page fails to rank for specific dispute searches and pulls low-balance callers. We separate your site into distinct commercial layers. A notice such as a CP2000 or a CP504 is one of those layers when the firm takes that work. The <a href="/resources/irs-notice-pages-for-tax-resolution-firms/">guide to IRS notice pages</a> covers which notices get a page. <a href="/resources/how-to-get-tax-resolution-clients/">How to get tax resolution clients</a> compares those pages with bought leads and CPA referrals.
       </p>
 
       <ol class="ruled-list">
