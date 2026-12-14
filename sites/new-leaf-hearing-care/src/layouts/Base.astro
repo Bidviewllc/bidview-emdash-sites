@@ -53,10 +53,22 @@ const officeSchemas = (officePathsByPage[schemaKey] ?? []).flatMap((path) =>
     return type === "LocalBusiness" || (Array.isArray(type) && type.includes("LocalBusiness"));
   })
 );
+// Only the homepage identifies itself as the primary page for both offices.
+const pageOffices = schemaKey === "/" ? officeSchemas.map((office) => {
+  const mapsUrl = office.mainEntityOfPage;
+  const sameAs = Array.isArray(office.sameAs) ? office.sameAs : [];
+  return {
+    ...office,
+    mainEntityOfPage: "https://newleafhearing.com/",
+    sameAs: typeof mapsUrl === "string" && mapsUrl.startsWith("https://www.google.com/maps?")
+      ? [...new Set([...sameAs, mapsUrl])]
+      : sameAs,
+  };
+}) : officeSchemas;
 const pageSchemas = [
   ...(schemaData.sitewide ?? []),
   ...(schemaData.pages?.[schemaKey] ?? []),
-  ...officeSchemas,
+  ...pageOffices,
 ];
 ---
 <!doctype html>
