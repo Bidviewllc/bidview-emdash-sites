@@ -347,7 +347,9 @@ const SITE = "https://ontariohearing.com";
 const pageUrl = `${SITE}${fallback.url_path}`;
 const extraSchemas: any[] = [];
 
-if (resolvedType === "blog") {
+// Hyperacusis is a condition page stored in the blog collection.
+const isHyperacusis = fallback.slug === "hyperacusis";
+if (resolvedType === "blog" && !isHyperacusis) {
   const authorName = blogByline?.author?.trim();
   const organizationName = "Ontario Hearing Center";
   const absArticleImage = heroImage
@@ -424,6 +426,7 @@ if (resolvedType === "brand") {
 }
 ---
 <Interior
+  publication={isHyperacusis ? { datePublished: "2024-09-16T00:00:00.000Z", image: absHeroImage } : undefined}
   title={metaTitle}
   description={metaDescription}
   pageTitle={cleanTitle}
