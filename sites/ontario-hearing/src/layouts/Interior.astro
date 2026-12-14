@@ -17,6 +17,7 @@ interface Props {
   ogImage?: string;
   ogType?: "website" | "article" | "profile";
   schemaJsonLd?: any | any[];
+  publication?: { datePublished: string; image: string };
   profileOf?: string;
   noindex?: boolean;
   nofollow?: boolean;
@@ -37,6 +38,7 @@ const {
   ogType,
   schemaJsonLd,
   profileOf,
+  publication,
   noindex = false,
   nofollow = false,
 } = Astro.props;
@@ -76,7 +78,11 @@ const webPageSchema = {
   ...(profileOf
     ? { mainEntity: { "@id": profileOf }, about: { "@id": profileOf } }
     : { about: { "@id": `${SITE}/#organization` } }),
-  ...(ogImage ? { "primaryImageOfPage": { "@type": "ImageObject", "url": ogImage } } : {}),
+  ...(publication ? {
+    "datePublished": publication.datePublished,
+    "author": { "@id": `${SITE}/#organization` },
+    "primaryImageOfPage": { "@type": "ImageObject", "url": publication.image },
+  } : ogImage ? { "primaryImageOfPage": { "@type": "ImageObject", "url": ogImage } } : {}),
 };
 
 const allSchemas = [
