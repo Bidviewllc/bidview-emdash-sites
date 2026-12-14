@@ -224,6 +224,11 @@ const paid: DepthPage = {
 		{ href: "/services/content-marketing/", label: "Content marketing", note: "Pages worth sending paid traffic to." },
 		{ href: "/services/conversion-optimization/", label: "Conversion optimization", note: "When the visit is happening and the lead is not." },
 		{ href: "/industries/construction/", label: "Construction", note: "Project leads, not a generic click." },
+		{
+			href: "/blog/construction-leads-chicago/",
+			label: "Construction leads in Chicago",
+			note: "Lead marketplaces, Local Services Ads, search ads and SEO, compared from each platform’s own pages.",
+		},
 		{ href: "/industries/law-firms/", label: "Law firms", note: "Expensive clicks, scoped carefully." },
 		{
 			href: "/blog/law-firm-marketing-budget-chicago/",
@@ -405,6 +410,11 @@ const construction: DepthPage = {
 		{ href: "/services/web-design/", label: "Web design", note: "When the site cannot show the work or take the lead." },
 		{ href: "/industries/home-services/", label: "Home services", note: "Related trades with a similar call-driven search." },
 		{ href: "/industries/hvac/", label: "HVAC", note: "Seasonal and emergency searches, scoped differently." },
+		{
+			href: "/blog/construction-leads-chicago/",
+			label: "How to get construction leads in Chicago",
+			note: "Original data: the top three Google Maps results for “general contractor” in eight Chicago neighborhoods on December 14, 2026.",
+		},
 		{ href: "/neighborhoods/", label: "Neighborhoods", note: "Where a remodel search actually names the place." },
 		{ href: "/suburbs/", label: "Suburbs", note: "Town pages for contractors who work outside the city." },
 		{ href: "/results/", label: "How we measure results", note: "Calls, form leads, and rankings. Not a construction average." },

@@ -18,6 +18,9 @@
  * this change edits their on-page copy. The other service dates are the
  * current D1 updated_at, used as a floor. The sitemap keeps the later of
  * this date and the live CMS timestamp.
+ * /industries/construction/ and /industries/home-services/ are 2026-12-14
+ * because this change adds a link to the construction-leads article to
+ * their on-page copy.
  * Blog posts take their date from D1.
  */
 export const CODE_LASTMOD = {
@@ -39,13 +42,13 @@ export const CODE_LASTMOD = {
 	"/hyde-park/": "2026-12-01",
 	"/industries/": "2026-12-01",
 	"/industries/auto-dealers/": "2026-11-25",
-	"/industries/construction/": "2026-12-01",
+	"/industries/construction/": "2026-12-14",
 	"/industries/dentists/": "2026-12-06",
 	"/industries/ecommerce/": "2026-12-01",
 	"/industries/financial-services/": "2026-11-25",
 	"/industries/fitness/": "2026-11-25",
 	"/industries/healthcare/": "2026-11-24",
-	"/industries/home-services/": "2026-11-24",
+	"/industries/home-services/": "2026-12-14",
 	"/industries/hvac/": "2026-12-01",
 	"/industries/law-firms/": "2026-12-01",
 	"/industries/real-estate/": "2026-12-01",
