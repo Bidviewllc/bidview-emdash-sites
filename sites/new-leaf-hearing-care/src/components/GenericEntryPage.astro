@@ -1,4 +1,5 @@
 ---
+import BreadcrumbSchema from "./BreadcrumbSchema.astro";
 import PortableRichText from "./PortableRichText.astro";
 import { getSidebarBlogLinks } from "../utils/sidebarBlogLinks";
 
@@ -86,6 +87,7 @@ const blogPostingSchema = publishedDate
         <span aria-hidden="true">&gt;</span>
         <span>{title}</span>
       </nav>
+      <BreadcrumbSchema heading={title} />
       <h1 id="internal-page-heading" class="internal-hero-title">{title}</h1>
       {isBlogEntry && (
         <div class="blog-info-container" aria-label="Blog post information">

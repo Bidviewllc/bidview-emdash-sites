@@ -1,4 +1,5 @@
 ---
+import BreadcrumbSchema from "../components/BreadcrumbSchema.astro";
 import Base from "../layouts/Base.astro";
 import mainHtml from "../lib/community-resources-main.html?raw";
 import filterScript from "../lib/community-resources-script.js?raw";
@@ -10,6 +11,7 @@ export const prerender = false;
   title="Community Resources | New Leaf Hearing Care"
   description="Local organizations and services the audiologists at New Leaf Hearing Care refer patients to, grouped by category."
 >
+  <BreadcrumbSchema shell={mainHtml} />
   <Fragment set:html={mainHtml} />
   <script is:inline set:html={filterScript} />
 </Base>
