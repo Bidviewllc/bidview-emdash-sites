@@ -37,10 +37,13 @@ const heading = inline(s.fill(service.hubHeading || service.name));
 const text = paras(service.hubText);
 const note = paras(service.hubNote);
 const items = service.hubItems ?? [];
+/** Hearing loss and hearing aids price under Your Investment; every other service
+ * under Other Services on the New Patients page (Liz, 2026-12-15). */
+const HEARING = ["hearing-loss", "hearing-aids"];
 const second =
 	service.hubButton === "question"
 		? { label: "Ask a question", href: `${routes.contact}#message` }
-		: { label: "Pricing information", href: `${routes.resources}#investment` };
+		: { label: "Pricing information", href: `${routes.resources}#${HEARING.includes(service.slug) ? "investment" : "other-services"}` };
 ---
 <article class="hs-svc" id={service.slug}>
 	<h2 set:html={heading} />

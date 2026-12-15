@@ -8,6 +8,7 @@
 // Not on this design (template Patient Resources): resource cards / accordion /
 // tag groups, "From our blog", outside organizations, the booking band, breadcrumbs.
 import HsFaq from "../components/hs/HsFaq.astro";
+import HsIcon from "../components/hs/HsIcon.astro";
 import HsLocation from "../components/hs/HsLocation.astro";
 import HsPageHero from "../components/hs/HsPageHero.astro";
 import HsReviews from "../components/hs/HsReviews.astro";
@@ -94,6 +95,8 @@ const anchor = (href: string) => (href.startsWith("#") ? href : h(href));
 				<h2 class="hs-serif" style="line-height:1.15">{text("np_invest_heading")}</h2>
 				{htmlParas("np_invest_text").map((p) => <p style="margin:0 0 12px" set:html={p} />)}
 				<div>{list("np_invest").map((r) => <NpAcc title={r.t} text={r.d} dark />)}</div>
+				{/* Pricing buttons across the site are general; this sends people on to the other services' prices (Liz, 2026-12-15). */}
+				<a class="hs-np-tolink" href="#other-services">See pricing for all other services <HsIcon name="arrowDown" size={18} /></a>
 			</div>
 		</section>
 

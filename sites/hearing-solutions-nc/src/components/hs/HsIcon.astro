@@ -2,7 +2,7 @@
 // The HSNC design's own icons (design/hsnc/*.dc.html), drawn inline so they take
 // the text colour. Decorative: aria-hidden; give the link or button a label.
 interface Props {
-	name: "pin" | "phone" | "phone2" | "fax" | "clock" | "facebook" | "youtube" | "arrow" | "arrowUp" | "prev" | "next" | "plus" | "menu" | "close" | "star" | "quote" | "chevron";
+	name: "pin" | "phone" | "phone2" | "fax" | "clock" | "facebook" | "youtube" | "arrow" | "arrowDown" | "arrowUp" | "prev" | "next" | "plus" | "menu" | "close" | "star" | "quote" | "chevron";
 	size?: number;
 	class?: string;
 	style?: string;
@@ -19,6 +19,7 @@ const filled = { fill: "currentColor" };
 {name === "facebook" && <svg width={size} height={size} viewBox="0 0 24 24" {...filled} aria-hidden="true" class={cls} style={style}><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V9c0-.6.4-1 1-1z" /></svg>}
 {name === "youtube" && <svg width={size} height={size} viewBox="0 0 24 24" {...filled} aria-hidden="true" class={cls} style={style}><path d="M21.6 7.2c-.2-.9-.9-1.6-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4c-.9.2-1.6.9-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8c.2.9.9 1.6 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z" /></svg>}
 {name === "arrow" && <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class={cls} style={style}><path d="M5 12h14M13 6l6 6-6 6" /></svg>}
+{name === "arrowDown" && <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class={cls} style={style}><path d="M12 5v14M6 13l6 6 6-6" /></svg>}
 {name === "arrowUp" && <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class={cls} style={style}><path d="M7 17 17 7M8 7h9v9" /></svg>}
 {name === "prev" && <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" class={cls} style={style}><path d="M15 5l-7 7 7 7" /></svg>}
 {name === "next" && <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" class={cls} style={style}><path d="M9 5l7 7-7 7" /></svg>}
