@@ -1,3 +1,5 @@
+import { quarantine } from "../../../../../shared/contactQuarantine.ts";
+import { quarantineReason } from "../../../../../shared/contactSpam.mjs";
 export const prerender = false;
 
 import { env } from "cloudflare:workers";
@@ -130,9 +132,14 @@ export async function POST({ request }: { request: Request }) {
 	if (!name || !email || !phone || !message) {
 		return fail("Please complete your name, email, phone, and message.", 400);
 	}
-	if (looksLikeSpam(name, email, message)) return ok();
-
-	await saveToD1({ name, email, phone, extra, message });
+	const submission = { name, email, phone, extra, message };
+	const match = quarantineReason(submission.message) || (looksLikeSpam(name, email, message) ? "legacy-spam" : "");
+	if (match) {
+		return await quarantine((env as any).DB, submission, match)
+			? ok()
+			: fail("Unable to save your message. Please try again later.", 503);
+	}
+	await saveToD1(submission);
 
 	const text = [
 		`Name:    ${name}`,

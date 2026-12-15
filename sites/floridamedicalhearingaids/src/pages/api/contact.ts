@@ -1,3 +1,5 @@
+import { quarantine } from "../../../../../shared/contactQuarantine.ts";
+import { quarantineReason } from "../../../../../shared/contactSpam.mjs";
 export const prerender = false;
 
 import { env } from "cloudflare:workers";
@@ -47,6 +49,13 @@ export async function POST({ request }: { request: Request }) {
 	}
 
 	const fullName = `${first} ${last}`;
+	const match = quarantineReason(message);
+	if (match) {
+		const submission = { name: fullName, email, phone, extra: clinic, message };
+		return await quarantine((env as any).DB, submission, match)
+			? redirectTo(THANK_YOU, request.url)
+			: new Response("Unable to save your message. Please try again later.", { status: 503 });
+	}
 	const lines = [
 		`Name:    ${fullName}`,
 		`Email:   ${email}`,

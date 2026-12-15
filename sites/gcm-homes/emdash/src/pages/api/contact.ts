@@ -1,3 +1,5 @@
+import { quarantine } from "../../../../../../shared/contactQuarantine.ts";
+import { quarantineReason } from "../../../../../../shared/contactSpam.mjs";
 // Contact / inquiry form backend for Grant C. Meyer Homes.
 // Saves every lead to D1 (contact_submissions) and emails it via Resend. Modeled
 // on the proven onePHG/Ontario handler. Email is best-effort: if Resend fails the
@@ -136,10 +138,17 @@ export async function POST({ request }: { request: Request }) {
 		message = `${message}\n\n${details.join("\n")}`;
 	}
 
-	await saveToD1({
+	const submission = {
 		name, email, phone, message,
 		extra: [reason, source && `page: ${source}`, cameFrom && `came from: ${cameFrom}`].filter(Boolean).join(" | "),
-	});
+	};
+	const match = quarantineReason(message);
+	if (match) {
+		return await quarantine((env as any).DB, submission, match)
+			? ok()
+			: fail("Unable to save your message. Please try again later.", 503);
+	}
+	await saveToD1(submission);
 
 	const textBody = [
 		`Name:    ${name}`,

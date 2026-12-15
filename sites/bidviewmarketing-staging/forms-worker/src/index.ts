@@ -1,9 +1,10 @@
+import { quarantineReason } from "../../../../shared/contactSpam.mjs";
 /**
  * Bidview Marketing — lead form handler (standalone Worker).
  *
  * Ported from the Liberty Hearing forms Worker (sites/liberty-hearing/forms-worker),
  * which carries the lessons learned on the other Bidview sites. Kept separate from
- * the emdash Worker for the same reason: this imports nothing and cold-starts in
+ * the emdash Worker for the same reason: this avoids framework imports and cold-starts in
  * milliseconds, where the emdash bundle takes seconds.
  *
  * Handles BOTH forms on the site:
@@ -226,6 +227,7 @@ async function handlePost(request: Request, env: Env): Promise<Response> {
 	//    hidden field and a heuristic can misfire, so every row is kept for review.
 	const blocked =
 		(data.bv_hp && data.bv_hp.trim() !== "" ? "honeypot" : "") ||
+		quarantineReason(message, true) ||
 		(looksLikeSpam(name, message) ? "spam" : "") ||
 		(await turnstileReason(env, data["cf-turnstile-response"], request)) ||
 		botReason(data.bv_fs);
@@ -236,7 +238,7 @@ async function handlePost(request: Request, env: Env): Promise<Response> {
 	const saved = await saveToD1(env, { name, email, phone, website, page, extra, message });
 
 	if (blocked) {
-		console.log(`Bot check blocked email (${blocked}), saved=${saved}, from`, email);
+		if (!saved) return fail("Unable to save your message. Please try again later.", 503);
 		return ok();
 	}
 

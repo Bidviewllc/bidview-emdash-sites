@@ -1,3 +1,5 @@
+import { quarantine } from "../../../../../shared/contactQuarantine.ts";
+import { quarantineReason } from "../../../../../shared/contactSpam.mjs";
 export const prerender = false;
 
 import { env } from "cloudflare:workers";
@@ -147,8 +149,14 @@ export async function POST({ request }: { request: Request }) {
 			get("date_of_birth") ? `Date of Birth: ${get("date_of_birth")}` : null,
 			get("closest_clinic") ? `Closest Clinic: ${get("closest_clinic")}` : null,
 		].filter((l) => l !== null).join("\n");
-		if (looksLikeSpam(iName, iEmail, detail)) return ok();
-		await saveToD1({ name: iName, email: iEmail, phone: iPhone, extra: "Insurance Verification", message: detail });
+		const submission = { name: iName, email: iEmail, phone: iPhone, extra: "Insurance Verification", message: detail };
+		const match = quarantineReason(submission.message) || (looksLikeSpam(iName, iEmail, detail) ? "legacy-spam" : "");
+		if (match) {
+			return await quarantine((env as any).DB, submission, match)
+				? ok()
+				: fail("Unable to save your message. Please try again later.", 503);
+		}
+		await saveToD1(submission);
 		const text = [`Name:    ${iName}`, `Email:   ${iEmail}`, `Phone:   ${iPhone}`, "", "Insurance benefit check:", detail, "", `— Submitted via ${SITE} insurance verification form`].join("\n");
 		if (!(await sendViaResend(`New Insurance Verification Request — ${iName}`, text, iEmail))) {
 			return fail("Could not send your request. Please call us instead.", 502);
@@ -167,10 +175,15 @@ export async function POST({ request }: { request: Request }) {
 	if (!name || !email || !phone || !message) {
 		return fail("Please complete your name, email, phone, and message.", 400);
 	}
-	if (looksLikeSpam(name, email, message)) return ok();
-
 	const loc = clinic && !/^(clinic|location)$/i.test(clinic.trim()) && !/required/i.test(clinic) ? clinic : "";
-	await saveToD1({ name, email, phone, extra: loc, message });
+	const submission = { name, email, phone, extra: loc, message };
+	const match = quarantineReason(submission.message) || (looksLikeSpam(name, email, message) ? "legacy-spam" : "");
+	if (match) {
+		return await quarantine((env as any).DB, submission, match)
+			? ok()
+			: fail("Unable to save your message. Please try again later.", 503);
+	}
+	await saveToD1(submission);
 
 	const text = [
 		`Name:    ${name}`,

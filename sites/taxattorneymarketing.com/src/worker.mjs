@@ -1,3 +1,4 @@
+import { quarantineReason } from "../../../shared/contactSpam.mjs";
 // Cloudflare Worker for Tax Attorney Marketing by Bidview (taxattorneymarketing.com)
 // Responsibilities:
 // 1. Canonical redirect on the production host: http -> https, www -> apex, and
@@ -893,14 +894,16 @@ export async function handleContactRequest(request, env, sendFetch = fetch) {
     });
   }
 
-  const isFlaggedSpam = Boolean(fax_number.trim());
+  const contentReason = quarantineReason(cleanProblem, true);
+  const isFlaggedSpam = Boolean(fax_number.trim() || contentReason);
   const environment = env.ENVIRONMENT || 'staging';
   const nowIso = new Date(nowMs).toISOString();
   const leadId = `tam_${submissionId.slice(0, 8)}`;
   const idempotencyKey = `tam-contact-${submissionId}`;
   const sourceBucket = classifySourceBucket({ utmSource, utmMedium, contentId });
   const leadStage = isFlaggedSpam ? 'flagged_spam' : 'unique_submission';
-  const moderationStatus = isFlaggedSpam ? 'flagged_honeypot' : 'clean';
+  const moderationStatus = fax_number.trim() ? 'flagged_honeypot'
+    : contentReason ? `flagged_${contentReason}` : 'clean';
   const initialDeliveryStatus = isFlaggedSpam
     ? DELIVERY_STATUS.SUPPRESSED_SPAM
     : DELIVERY_STATUS.SAVED_PENDING;
@@ -971,7 +974,7 @@ export async function handleContactRequest(request, env, sendFetch = fetch) {
     });
   }
 
-  // Flagged honeypot submissions stop here: stored as flagged for audit, never routed to inbox.
+  // Flagged submissions stop here: stored as flagged for audit, never routed to inbox.
   if (
     storedRow.moderation_status === 'flagged_honeypot' ||
     storedRow.delivery_status === DELIVERY_STATUS.SUPPRESSED_SPAM

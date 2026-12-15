@@ -1,3 +1,4 @@
+import { quarantineReason } from "../../../../../shared/contactSpam.mjs";
 export const prerender = false;
 
 import { env } from "cloudflare:workers";
@@ -193,16 +194,12 @@ export async function POST({ request }: { request: Request }) {
 		return fail("Please enter a valid email address.", 400);
 	}
 
-	// 4. Spam — rejected BEFORE any email is sent, so junk can never burn quota
-	if (looksLikeSpam(name, message)) {
-		console.log("Spam filter tripped — dropping submission from", email);
-		return ok();
-	}
-
 	// 5. Bot checks — FALLBACK COPY of forms-worker/src/index.ts (keep in sync).
 	//    Live traffic is served by the `liberty-hearing-forms` Worker via a Workers
 	//    Route; this only runs if that route is removed. Blocked = saved, not emailed.
 	const blocked =
+		quarantineReason(message) ||
+		(looksLikeSpam(name, message) ? "spam" : "") ||
 		(await turnstileReason(data["cf-turnstile-response"], request)) || botReason(data.lhc_fs);
 
 	const extra = [
@@ -217,7 +214,7 @@ export async function POST({ request }: { request: Request }) {
 	const saved = await saveToD1({ name, email, phone, extra, message });
 
 	if (blocked) {
-		console.log(`Bot check blocked email (${blocked}), saved=${saved}, from`, email);
+		if (!saved) return fail("Unable to save your message. Please try again later.", 503);
 		return ok();
 	}
 

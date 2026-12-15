@@ -1,3 +1,4 @@
+import { quarantineReason } from "../../../../shared/contactSpam.mjs";
 import { env } from "cloudflare:workers";
 // @ts-ignore — Cloudflare Email Workers runtime module
 import { EmailMessage } from "cloudflare:email";
@@ -273,7 +274,7 @@ export async function handleLead(request: Request, type: LeadForm): Promise<Lead
 		};
 	}
 
-	const blocked = spamReason(form);
+	const blocked = spamReason(form) || quarantineReason(parsed.fields.message, true) || "";
 	try {
 		const id = await saveSubmission(type, parsed.fields, blocked);
 		if (blocked) {
