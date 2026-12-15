@@ -1,3 +1,5 @@
+import { quarantine } from "../../../../../shared/contactQuarantine.ts";
+import { quarantineReason } from "../../../../../shared/contactSpam.mjs";
 // POST /api/schedule
 // Receives the schedule popup form, validates server-side, and sends an email
 // via Resend (https://resend.com) to info@duethearing.com.
@@ -135,13 +137,20 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
   }
 
-  await saveToD1(cfEnv, {
+  const submission = {
     name: `${firstName} ${lastName}`.trim(),
     email,
     phone,
     extra: [reason, preferredDate ? `preferred: ${preferredDate}` : ''].filter(Boolean).join(' | '),
     message,
-  });
+  };
+  const match = quarantineReason(message);
+  if (match) {
+    return await quarantine((cfEnv as any).DB, submission, match)
+      ? Response.json({ ok: true })
+      : Response.json({ ok: false, error: 'storage_failed' }, { status: 503 });
+  }
+  await saveToD1(cfEnv, submission);
 
   const apiKey: string = (cfEnv as any)?.RESEND_API_KEY || '';
   const from: string = (cfEnv as any)?.RESEND_FROM || 'Duet Hearing <appointments@duethearing.com>';

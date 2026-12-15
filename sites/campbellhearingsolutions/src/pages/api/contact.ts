@@ -1,3 +1,5 @@
+import { quarantine } from "../../../../../shared/contactQuarantine.ts";
+import { quarantineReason } from "../../../../../shared/contactSpam.mjs";
 export const prerender = false;
 
 import { env } from "cloudflare:workers";
@@ -156,8 +158,14 @@ export async function POST({ request }: { request: Request }) {
 			get("input_14") ? `Plan Number (Secondary): ${get("input_14")}` : null,
 			get("input_9") ? `Date of Birth: ${get("input_9")}` : null,
 		].filter((l) => l !== null).join("\n");
-		if (looksLikeSpam(iName, iEmail, detail)) return ok(); // drop spam silently
-		await saveToD1({ name: iName, email: iEmail, phone: iPhone, extra: "Insurance Verification", message: detail });
+		const submission = { name: iName, email: iEmail, phone: iPhone, extra: "Insurance Verification", message: detail };
+		const match = quarantineReason(submission.message) || (looksLikeSpam(iName, iEmail, detail) ? "legacy-spam" : "");
+		if (match) {
+			return await quarantine((env as any).DB, submission, match)
+				? ok()
+				: fail("Unable to save your message. Please try again later.", 503);
+		}
+		await saveToD1(submission);
 		const text = [`Name:    ${iName}`, `Email:   ${iEmail}`, `Phone:   ${iPhone}`, "", "Insurance benefit check:", detail, "", `— Submitted via ${SITE} insurance verification form`].join("\n");
 		if (!(await sendViaResend(`New Insurance Verification Request — ${iName}`, text, iEmail))) {
 			return fail("Could not send your request. Please call us instead.", 502);
@@ -173,12 +181,14 @@ export async function POST({ request }: { request: Request }) {
 		return fail("Please complete your name, email, phone, and message.", 400);
 	}
 
-	// Spam backstop — drop silently (no email/DB pollution) so bots get a success response.
-	if (looksLikeSpam(name, email, message)) {
-		return ok();
+	const submission = { name, email, phone, extra: "", message };
+	const match = quarantineReason(submission.message) || (looksLikeSpam(name, email, message) ? "legacy-spam" : "");
+	if (match) {
+		return await quarantine((env as any).DB, submission, match)
+			? ok()
+			: fail("Unable to save your message. Please try again later.", 503);
 	}
-
-	await saveToD1({ name, email, phone, extra: "", message });
+	await saveToD1(submission);
 
 	const text = [`Name:    ${name}`, `Email:   ${email}`, `Phone:   ${phone}`, "", "Message:", message, "", `— Submitted via ${SITE} contact form`].join("\n");
 	if (!(await sendViaResend(`New Contact Form Lead — ${name}`, text, email))) {

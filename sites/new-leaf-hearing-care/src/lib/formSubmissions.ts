@@ -75,6 +75,7 @@ export async function saveSubmission(input: {
   phone?: string;
   payload?: unknown;
   request?: Request;
+  blocked?: string;
 }): Promise<number | null> {
   const db = await getDb();
   if (!db) return null;
@@ -83,8 +84,8 @@ export async function saveSubmission(input: {
     const result = await db
       .prepare(
         `INSERT INTO form_submissions
-           (source, first_name, last_name, email, phone, payload, page_url, user_agent)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+           (source, first_name, last_name, email, phone, payload, page_url, user_agent, delivery_status, delivery_detail)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .bind(
         input.source,
@@ -94,7 +95,9 @@ export async function saveSubmission(input: {
         clip(input.phone, 50),
         input.payload === undefined ? null : JSON.stringify(input.payload),
         clip(input.request?.headers.get('referer'), 500),
-        clip(input.request?.headers.get('user-agent'), 500)
+        clip(input.request?.headers.get('user-agent'), 500),
+        input.blocked ? 'blocked' : 'pending',
+        input.blocked ? `[BLOCKED: ${input.blocked}] saved, not emailed` : null
       )
       .run();
     return result.meta?.last_row_id ?? null;

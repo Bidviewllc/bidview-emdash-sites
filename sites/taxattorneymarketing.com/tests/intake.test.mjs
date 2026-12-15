@@ -800,3 +800,23 @@ test('inquiry script queues form_start and generate_lead through the gtag stub',
   assert.match(siteJs, /gtag\('event', 'generate_lead'/);
   assert.match(siteJs, /form\.addEventListener\('focusin', trackFormStart\)/);
 });
+
+test('marketing pitch is suppressed even on retry while an SEO prospect reaches the sink', async () => {
+  const env = await createLocalWorkerEnv({ rateLimitPerMin: 5 });
+  const pitch = buildSamplePayload('44444444-2222-4333-8444-555555555555', {
+    problemNote: 'Website Marketing Audit for $195',
+  });
+  for (let i = 0; i < 2; i++) {
+    const response = await worker.fetch(makePostRequest(pitch), env);
+    assert.equal((await response.json()).flagged, true);
+    assert.equal(env._stagingSinkDeliveries.length, 0);
+  }
+  const rows = env.DB._sqlite.prepare('SELECT * FROM lead_submissions').all();
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].moderation_status, 'flagged_marketing-audit');
+  assert.equal(rows[0].delivery_status, DELIVERY_STATUS.SUPPRESSED_SPAM);
+  await worker.fetch(makePostRequest(buildSamplePayload('55555555-2222-4333-8444-555555555555', {
+    problemNote: 'Could we schedule a call about SEO services and a free website audit?',
+  })), env);
+  assert.equal(env._stagingSinkDeliveries.length, 1);
+});

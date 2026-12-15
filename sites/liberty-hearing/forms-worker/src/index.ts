@@ -1,8 +1,9 @@
+import { quarantineReason } from "../../../../shared/contactSpam.mjs";
 /**
  * Liberty Hearing Center — appointment request handler (standalone Worker).
  *
  * This is a VERBATIM port of the behaviour in the emdash app's
- * `src/pages/api/contact.ts`. It deliberately imports nothing: the whole point
+ * `src/pages/api/contact.ts`. It has no framework dependencies: the whole point
  * is that this Worker is a few KB and cold-starts in single-digit ms, where the
  * emdash Worker took ~5s to initialise its 11.2MB bundle before it could even
  * return a 405.
@@ -240,12 +241,6 @@ async function handlePost(request: Request, env: Env): Promise<Response> {
 		return fail("Please enter a valid email address.", 400);
 	}
 
-	// 4. Spam — rejected BEFORE any email is sent, so junk can never burn quota
-	if (looksLikeSpam(name, message)) {
-		console.log("Spam filter tripped — dropping submission from", email);
-		return ok();
-	}
-
 	// 5. Bot check (2026-09-17). The /contact/ page runs a tiny script that puts
 	//    the time the visitor spent on the page into `lhc_fs` at submit. Bots that
 	//    POST straight from scraped HTML never run it — every lead received before
@@ -257,6 +252,8 @@ async function handlePost(request: Request, env: Env): Promise<Response> {
 	//    Turnstile runs first and is the primary gate; the timing check is a
 	//    second layer that still works if Cloudflare's siteverify is unreachable.
 	const blocked =
+		quarantineReason(message) ||
+		(looksLikeSpam(name, message) ? "spam" : "") ||
 		(await turnstileReason(env, data["cf-turnstile-response"], request)) || botReason(data.lhc_fs);
 
 	const extra = [
@@ -271,7 +268,7 @@ async function handlePost(request: Request, env: Env): Promise<Response> {
 	const saved = await saveToD1(env, { name, email, phone, extra, message });
 
 	if (blocked) {
-		console.log(`Bot check blocked email (${blocked}), saved=${saved}, from`, email);
+		if (!saved) return fail("Unable to save your message. Please try again later.", 503);
 		return ok(); // answer exactly like success so the bot learns nothing
 	}
 

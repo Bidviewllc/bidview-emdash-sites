@@ -1,3 +1,4 @@
+import { quarantine } from "../../../../../shared/contactQuarantine.ts";
 export const prerender = false;
 
 import { env } from "cloudflare:workers";
@@ -37,27 +38,6 @@ async function saveToD1(d: Record<string, string>): Promise<void> {
 			.run();
 	} catch (err) {
 		console.error("D1 save failed (non-fatal):", err);
-	}
-}
-
-// Keep suspected pitches out of both the normal lead list and notifications.
-async function quarantine(d: Record<string, string>, reason: string): Promise<boolean> {
-	const db = (env as any).DB;
-	if (!db) return false;
-	try {
-		await db.prepare(
-			`CREATE TABLE IF NOT EXISTS contact_quarantine (
-				id TEXT PRIMARY KEY, name TEXT, email TEXT, phone TEXT,
-				extra TEXT, message TEXT, created_at TEXT NOT NULL, reason TEXT NOT NULL
-			)`
-		).run();
-		const result = await db.prepare(
-			`INSERT INTO contact_quarantine (id, name, email, phone, extra, message, created_at, reason)
-			 VALUES (?, ?, ?, ?, ?, ?, datetime('now'), ?)`
-		).bind(crypto.randomUUID(), d.name, d.email, d.phone, d.extra, d.message, reason).run();
-		return result.success && result.meta.changes === 1;
-	} catch {
-		return false;
 	}
 }
 
@@ -149,7 +129,7 @@ export async function POST({ request }: { request: Request }) {
 	const submission = { name, email, phone, extra: reason, message };
 	const match = quarantineReason(message);
 	if (match) {
-		if (!(await quarantine(submission, match))) {
+		if (!(await quarantine((env as any).DB, submission, match))) {
 			console.error("Ontario contact form: quarantine storage unavailable");
 			return fail("Unable to save your message. Please try again later.", 503);
 		}

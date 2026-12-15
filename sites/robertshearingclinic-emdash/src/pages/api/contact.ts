@@ -1,3 +1,5 @@
+import { quarantine } from "../../../../../shared/contactQuarantine.ts";
+import { quarantineReason } from "../../../../../shared/contactSpam.mjs";
 export const prerender = false;
 
 import { env } from "cloudflare:workers";
@@ -137,8 +139,14 @@ export async function POST({ request }: { request: Request }) {
 			get("input_14") ? `Plan Number (Secondary): ${get("input_14")}` : null,
 			get("input_9") ? `Date of Birth: ${get("input_9")}` : null,
 		].filter((l) => l !== null).join("\n");
-		if (looksLikeSpam(name, email, detail)) return ok();
-		await saveToD1({ name, email, phone, extra: "Insurance Verification", message: detail });
+		const submission = { name, email, phone, extra: "Insurance Verification", message: detail };
+		const match = quarantineReason(submission.message) || (looksLikeSpam(name, email, detail) ? "legacy-spam" : "");
+		if (match) {
+			return await quarantine((env as any).DB, submission, match)
+				? ok()
+				: fail("Unable to save your message. Please try again later.", 503);
+		}
+		await saveToD1(submission);
 		const text = [`Name:    ${name}`, `Email:   ${email}`, `Phone:   ${phone}`, "", "Insurance details:", detail, "", `— Submitted via ${SITE} insurance verification form`].join("\n");
 		if (!(await sendViaResend(`New Insurance Verification Request — ${name}`, text, email))) {
 			return fail("Could not send your request. Please call us instead.", 502);
@@ -158,9 +166,14 @@ export async function POST({ request }: { request: Request }) {
 	if (!name || !email || !phone || !message) {
 		return fail("Please complete your name, email, phone, and message.", 400);
 	}
-	if (looksLikeSpam(name, email, message)) return ok();
-
-	await saveToD1({ name, email, phone, extra: "", message });
+	const submission = { name, email, phone, extra: "", message };
+	const match = quarantineReason(submission.message) || (looksLikeSpam(name, email, message) ? "legacy-spam" : "");
+	if (match) {
+		return await quarantine((env as any).DB, submission, match)
+			? ok()
+			: fail("Unable to save your message. Please try again later.", 503);
+	}
+	await saveToD1(submission);
 
 	const text = [`Name:    ${name}`, `Email:   ${email}`, `Phone:   ${phone}`, "", "Message:", message, "", `— Submitted via ${SITE} contact form`].join("\n");
 	if (!(await sendViaResend(`New Contact Form Lead — ${name}`, text, email))) {

@@ -23,7 +23,7 @@ const statement = (sql, values = []) => ({
     if (dbDown) throw new Error('D1 down');
     if (/^\s*INSERT INTO form_submissions/.test(sql)) {
       const [source, firstName, lastName, email, phone, payload] = values;
-      rows.push({ source, firstName, lastName, email, phone, payload: JSON.parse(payload), status: 'pending' });
+      rows.push({ source, firstName, lastName, email, phone, payload: JSON.parse(payload), status: values[8], detail: values[9] });
       return { meta: { last_row_id: rows.length } };
     }
     if (/^\s*UPDATE form_submissions/.test(sql)) Object.assign(rows[values[2] - 1], { status: values[0], detail: values[1] });
@@ -59,6 +59,14 @@ test('a filled honeypot is saved flagged, not emailed, and reported as blocked',
   assert.equal(rows[0].email, 'pat@example.com');
   assert.equal(rows[0].payload.extra, '[BLOCKED: honeypot]');
   assert.equal(rows[0].status, 'blocked');
+  assert.equal(emails.length, 0);
+});
+
+test('a marketing pitch is inserted as blocked before any notification', async () => {
+  const response = await send({ ...lead, message: 'Website Marketing Audit for $195' });
+  assert.deepEqual(await response.json(), { ok: true, blocked: true });
+  assert.equal(rows[0].status, 'blocked');
+  assert.match(rows[0].detail, /marketing-audit/);
   assert.equal(emails.length, 0);
 });
 

@@ -1,3 +1,4 @@
+import { quarantineReason } from "../../../../../shared/contactSpam.mjs";
 import type { APIRoute } from 'astro';
 import { CONTACT } from '../../data/pricing';
 import { saveSubmission, markDelivery } from '../../lib/formSubmissions';
@@ -55,20 +56,21 @@ async function handleSubmission(body: ContactBody, request: Request): Promise<Re
   // Honeypot: autofill can fill it for a real person, so never drop the submission.
   // It is saved flagged `[BLOCKED: reason]` (as on our other sites) and not emailed.
   const honeypot = clean(body.website, 200);
-  if (honeypot) {
+  const blocked = honeypot ? 'honeypot' : quarantineReason(message);
+  if (blocked) {
     const blockedId = await saveSubmission({
       source: 'contact-form',
       firstName,
       lastName,
       email,
       phone: phone || undefined,
-      payload: { office, topic: topic || null, message: message || null, website: honeypot, extra: '[BLOCKED: honeypot]' },
+      payload: { office, topic: topic || null, message: message || null, website: honeypot, extra: `[BLOCKED: ${blocked}]` },
+      blocked,
       request,
     });
     if (blockedId === null) {
       return Response.json({ error: 'Could not send your message right now. Please call us.' }, { status: 500 });
     }
-    await markDelivery(blockedId, 'blocked', '[BLOCKED: honeypot] saved, not emailed');
     return Response.json({ ok: true, blocked: true });
   }
 
