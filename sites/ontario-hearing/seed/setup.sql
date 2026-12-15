@@ -6842,7 +6842,9 @@ Enjoy the convenience of hearing services at home.  If you can’t make it to o
 
 #### Hearing Aid Cleaning & Repairs
 
-Routine care from an audiologist extends the life of your hearing aids and keeps sound clear. We offer in-office cleaning, checks, and ongoing support after your fitting.', '', 11);
+Routine care from an audiologist extends the life of your hearing aids and keeps sound clear. We offer in-office cleaning, checks, and ongoing support after your fitting.
+
+Ontario Hearing Center repairs and cleans hearing aids in Rochester, NY. Our audiologists handle cleaning and checks in the office at 2210 Monroe Avenue, Brighton, Rochester NY, and they keep supporting your hearing aids after the fitting. Call (585) 442-4180 to book a repair visit.', '', 11);
 
 INSERT OR REPLACE INTO "ec_service_pages" (id, slug, status, locale, version, title, created_at, updated_at, published_at, "meta_title", "meta_description", "lead", "content", "hero_image_url", "sort_order") VALUES ('tinnitus', 'tinnitus', 'published', 'en', 1, 'Tinnitus Treatment in Rochester, NY', datetime('now'), datetime('now'), datetime('now'), 'Tinnitus Evaluation & Management in Rochester, NY | Ontario Hearing Center', 'Ontario Hearing Center provides tinnitus evaluation and management in Rochester, NY. Our audiologists identify the cause of your tinnitus and build a personalized plan for lasting relief.', 'Ontario Hearing Center provides tinnitus treatment, evaluation, and management in Rochester, NY.', '_**Ontario Hearing Center provides tinnitus treatment, evaluation, and management in Rochester, NY.**_
 
