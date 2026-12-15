@@ -126,7 +126,15 @@ for (const [i, [site, file = contact, fields]] of cases.entries()) {
 }
 
 test('agency inquiries and single URLs pass, promotional offers do not', () => {
-  assert.equal(quarantineReason(prospect, true), null);
+  for (const message of [
+    prospect,
+    'We offer hearing aids in Denver and need SEO services.',
+    'We provide tax advice. How much do your marketing services cost?',
+    'We offer hearing tests. I would like a free website audit.',
+    'Can you do a website audit for $195?',
+  ]) assert.equal(quarantineReason(message, true), null);
+  assert.equal(quarantineReason('Could you put me in touch with the owner? We offer SEO services and backlinks.', true), 'search-marketing');
+  assert.equal(quarantineReason('We provide a free website audit.', true), 'marketing-audit');
   assert.equal(quarantineReason('We offer hearing tests and are looking for SEO services.', true), null);
   assert.equal(quarantineReason('Our agency can improve your Google rankings.', true), 'search-marketing');
   assert.equal(quarantineReason('We offer SEO services and backlinks', true), 'search-marketing');

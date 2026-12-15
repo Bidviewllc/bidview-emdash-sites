@@ -18,16 +18,25 @@ export function quarantineReason(message, agency = false) {
 		&& /\b(?:digital newspapers|news outlets|press releases?)\b/.test(text))
 		return "press-placement";
 
-	// A business describing its own services can still be a prospective client.
-	const buyer = agency && /\b(?:looking for|(?:i am|we are|i['’]m|we['’]re) interested in|need help with|requesting|can you|could you|do you offer|can we schedule)\b/.test(text);
-	const seller = /\b(?:we (?:offer|provide|can|could|help)|i (?:offer|can|help)|our (?:agency|team) (?:offers|can)|offer of paid|help businesses)\b/.test(text);
-	if (!buyer && (!agency || seller || /[$€£]\s*\d/.test(text)) && /\b(?:website|seo|marketing) audit\b/.test(text)
-		&& /(?:[$€£]\s*\d|\b(?:free|complimentary|schedule a call)\b)/.test(text))
-		return "marketing-audit";
-	const salesPitch = /\b(?:we (?:can |could )?help|we offer|our (?:team|agency|services)|schedule a (?:quick )?call|book a consultation|i can help|help businesses|offer of paid)\b/;
+	// Agency buyers often describe their own services. Require a direct
+	// offer of marketing work, even if the seller opens with a question.
+	const directOffer = /\b(?:(?:we|i|our (?:agency|team)) (?:can |could )?(?:offer|offers|provide|sell|deliver|perform|build|do)|offer of) (?:you |your (?:company|business) )?(?:an? |our )?(?:free |complimentary |paid |professional |quality |high-quality |affordable )?/;
+	const audit = /\b(?:website|seo|marketing) audit\b/;
 	const marketing = /\b(?:seo services|backlinks?|guest posts?|marketing services|website traffic|google rankings?|rank higher|online reputation|chatgpt visibility|website redesign|redesign and refresh)\b/;
-	if (!buyer && (agency ? seller : salesPitch.test(text)) && marketing.test(text))
-		return "search-marketing";
+	if (agency) {
+		const offersAudit = new RegExp(directOffer.source + audit.source);
+		const pricedAudit = /\b(?:website|seo|marketing) audit (?:for |from |at )?[$€£]\s*\d/;
+		if (offersAudit.test(text) || (pricedAudit.test(text) && !/\b(?:need|want|request|looking for|can you|could you|do you offer|would like)\b/.test(text)))
+			return "marketing-audit";
+		const improve = /\b(?:we|i|our (?:agency|team)) (?:can |could )?(?:help (?:you|businesses) )?(?:improve|boost|increase|grow|drive|generate) (?:your |more )?/;
+		if (new RegExp('(?:' + directOffer.source + '|' + improve.source + ')' + marketing.source).test(text))
+			return "search-marketing";
+	} else {
+		if (audit.test(text) && /(?:[$€£]\s*\d|\b(?:free|complimentary|schedule a call)\b)/.test(text))
+			return "marketing-audit";
+		const salesPitch = /\b(?:we (?:can |could )?help|we offer|our (?:team|agency|services)|schedule a (?:quick )?call|book a consultation|i can help|help businesses|offer of paid)\b/;
+		if (salesPitch.test(text) && marketing.test(text)) return "search-marketing";
+	}
 	if (/\bread the news\b/.test(text) && /\$[\d,]+ per month\b/.test(text) && /https?:\/\//.test(text))
 		return "income-promotion";
 
