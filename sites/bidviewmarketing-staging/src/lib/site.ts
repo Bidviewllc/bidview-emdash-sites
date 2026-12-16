@@ -1,3 +1,5 @@
+import guides from './guides.json';
+
 // Site-wide settings for bidviewmarketing.com.
 //
 // SITE_URL is the PRODUCTION origin. Canonicals, Open Graph URLs, schema @ids and
@@ -39,6 +41,8 @@ export const absoluteUrl = (path: string) => new URL(path, SITE_URL).toString();
 export const SITEMAP_PATHS = [
   '/',
   '/about/',
+  '/blog/',
+  ...guides.map(({ slug }) => `/blog/${slug}/`),
   '/contact-us/',
   '/audiology-marketing/',
   '/audiology-marketing/audiology-seo/',

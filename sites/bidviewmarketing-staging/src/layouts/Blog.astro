@@ -1,0 +1,70 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { absoluteUrl, ORGANIZATION_ID } from '../lib/site';
+import guides from '../lib/guides.json';
+import '../../Pages/internal-pages-custom.css';
+
+interface Props { guide?: (typeof guides)[number] }
+const { guide } = Astro.props;
+const title = guide?.title ?? 'Audiology Marketing Guides | Bidview Marketing';
+const description = guide?.description ?? 'Practical guides for audiology practice owners on growing a practice and choosing a marketing agency.';
+const schema = guide ? [{
+  '@type': 'BlogPosting',
+  headline: guide.headline,
+  description,
+  mainEntityOfPage: absoluteUrl('/blog/' + guide.slug + '/'),
+  author: { '@type': 'Person', name: 'Cameron LiButti' },
+  publisher: { '@id': ORGANIZATION_ID },
+  datePublished: '2026-12-16',
+}] : [];
+---
+<BaseLayout title={title} metaDescription={description} ogType={guide ? 'article' : 'website'} schema={schema}>
+  <SiteHeader />
+  <main class="guides">
+    <header>
+      <div>
+        <a href={guide ? '/blog/' : '/'}>← {guide ? 'All guides' : 'Bidview Marketing'}</a>
+        <h1>{guide?.headline ?? 'Audiology Marketing Guides'}</h1>
+        {guide && <p>{guide.by} · December 16, 2026</p>}
+      </div>
+    </header>
+    {guide && <article><slot /></article>}
+    <nav aria-label="Audiology marketing guides">
+      {guide && <h2>Related reading</h2>}
+      {guides.filter(item => item.slug !== guide?.slug).map(item => (
+        <section>
+          <h2><a href={'/blog/' + item.slug + '/'}>{item.headline}</a></h2>
+          {!guide && <p>{item.description}</p>}
+        </section>
+      ))}
+    </nav>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+<style is:global>
+  .guides { font: 400 18px/1.7 Roboto, sans-serif; color: var(--color-text); overflow-wrap: anywhere; }
+  .guides header { background: linear-gradient(115deg, #f8fbff, #efedff); padding: 150px 0 48px; }
+  .guides :is(header > div,article,nav) { width: min(100% - 40px, 760px); margin: auto; }
+  .guides header > div { width: min(100% - 40px, 940px); }
+  .guides :is(h1,h2,h3) { font-weight: 700; line-height: 1.17; color: var(--color-black); text-wrap: balance; }
+  .guides h1 { font-size: clamp(34px, 5vw, 60px); letter-spacing: -.035em; margin: 20px 0; }
+  .guides h2 { font-size: clamp(28px, 3vw, 38px); margin: 1.5em 0 .6em; }
+  .guides h3 { font-size: 23px; margin: 1.5em 0 .6em; }
+  .guides a { color: var(--color-primary); text-decoration: underline; text-underline-offset: .16em; }
+  .guides a:hover { color: var(--color-accent); }
+  .guides article, .guides nav { padding: 40px 0; }
+  .guides :is(p,li) { font: inherit; margin-bottom: 1em; }
+  .guides article > p:first-child { font-size: 1.16em; color: var(--color-black); }
+  .guides ul { list-style: disc; padding-left: 1.4em; }
+  .guides li::marker { color: var(--color-primary); }
+  .guides .comparison { overflow: auto; margin: 28px 0; }
+  .guides table { border-collapse: collapse; min-width: 580px; font-size: 16px; }
+  .guides :is(th,td) { text-align: left; vertical-align: top; padding: 14px; border: 1px solid var(--color-light-primary); }
+  .guides tr:first-child { background: var(--color-primary); color: white; }
+  .guides tr:nth-child(even) { background: var(--color-light); }
+  .guides nav { border-top: 1px solid var(--color-light-primary); }
+  .guides nav h2 { margin: 0 0 16px; font-size: 26px; }
+  .guides section { padding: 16px 0; }
+</style>
