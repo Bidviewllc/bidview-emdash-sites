@@ -405,3 +405,23 @@ a.tag::after { content: ""; position: absolute; inset: -9px 0; }
 .search-hit .h3 a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .search-hit p { margin: 0; }
 .search-hit mark { background: var(--a-tint); color: inherit; padding: 0 2px; border-radius: 3px; }
+
+/* Review controls groups fold away (Liz, 2026-12-21). */
+.rc-sec { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #E6E6E3; padding-top: 10px; }
+.rc-sec:first-child { border-top: 0; padding-top: 0; }
+.rc-sec > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-top: 0; }
+.rc-sec > summary::-webkit-details-marker { display: none; }
+.rc-sec > summary::after { content: "+"; font-size: 20px; line-height: 1; color: #5E646B; }
+.rc-sec[open] > summary::after { content: "−"; }
+.rc-sec > summary:focus-visible { outline: 2px solid #1B1F23; outline-offset: 2px; border-radius: 4px; }
+
+/* Desktop header content stays inside the page width, so the logo and the
+   Book button don't sit at the screen edges on wide screens (Liz, 2026-12-21).
+   Backgrounds still run full width. 1248px = the page content box; narrower
+   wraps the default H3 header (it needs 1216px). */
+.hd-desk .hx-util:not(.plain), .hd-desk .hdr {
+	padding-left: max(32px, calc((100% - 1248px) / 2));
+	padding-right: max(32px, calc((100% - 1248px) / 2));
+}
+.hd-desk .hx-v1 .hx-util, .hd-desk .hx-v1 .hdr { padding-left: max(260px, calc((100% - 1248px) / 2 + 228px)); }
+.hd-desk .hx-v1 .hx-badge { left: max(32px, calc((100% - 1248px) / 2)); }

@@ -87,11 +87,10 @@ const city = practice.city;
 				<span class="eyebrow">Services</span>
 				<h2 class="h2">{tx("home_services_heading")}</h2>
 				<p class="lead">{tx("home_services_intro")}</p>
-			</div>
-			<div class="stack g24">
-				<ServiceCards links={svcLinks} items={services.filter((x) => x.onHome !== false && !x.hideFromHub)} />
+				{/* Under the description, not after the cards (Liz, 2026-12-21). */}
 				<a class="link-arrow" href={h(routes.services)} style="align-self: flex-start">View all services <Icon name="arrowR" size={18} /></a>
 			</div>
+			<ServiceCards links={svcLinks} items={services.filter((x) => x.onHome !== false && !x.hideFromHub)} />
 			{
 				sample && (
 					<div class="stack g12" style="max-width: 400px">

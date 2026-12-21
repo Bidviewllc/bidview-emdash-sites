@@ -5,7 +5,8 @@
 //
 // Every setting is written to the address bar, so a shared link reproduces the
 // view. Values equal to the default are left out to keep links short.
-import { FOOTERS, globalDefaults, HEADERS, HEROES, PALETTES, TEAM_LAYOUTS, getSettings, type HeroKey } from "../lib/settings";
+import { FOOTERS, HEADERS, HEROES, PALETTES, TEAM_LAYOUTS, getSettings, type HeroKey } from "../lib/settings";
+import { DEMO_FOOTERS, DEMO_HEADERS, PRESETS } from "../lib/presets";
 import Icon from "./Icon.astro";
 
 const { practice } = Astro.locals.site;
@@ -32,7 +33,7 @@ const start = (t: Tweak) => {
 const pageDefaults: Record<string, string> = {};
 for (const t of tweaks) pageDefaults[t.key] = start(t);
 const heroStart = heroDefault ? (s.pageHero ?? heroDefault) : undefined;
-const defaults = { ...globalDefaults(Astro.locals.site), ...pageDefaults, ...(heroStart ? { hero: heroStart } : {}) };
+const defaults = { ...s.defaults, ...pageDefaults, ...(heroStart ? { [s.heroKey]: heroStart } : {}) };
 
 const cur = (k: string, d: string) => q.get(k) ?? d;
 const hex = (c: string) => c.toLowerCase();
@@ -43,80 +44,124 @@ const hex = (c: string) => c.toLowerCase();
 		<span class="i-open"><Icon name="chevD" /></span><span class="i-close"><Icon name="chevU" /></span>
 	</button>
 	<div class="rc-body" id="rc-body">
-		<span class="rc-group">Colours</span>
-		<label class="rc-field">Palette
-			<select name="palette">
-				<option value="practice" selected={s.paletteKey === "practice"}>Practice colours (from settings)</option>
-				{Object.entries(PALETTES).map(([k, p]) => <option value={k} selected={s.paletteKey === k}>{p.label}</option>)}
-				<option value="custom" selected={s.paletteKey === "custom"}>Custom (pick below)</option>
-			</select>
-		</label>
+		{/* Each group folds away; open/closed is remembered per browser (Liz, 2026-12-21). */}
 		{
-			s.paletteKey === "custom" && (
-				<div class="rc-colors">
-					<label>Primary<input type="color" name="p" value={hex(s.colors.P)} /></label>
-					<label>Accent<input type="color" name="a" value={hex(s.colors.A)} /></label>
-					<label>Light<input type="color" name="l" value={hex(s.colors.L)} /></label>
+			s.demo && (
+				<details class="rc-sec" data-sec="site" open>
+					<summary class="rc-group">Site</summary>
+					<label class="rc-field">Site design
+						<select name="site">{Object.entries(PRESETS).map(([k, p]) => <option value={k} selected={s.presetKey === k}>{p.label}</option>)}</select>
+					</label>
+				</details>
+			)
+		}
+		<details class="rc-sec" data-sec="colours">
+			<summary class="rc-group">Colours</summary>
+			<label class="rc-field">Palette
+				<select name="palette">
+					<option value="practice" selected={s.paletteKey === "practice"}>Practice colours (from settings)</option>
+					{Object.entries(PALETTES).map(([k, p]) => <option value={k} selected={s.paletteKey === k}>{p.label}</option>)}
+					<option value="custom" selected={s.paletteKey === "custom"}>Custom (pick below)</option>
+				</select>
+			</label>
+			{
+				s.paletteKey === "custom" && (
+					<div class="rc-colors">
+						<label>Primary<input type="color" name="p" value={hex(s.colors.P)} /></label>
+						<label>Accent<input type="color" name="a" value={hex(s.colors.A)} /></label>
+						<label>Light<input type="color" name="l" value={hex(s.colors.L)} /></label>
+					</div>
+				)
+			}
+			<div class="rc-contrast" aria-live="polite" data-contrast></div>
+		</details>
+
+		<details class="rc-sec" data-sec="brand">
+			<summary class="rc-group">Brand</summary>
+			<label class="rc-field">Practice name<input type="text" name="name" value={s.name} autocomplete="off" /></label>
+			<label class="rc-field">Phone number<input type="text" name="phone" value={s.phone} autocomplete="off" inputmode="tel" /></label>
+			<div class="rc-field">Logo
+				<div class="rc-logo">
+					<label class="rc-upload"><Icon name="upload" size={18} /> Upload<input type="file" accept="image/*" data-logo-file class="sr" /></label>
+					<button type="button" class="rc-mini" data-logo-reset>Use sample</button>
 				</div>
-			)
-		}
-		<div class="rc-contrast" aria-live="polite" data-contrast></div>
-
-		<span class="rc-group">Brand</span>
-		<label class="rc-field">Practice name<input type="text" name="name" value={s.name} autocomplete="off" /></label>
-		<label class="rc-field">Phone number<input type="text" name="phone" value={s.phone} autocomplete="off" inputmode="tel" /></label>
-		<div class="rc-field">Logo
-			<div class="rc-logo">
-				<label class="rc-upload"><Icon name="upload" size={18} /> Upload<input type="file" accept="image/*" data-logo-file class="sr" /></label>
-				<button type="button" class="rc-mini" data-logo-reset>Use sample</button>
+				<span class="rc-note">An uploaded logo stays in this browser only; it is not in shared links.</span>
 			</div>
-			<span class="rc-note">An uploaded logo stays in this browser only; it is not in shared links.</span>
-		</div>
-		<label class="rc-field">Logo shape
-			<select name="lshape">
-				<option value="wide" selected={s.logoShape === "wide"}>Wide</option>
-				<option value="stacked" selected={s.logoShape === "stacked"}>Stacked</option>
-			</select>
-		</label>
+			{
+				!s.demo && (
+					<label class="rc-field">Logo shape
+						<select name="lshape">
+							<option value="wide" selected={s.logoShape === "wide"}>Wide</option>
+							<option value="stacked" selected={s.logoShape === "stacked"}>Stacked</option>
+						</select>
+					</label>
+				)
+			}
+		</details>
 
-		<span class="rc-group">Header and footer</span>
-		<label class="rc-field">Header style
-			<select name="header">{Object.entries(HEADERS).map(([k, l]) => <option value={k} selected={s.header === k}>{l}</option>)}</select>
-		</label>
-		<label class="rc-field">Footer style
-			<select name="footer">{Object.entries(FOOTERS).map(([k, l]) => <option value={k} selected={s.footer === k}>{l}</option>)}</select>
-		</label>
-		<label class="rc-field">Footer logo
-			<select name="flogo">
-				<option value="landscape" selected={s.footerLogo === "landscape"}>Landscape</option>
-				<option value="vertical" selected={s.footerLogo === "vertical"}>Vertical</option>
-			</select>
-		</label>
-		<label class="rc-check"><input type="checkbox" name="badges" checked={s.footerBadges} /> Footer badge row (F7)</label>
+		<details class="rc-sec" data-sec="headfoot">
+			<summary class="rc-group">Header and footer</summary>
+			{
+				s.demo ? (
+					<>
+						<label class="rc-field">Header (by logo shape)
+							<select name="header">{Object.entries(DEMO_HEADERS).map(([k, l]) => <option value={k} selected={s.header === k}>{l}</option>)}</select>
+						</label>
+						<label class="rc-field">Footer
+							<select name="footer">{Object.entries(DEMO_FOOTERS).map(([k, l]) => <option value={k} selected={s.footer === k}>{l}</option>)}</select>
+						</label>
+					</>
+				) : (
+					<>
+						<label class="rc-field">Header style
+							<select name="header">{Object.entries(HEADERS).map(([k, l]) => <option value={k} selected={s.header === k}>{l}</option>)}</select>
+						</label>
+						<label class="rc-field">Footer style
+							<select name="footer">{Object.entries(FOOTERS).map(([k, l]) => <option value={k} selected={s.footer === k}>{l}</option>)}</select>
+						</label>
+						<label class="rc-field">Footer logo
+							<select name="flogo">
+								<option value="landscape" selected={s.footerLogo === "landscape"}>Landscape</option>
+								<option value="vertical" selected={s.footerLogo === "vertical"}>Vertical</option>
+							</select>
+						</label>
+						<label class="rc-check"><input type="checkbox" name="badges" checked={s.footerBadges} /> Footer badge row (F7)</label>
+					</>
+				)
+			}
+		</details>
 
-		<span class="rc-group">Site-wide</span>
-		<label class="rc-field">Offices
-			<select name="offices">
-				<option value="2" selected={s.officeCount === 2}>Two</option>
-				<option value="1" selected={s.officeCount === 1}>One</option>
-			</select>
-		</label>
+		<details class="rc-sec" data-sec="sitewide">
+			<summary class="rc-group">{s.demo ? "Locations" : "Site-wide"}</summary>
+			<label class="rc-field">Offices
+				<select name="offices">
+					<option value="2" selected={s.officeCount === 2}>Two</option>
+					<option value="1" selected={s.officeCount === 1}>One</option>
+				</select>
+			</label>
+			{
+				!s.demo && (
+					<>
+						<label class="rc-check"><input type="checkbox" name="ctaphoto" checked={s.ctaPhoto} /> CTA photo panel</label>
+						<label class="rc-field">Team cards
+							<select name="team">{Object.entries(TEAM_LAYOUTS).map(([k, l]) => <option value={k} selected={s.team === k}>{l}</option>)}</select>
+						</label>
+					</>
+				)
+			}
+		</details>
+
 		{
-			heroDefault && (
-				<label class="rc-field">Hero
-					<select name="hero">{Object.entries(HEROES).map(([k, l]) => <option value={k} selected={s.heroFor(heroDefault) === k}>{l}</option>)}</select>
-				</label>
-			)
-		}
-		<label class="rc-check"><input type="checkbox" name="ctaphoto" checked={s.ctaPhoto} /> CTA photo panel</label>
-		<label class="rc-field">Team cards
-			<select name="team">{Object.entries(TEAM_LAYOUTS).map(([k, l]) => <option value={k} selected={s.team === k}>{l}</option>)}</select>
-		</label>
-
-		{
-			tweaks.length > 0 && (
-				<>
-					<span class="rc-group">This page · {pageName}</span>
+			(heroDefault || tweaks.length > 0) && (
+				<details class="rc-sec" data-sec="page" open>
+					<summary class="rc-group">This page · {pageName}</summary>
+					{
+						heroDefault && (
+							<label class="rc-field">{s.heroKey === "homehero" ? "Home hero" : "Hero (inner pages)"}
+								<select name={s.heroKey}>{Object.entries(HEROES).map(([k, l]) => <option value={k} selected={s.heroFor(heroDefault) === k}>{l}</option>)}</select>
+							</label>
+						)
+					}
 					{tweaks.map((t) =>
 						t.type === "bool" ? (
 							<label class="rc-check">
@@ -131,7 +176,7 @@ const hex = (c: string) => c.toLowerCase();
 							</label>
 						),
 					)}
-				</>
+				</details>
 			)
 		}
 
@@ -172,6 +217,14 @@ const hex = (c: string) => c.toLowerCase();
 		const open = body.hidden;
 		setOpen(open);
 		store.set("rc-open", open ? "1" : "0");
+	});
+
+	// --- groups: open / closed, remembered per browser ---
+	rc.querySelectorAll<HTMLDetailsElement>("details.rc-sec").forEach((d) => {
+		const k = "rc-sec-" + d.dataset.sec;
+		const v = store.get(k);
+		if (v !== null) d.open = v === "1";
+		d.addEventListener("toggle", () => store.set(k, d.open ? "1" : "0"));
 	});
 
 	// --- contrast readout for the current colours ---

@@ -17,7 +17,8 @@ const s = getSettings(Astro);
 /** An address with these settings added to the reviewer's site-wide ones. */
 const link = (path: string, qs = "") => {
 	const u = new URL(s.href(path), "http://x");
-	for (const [k, v] of new URLSearchParams(qs)) u.searchParams.set(k, v);
+	// Home has its own hero setting ("homehero"), separate from the inner pages'.
+	for (const [k, v] of new URLSearchParams(qs)) u.searchParams.set(k === "hero" && path === routes.home ? "homehero" : k, v);
 	return u.pathname + u.search;
 };
 

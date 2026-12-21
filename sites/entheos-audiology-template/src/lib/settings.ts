@@ -12,6 +12,7 @@
 import { PAGE_TEXT, pageFor } from "../data/page-settings";
 import type { Photo, SiteData } from "../data/site";
 import type { Palette } from "./color";
+import { DEFAULT_PRESET, PRESETS, demoMode } from "./presets";
 
 /** Test palettes. "practice" (the default) is the practice's own colours. */
 export const PALETTES: Record<string, { label: string; colors: Palette }> = {
@@ -72,14 +73,18 @@ export const globalDefaults = ({ practice, offices }: SiteData) => ({
 	flogo: practice.design.footerLogo,
 	badges: practice.design.footerBadges ? "1" : "0",
 	offices: "2",
-	/** Empty = each page uses its own default hero. */
+	/** Inner pages' hero. Empty = each page uses its own default hero. */
 	hero: "",
+	/** Home page hero, separate so it doesn't change the inner pages (Liz, 2026-12-21). */
+	homehero: "",
 	ctaphoto: practice.design.ctaPhoto ? "1" : "0",
 	team: practice.design.team,
 	name: practice.name,
 	phone: offices[0]?.phone ?? "",
 	lshape: practice.design.logoShape,
 	panel: "on",
+	/** Demo install only: which preset site (A, B...) is showing. */
+	site: DEFAULT_PRESET,
 });
 
 export type GlobalKey = keyof ReturnType<typeof globalDefaults>;
@@ -94,7 +99,12 @@ export function getSettings({ url, locals }: { url: URL; locals: App.Locals }) {
 	const site = locals.site;
 	const { practice } = site;
 	const baseOffices = site.offices;
-	const GLOBAL_DEFAULTS = globalDefaults(site);
+	const demo = demoMode();
+	const askedPreset = url.searchParams.get("site") ?? "";
+	const presetKey = !demo ? undefined : askedPreset in PRESETS ? askedPreset : DEFAULT_PRESET;
+	const preset = presetKey ? PRESETS[presetKey] : undefined;
+	// On the demo install the preset's choices are the starting values.
+	const GLOBAL_DEFAULTS = { ...globalDefaults(site), ...(preset?.global ?? {}) } as ReturnType<typeof globalDefaults>;
 	const GLOBAL_KEYS = Object.keys(GLOBAL_DEFAULTS) as GlobalKey[];
 	const q = url.searchParams;
 	const raw = (k: GlobalKey) => q.get(k) ?? GLOBAL_DEFAULTS[k];
@@ -157,8 +167,12 @@ export function getSettings({ url, locals }: { url: URL; locals: App.Locals }) {
 	/** Page text split into paragraphs (blank line between them). */
 	const paras = (field: string) => text(field).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
-	/** Starting value of a page switch (Pages record, else undefined). */
-	const pageValue = (k: string): string | boolean | undefined => pageRec?.values[k];
+	/** Starting value of a page switch (the demo preset, else the Pages record, else undefined). */
+	const pageValue = (k: string): string | boolean | undefined => {
+		const pv = preset?.page[k];
+		if (pv !== undefined) return pv === "1" ? true : pv === "0" ? false : pv;
+		return pageRec?.values[k];
+	};
 
 	/** An internal link that keeps the global review settings. */
 	const href = (target: string) => {
@@ -182,12 +196,23 @@ export function getSettings({ url, locals }: { url: URL; locals: App.Locals }) {
 		return v && options.includes(v) ? v : pv && options.includes(pv) ? pv : d;
 	};
 
+	/** Home has its own hero setting, so picking one there leaves the inner pages alone. */
+	const heroKey: "hero" | "homehero" = pageDef?.slug === "home" ? "homehero" : "hero";
+	const header = pick(HEADERS, raw("header"), "h3") as HeaderKey;
+	// Demo install: the header is chosen by logo shape, so the logo shape follows it.
+	const logoShape = demo ? (header === "v3" ? "stacked" : "wide") : raw("lshape") === "stacked" ? "stacked" : "wide";
+
 	return {
+		demo,
+		presetKey,
+		/** Starting values of the global settings (the preset's on the demo install). */
+		defaults: GLOBAL_DEFAULTS,
+		heroKey,
 		paletteKey,
 		colors,
-		header: pick(HEADERS, raw("header"), "h3") as HeaderKey,
+		header,
 		footer: pick(FOOTERS, raw("footer"), "f7") as FooterKey,
-		footerLogo: raw("flogo") === "vertical" ? ("vertical" as const) : ("landscape" as const),
+		footerLogo: (demo ? logoShape === "stacked" : raw("flogo") === "vertical") ? ("vertical" as const) : ("landscape" as const),
 		footerBadges: raw("badges") !== "0",
 		officeCount,
 		offices,
@@ -198,7 +223,7 @@ export function getSettings({ url, locals }: { url: URL; locals: App.Locals }) {
 		 * Light version on a live site. `image` defaults to the Pages record's photo.
 		 */
 		heroFor: (pageDefault: HeroKey, image: Photo | undefined = pageRec?.heroImage): HeroKey => {
-			const v = q.get("hero");
+			const v = q.get(heroKey) || GLOBAL_DEFAULTS[heroKey] || null;
 			const own = pageRec?.hero;
 			const key = v && v in HEROES ? (v as HeroKey) : own && own in HEROES ? (own as HeroKey) : pageDefault;
 			return key === "photo" && !image && !practice.reviewControls ? "light" : key;
@@ -219,7 +244,7 @@ export function getSettings({ url, locals }: { url: URL; locals: App.Locals }) {
 		name,
 		wordmark,
 		phone,
-		logoShape: raw("lshape") === "stacked" ? ("stacked" as const) : ("wide" as const),
+		logoShape: logoShape as "stacked" | "wide",
 		showPanel: practice.reviewControls && raw("panel") !== "off",
 		href,
 		bool,
