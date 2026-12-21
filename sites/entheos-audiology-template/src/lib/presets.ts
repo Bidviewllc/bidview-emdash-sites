@@ -35,6 +35,7 @@ export const PRESETS: Record<string, Preset> = {
 			team: "side",
 			offices: "1",
 			homehero: "example", // the built-in sample photo (Liz, 2026-12-21)
+			hero: "primary", // inner pages: no photo, Primary (Liz, 2026-12-21)
 		},
 		page: {
 			about: "0", // "Read our story" link: off
