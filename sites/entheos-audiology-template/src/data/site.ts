@@ -331,15 +331,17 @@ export async function loadSite(limits?: SiteLimits) {
 		const m = href.match(RECORD_PAGE);
 		return !m || live.has(m[0]);
 	};
-	/** Starter sites: About and Our team point at Home's sections. */
-	const homeAnchor = (url: string) =>
-		!limits?.aboutOnHome ? url : url === "/about" ? "/#about" : url === "/about#team" ? "/#team" : url;
+	/** Starter sites: About, Our team and Hearing aids point at Home's sections. */
+	const HOME_SECTIONS: Record<string, string> = { "/about": "/#about", "/about#team": "/#team", "/hearing-aids": "/#hearing-aids" };
+	const homeAnchor = (url: string) => (limits?.aboutOnHome && HOME_SECTIONS[url]) || url;
 	const toLinks = (items: any[] = []): NavLink[] =>
 		items
 			.map((i) => ({ ...i, url: homeAnchor(i.url) }))
 			.filter((i) => isLive(i.url))
 			.map((i) => ({ label: i.label, href: i.url, ...(i.target ? { target: i.target } : {}), children: limits?.flatNav ? [] : toLinks(i.children) }));
 	const menus = Object.fromEntries(MENU_NAMES.map((n, i) => [n, toLinks(menuList[i]?.items)])) as Record<MenuName, NavLink[]>;
+	// Starter sites: Home first in the header menu (Liz, 2026-12-21).
+	if (limits?.flatNav && !menus.header.some((l) => l.href === "/")) menus.header.unshift({ label: "Home", href: "/", children: [] });
 
 	// Google reviews: the site's own D1 tables (filled weekly by the reviews sync;
 	// hidden ones are left out by the reader). Until a sync has run, the sample

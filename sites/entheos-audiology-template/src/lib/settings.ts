@@ -12,7 +12,7 @@
 import { PAGE_TEXT, pageFor } from "../data/page-settings";
 import type { Photo, SiteData } from "../data/site";
 import type { Palette } from "./color";
-import { PRESETS, demoMode, presetKeyFor } from "./presets";
+import { DEFAULT_PRESET, PRESETS, demoMode, presetKeyFor } from "./presets";
 
 /** Test palettes. "practice" (the default) is the practice's own colours. */
 export const PALETTES: Record<string, { label: string; colors: Palette }> = {
@@ -84,7 +84,7 @@ export const globalDefaults = ({ practice, offices }: SiteData) => ({
 	lshape: practice.design.logoShape,
 	panel: "on",
 	/** Demo install only: which preset site (A, B...) is showing. */
-	site: "a",
+	site: DEFAULT_PRESET,
 });
 
 export type GlobalKey = keyof ReturnType<typeof globalDefaults>;

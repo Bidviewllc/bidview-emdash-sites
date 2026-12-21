@@ -29,7 +29,7 @@ export interface SiteLimits {
 	recordPagesOff: boolean;
 	/** Header and footer menus without dropdowns. */
 	flatNav: boolean;
-	/** Menu links to About go to Home's About section instead (Team to Home's team). */
+	/** Menu links to About, Our team and Hearing aids go to those sections on Home; Home is added to the header menu. */
 	aboutOnHome: boolean;
 }
 
@@ -90,7 +90,7 @@ export const presetKeyFor = (url: URL): string | undefined => {
 	return k in PRESETS ? k : DEFAULT_PRESET;
 };
 
-export const DEFAULT_PRESET = "a";
+export const DEFAULT_PRESET = "a-starter"; // opens on Starter (Liz, 2026-12-21)
 
 /** Demo header choices, named by logo shape. The logo shape follows the header. */
 export const DEMO_HEADERS = {
