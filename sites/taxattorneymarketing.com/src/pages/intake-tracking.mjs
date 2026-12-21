@@ -98,7 +98,7 @@ export function renderIntakeTrackingPage() {
         <div class="kicker">Reporting honesty</div>
         <h2 id="ledger-detail-heading">Deduplication, reporting windows, and Unknown source.</h2>
         <p class="prose-note">
-          Many of a tax law firm&rsquo;s best clients arrive after a CPA referral, type the firm&rsquo;s URL directly, or call from a saved number. When no reliable source tag supports attribution, we leave the record in <strong>Unknown</strong> rather than claiming credit for organic search or video. <a href="/resources/how-to-get-tax-resolution-clients/">How to get tax resolution clients</a> is the working checklist for those CPA introductions, and for judging a bought lead by consultations you actually held.
+          Many of a tax law firm&rsquo;s best clients arrive after a CPA referral, type the firm&rsquo;s URL directly, or call from a saved number. When no reliable source tag supports attribution, we leave the record in <strong>Unknown</strong> rather than claiming credit for organic search or video. <a href="/resources/how-to-get-tax-resolution-clients/">How to get tax resolution clients</a> is the working checklist for those CPA introductions, and for judging a bought lead by consultations you actually held. <a href="/resources/tax-resolution-leads-vs-google-ads-and-seo/">Tax resolution leads versus Google Ads and SEO</a> compares shared leads, exclusive bought leads, lien lists, and owned search. The <a href="/resources/">resources hub</a> lists every guide.
         </p>
         <p class="prose-note">
           Video views, engaged page visits, and Search Console impressions are reported separately as diagnostic signals, and only attributed to a video or page when source data supports it.
@@ -121,7 +121,7 @@ export function renderIntakeTrackingPage() {
     pathname: '/intake-tracking/',
     title: 'Intake & Consultation Tracking for Tax Law Firms | Bidview',
     description:
-      'Reconcile tax law firm inquiries from landing page or call to qualified matter, booked consultation, held consultation, and retained client, with deduplication and honest Unknown-source reporting.',
+      'Track tax firm inquiries from first call or form to qualified matter, booked consult, held consultation, and retained client. Unknown sources stay apart.',
     bodyHtml,
   });
 }

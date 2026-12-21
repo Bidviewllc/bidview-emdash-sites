@@ -257,6 +257,7 @@ p:last-child {
   gap: 20px;
   min-height: 76px;
   padding-block: 10px;
+  padding-inline: 4px;
 }
 
 .brand-lockup {
@@ -1012,6 +1013,23 @@ p:last-child {
 
 .footer-bottom a {
   color: var(--footer-ink);
+}
+
+/* Keep the header CTA off the right edge on common laptop widths. */
+@media (min-width: 1101px) and (max-width: 1360px) {
+  .header-inner {
+    gap: 12px;
+  }
+
+  .nav-link {
+    padding: 8px 7px;
+    font-size: 0.84rem;
+  }
+
+  .btn-primary.btn-header {
+    padding: 10px 14px;
+    font-size: 0.8rem;
+  }
 }
 
 /* Responsive Rules (1080px, 760px, and down to 320px) */

@@ -165,7 +165,7 @@ export function renderHomePage() {
         <li class="ruled-row">
           <h3 class="row-title"><a href="/seo/">Rank commercial IRS and state dispute <span style="white-space:nowrap;">pages&nbsp;&rarr;</span></a></h3>
           <p class="row-body">
-            <strong>SEO for Tax Attorneys:</strong> Separate federal IRS representation pages from state Department of Revenue audit pages, backed by verified bar credentials and eligible office visibility.
+            <strong>SEO for Tax Attorneys:</strong> Separate federal IRS representation pages from state Department of Revenue audit pages, backed by verified bar credentials and eligible office visibility. The <a href="/resources/seo-for-tax-attorneys/">practical SEO guide</a> is the in-house version of that page map.
           </p>
         </li>
         <li class="ruled-row">
@@ -219,7 +219,16 @@ export function renderHomePage() {
     <div class="wrap">
       <div class="kicker">Resources</div>
       <h2 id="guides-heading">Guides you can use with or without Bidview.</h2>
+      <p class="prose-note" style="margin-bottom:24px;">
+        The <a href="/resources/">resources hub</a> lists every guide. Start there if you are comparing bought leads, notice pages, or SEO work.
+      </p>
       <ul class="ruled-list">
+        <li class="ruled-row">
+          <h3 class="row-title"><a href="/resources/tax-resolution-leads-vs-google-ads-and-seo/">Tax resolution leads versus Google Ads and SEO&nbsp;&rarr;</a></h3>
+          <p class="row-body">
+            Compare shared tax resolution leads, exclusive bought leads, tax lien mailing lists, and owned Google Ads plus SEO. Lead prices are one seller&rsquo;s posted card, dated and cited.
+          </p>
+        </li>
         <li class="ruled-row">
           <h3 class="row-title"><a href="/resources/irs-notice-pages-for-tax-resolution-firms/">IRS notice pages for tax resolution firms&nbsp;&rarr;</a></h3>
           <p class="row-body">
@@ -271,7 +280,7 @@ export function renderHomePage() {
     pathname: '/',
     title: 'Tax Attorney Marketing & Tax Law Firm Marketing | Bidview',
     description:
-      'Bidview turns your tax attorneys’ expertise into video people can find, connects it to SEO and AI visibility, and tracks which inquiries become held consultations.',
+      'Bidview turns tax attorney expertise into video people can find, ties it to SEO and AI visibility, and tracks which inquiries become consultations.',
     bodyHtml,
   });
 }

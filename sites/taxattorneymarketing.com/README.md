@@ -26,6 +26,7 @@ Standalone B2B acquisition website operated by **Bidview Marketing** (`https://b
 | `/resources/seo-for-tax-attorneys/` | Practical SEO guide for tax controversy firms | Yes |
 | `/resources/how-to-get-tax-resolution-clients/` | How to get tax resolution clients: bought leads, CPA referrals, SEO, and Google Ads | Yes |
 | `/resources/irs-notice-pages-for-tax-resolution-firms/` | Which IRS notices get a page, what a CP504 page says versus a CP2000 page, and how fast to call | Yes |
+| `/resources/tax-resolution-leads-vs-google-ads-and-seo/` | Compare shared leads, exclusive bought leads, tax lien lists, and owned Google Ads plus SEO | Yes |
 | `/about/` | Bidview engineering roots, senior delivery accountability, partner sign-off | Yes |
 | `/contact/` | B2B firm inquiry form with taxpayer PII shield & idempotent retry | Yes |
 | `/privacy/` | Privacy Notice identifying Bidview Marketing as operator | Yes |

@@ -65,7 +65,7 @@ export function renderPrivacyPage() {
     pathname: '/privacy/',
     title: 'Privacy Notice | Tax Attorney Marketing by Bidview',
     description:
-      'Privacy notice for Tax Attorney Marketing by Bidview Marketing, detailing B2B inquiry handling, data storage, and strict exclusion of confidential taxpayer records.',
+      'How Tax Attorney Marketing by Bidview handles B2B inquiries, stores firm data, and keeps confidential taxpayer records out of marketing systems.',
     bodyHtml,
   });
 }

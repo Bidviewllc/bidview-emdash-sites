@@ -204,7 +204,7 @@ export function renderVideoContentPage() {
           <span class="row-num">04</span>
           <h3 class="row-title">Publish to YouTube and priority service pages</h3>
           <p class="row-body">
-            Approved videos go live with captions and accessible transcripts on your <a href="/seo/">SEO service pages</a>, supporting both human conversion and accurate <a href="/ai-visibility/">AI visibility</a> citations.
+            Approved videos go live with captions and accessible transcripts on your <a href="/seo/">SEO service pages</a>, supporting both human conversion and accurate <a href="/ai-visibility/">AI visibility</a> citations. The <a href="/resources/seo-for-tax-attorneys/">SEO guide</a> and the <a href="/resources/irs-notice-pages-for-tax-resolution-firms/">IRS notice page guide</a> cover the pages those videos should support. More guides sit on the <a href="/resources/">resources</a> hub.
           </p>
         </li>
       </ol>
@@ -273,9 +273,9 @@ export function renderVideoContentPage() {
 
   return renderLayout({
     pathname: VIDEO_PATH,
-    title: 'Video Marketing for Tax Attorneys | Tax Attorney Marketing by Bidview',
+    title: 'Video Marketing for Tax Attorneys | Bidview',
     description:
-      'Turn roughly 45 minutes of guided partner recording into attorney-approved YouTube videos, short clips, reviewed transcripts, and tax law service pages judged by held consultations.',
+      'Turn about 45 minutes of guided partner recording into approved YouTube videos, short clips, transcripts, and tax law pages judged by held consultations.',
     bodyHtml,
     graphNodes: buildVideoGraphNodes(),
   });

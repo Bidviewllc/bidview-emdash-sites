@@ -2,9 +2,9 @@ import { SITE, ORG_ID, buildCanonicalUrl } from '../config/site.mjs';
 import { escapeHtml, renderLayout, renderShortInquiryForm } from '../components/layout.mjs';
 
 export const GUIDE_PATH = '/resources/irs-notice-pages-for-tax-resolution-firms/';
-const GUIDE_TITLE = 'IRS Notice Pages for Tax Resolution Firms | Tax Attorney Marketing by Bidview';
+const GUIDE_TITLE = 'IRS Notice Pages for Tax Firms | Bidview';
 const GUIDE_DESCRIPTION =
-  'Which IRS notices get their own page on a tax resolution firm site, what a CP504 page should say versus a CP2000 page, and how fast those inquiries should be called.';
+  'Which IRS notices get a page on a tax firm site, what a CP504 page should say versus a CP2000 page, and how fast those inquiries should be called.';
 const GUIDE_HEADLINE =
   'IRS notice pages for tax resolution firms: which notices get a page and what goes on it.';
 const PUBLISHED = '2026-12-14';

@@ -10,7 +10,10 @@ import { renderResultsPage } from '../src/pages/results.mjs';
 import { getRouteManifest } from '../scripts/build.mjs';
 import { GUIDE_FAQS as RESOLUTION_FAQS } from '../src/pages/resources-tax-resolution-clients.mjs';
 import { GUIDE_FAQS as IRS_NOTICE_FAQS } from '../src/pages/resources-irs-notice-pages.mjs';
+import { GUIDE_FAQS as LEADS_FAQS } from '../src/pages/resources-tax-resolution-leads.mjs';
 import { VIDEO_FAQS } from '../src/pages/video-content.mjs';
+import { SEO_FAQS } from '../src/pages/seo.mjs';
+import { GOOGLE_ADS_FAQS } from '../src/pages/google-ads.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -306,6 +309,25 @@ test('pages self-host fonts, preload the LCP families, and defer gtag', async ()
   }
 });
 
+test('indexable titles stay at 60 characters and descriptions stay near 155', async () => {
+  const routes = getRouteManifest().filter((route) => route.indexable);
+  for (const route of routes) {
+    const html = await fs.readFile(path.join(PUBLIC_DIR, route.outFile), 'utf8');
+    const title = html.match(/<title>([^<]+)<\/title>/)[1]
+      .replace(/&amp;/g, '&')
+      .replace(/&quot;/g, '"')
+      .trim();
+    const desc = html.match(/<meta name="description" content="([^"]+)"/)[1]
+      .replace(/&amp;/g, '&')
+      .replace(/&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .trim();
+    assert.ok(title.length <= 60, `${route.pathname} title is ${title.length} characters: ${title}`);
+    assert.ok(desc.length <= 155, `${route.pathname} description is ${desc.length} characters: ${desc}`);
+    assert.ok(desc.length >= 120, `${route.pathname} description is unexpectedly short: ${desc.length}`);
+  }
+});
+
 test('resources guide has Article and FAQPage JSON-LD and is cross-linked from /seo/', async () => {
   const guideHtml = await fs.readFile(path.join(PUBLIC_DIR, 'resources/seo-for-tax-attorneys/index.html'), 'utf8');
   const seoHtml = await fs.readFile(path.join(PUBLIC_DIR, 'seo/index.html'), 'utf8');
@@ -484,4 +506,100 @@ test('video page uses the guide format and service pages open a short inquiry hi
     assert.match(hero, /class="intake-form hero-inquiry-form js-firm-inquiry"/, `Form markup changed on ${file}`);
     assert.match(hero, /action="\/api\/contact"/, `Form action changed on ${file}`);
   }
+});
+
+test('tax resolution leads guide is published, sourced, and linked', async () => {
+  const guidePath = 'resources/tax-resolution-leads-vs-google-ads-and-seo/index.html';
+  const guideHtml = await fs.readFile(path.join(PUBLIC_DIR, guidePath), 'utf8');
+  const homeHtml = await fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+  const resourcesHtml = await fs.readFile(path.join(PUBLIC_DIR, 'resources/index.html'), 'utf8');
+  const adsHtml = await fs.readFile(path.join(PUBLIC_DIR, 'google-ads/index.html'), 'utf8');
+  const sitemap = await fs.readFile(path.join(PUBLIC_DIR, 'sitemap.xml'), 'utf8');
+  const llms = await fs.readFile(path.join(PUBLIC_DIR, 'llms.txt'), 'utf8');
+
+  assert.match(homeHtml, /href="\/resources\/tax-resolution-leads-vs-google-ads-and-seo\//);
+  assert.match(resourcesHtml, /href="\/resources\/tax-resolution-leads-vs-google-ads-and-seo\//);
+  assert.match(adsHtml, /href="\/resources\/tax-resolution-leads-vs-google-ads-and-seo\//);
+  assert.match(sitemap, /https:\/\/taxattorneymarketing\.com\/resources\/tax-resolution-leads-vs-google-ads-and-seo\//);
+  assert.match(llms, /\/resources\/tax-resolution-leads-vs-google-ads-and-seo\//);
+  assert.match(guideHtml, /https:\/\/taxreliefleadsco\.com\/pricing/);
+  assert.match(guideHtml, /December 21, 2026/);
+  assert.match(guideHtml, /\$30/);
+  assert.match(guideHtml, /\$12 to \$65/);
+  assert.match(guideHtml, /href="\/google-ads\//);
+  assert.match(guideHtml, /href="\/seo\//);
+  assert.match(guideHtml, /href="\/intake-tracking\//);
+  assert.match(guideHtml, /href="\/resources\/how-to-get-tax-resolution-clients\//);
+  assert.match(guideHtml, /Shared lead brokers/);
+  assert.match(guideHtml, /Exclusive bought leads/);
+  assert.match(guideHtml, /Tax lien mailing lists/);
+  assert.match(guideHtml, /Owned Google Ads plus SEO/);
+  assert.match(guideHtml, /class="answer-summary"/);
+  assert.match(guideHtml, /class="guide-checklist"/);
+
+  const ldMatch = guideHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch, 'Missing JSON-LD on the leads guide');
+  const graph = JSON.parse(ldMatch[1])['@graph'];
+  assert.ok(graph.find((n) => n['@type'] === 'Article'), 'Missing Article node');
+  const faq = graph.find((n) => n['@type'] === 'FAQPage');
+  assert.ok(faq, 'Missing FAQPage node');
+  assert.equal(faq.mainEntity.length, LEADS_FAQS.length);
+  assert.equal(graph.filter((n) => n['@type'] === 'Service').length, 0);
+  assert.equal(LEADS_FAQS.length, 5);
+  for (const item of LEADS_FAQS) {
+    assert.ok(wordCount(item.a) < 50, `FAQ answer is ${wordCount(item.a)} words: ${item.q}`);
+    assert.match(guideHtml, new RegExp(item.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    const schemaAnswer = faq.mainEntity.find((q) => q.name === item.q);
+    assert.equal(schemaAnswer.acceptedAnswer.text, item.a);
+  }
+});
+
+test('google ads and SEO pages publish buyer FAQs, and service pages link the resources hub', async () => {
+  const adsHtml = await fs.readFile(path.join(PUBLIC_DIR, 'google-ads/index.html'), 'utf8');
+  const seoHtml = await fs.readFile(path.join(PUBLIC_DIR, 'seo/index.html'), 'utf8');
+  const resourcesHtml = await fs.readFile(path.join(PUBLIC_DIR, 'resources/index.html'), 'utf8');
+  const sitemap = await fs.readFile(path.join(PUBLIC_DIR, 'sitemap.xml'), 'utf8');
+
+  const adsGraph = JSON.parse(adsHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+  const adsFaq = adsGraph.find((n) => n['@type'] === 'FAQPage');
+  assert.ok(adsFaq, 'Missing FAQPage node on /google-ads/');
+  assert.equal(GOOGLE_ADS_FAQS.length, 5);
+  assert.equal(adsFaq.mainEntity.length, GOOGLE_ADS_FAQS.length);
+  for (const item of GOOGLE_ADS_FAQS) {
+    assert.ok(wordCount(item.a) < 50, `FAQ answer is ${wordCount(item.a)} words: ${item.q}`);
+    const schemaAnswer = adsFaq.mainEntity.find((q) => q.name === item.q);
+    assert.equal(schemaAnswer.acceptedAnswer.text, item.a);
+  }
+
+  const seoGraph = JSON.parse(seoHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+  const seoFaq = seoGraph.find((n) => n['@type'] === 'FAQPage');
+  assert.ok(seoFaq, 'Missing FAQPage node on /seo/');
+  assert.equal(SEO_FAQS.length, 5);
+  assert.equal(seoFaq.mainEntity.length, SEO_FAQS.length);
+  for (const item of SEO_FAQS) {
+    assert.ok(wordCount(item.a) < 50, `FAQ answer is ${wordCount(item.a)} words: ${item.q}`);
+    const schemaAnswer = seoFaq.mainEntity.find((q) => q.name === item.q);
+    assert.equal(schemaAnswer.acceptedAnswer.text, item.a);
+  }
+
+  assert.match(resourcesHtml, /href="\/resources\/seo-for-tax-attorneys\//);
+  assert.match(resourcesHtml, /href="\/resources\/irs-notice-pages-for-tax-resolution-firms\//);
+  assert.match(sitemap, /https:\/\/taxattorneymarketing\.com\/resources\/</);
+
+  for (const file of [
+    'index.html',
+    'video-content/index.html',
+    'seo/index.html',
+    'google-ads/index.html',
+    'ai-visibility/index.html',
+    'intake-tracking/index.html',
+  ]) {
+    const html = await fs.readFile(path.join(PUBLIC_DIR, file), 'utf8');
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    assert.match(main, /href="\/resources\/"/, `Missing in-body /resources/ link on ${file}`);
+  }
+
+  const homeMain = (await fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8'));
+  assert.match(homeMain, /href="\/resources\/seo-for-tax-attorneys\//);
+  assert.match(homeMain, /href="\/resources\/irs-notice-pages-for-tax-resolution-firms\//);
 });

@@ -81,7 +81,7 @@ export function renderAiVisibilityPage() {
         <li class="ruled-row">
           <h3 class="row-title">Service pages + reviewed transcripts</h3>
           <p class="row-body">
-            Publish partner-approved <a href="/video-content/">video transcripts</a> and specific Q&amp;A sections on dedicated <a href="/seo/">controversy pages</a> so assistants can attribute nuanced procedural explanations directly to named counsel.
+            Publish partner-approved <a href="/video-content/">video transcripts</a> and specific Q&amp;A sections on dedicated <a href="/seo/">controversy pages</a> so assistants can attribute nuanced procedural explanations directly to named counsel. The <a href="/resources/seo-for-tax-attorneys/">SEO guide</a> and <a href="/resources/irs-notice-pages-for-tax-resolution-firms/">IRS notice page guide</a> show what those pages should contain. See all guides on <a href="/resources/">resources</a>.
           </p>
         </li>
         <li class="ruled-row">
@@ -107,7 +107,7 @@ export function renderAiVisibilityPage() {
     pathname: '/ai-visibility/',
     title: 'AI Visibility for Tax Attorneys (AEO & ChatGPT) | Bidview',
     description:
-      'Benchmark and improve how ChatGPT, Google AI Mode, and Perplexity describe your tax law firm across fixed IRS and state controversy prompts, with strict source and accuracy audits.',
+      'See how ChatGPT, Google AI Mode, and Perplexity describe your tax firm on fixed IRS and state controversy prompts, then correct source errors.',
     bodyHtml,
   });
 }

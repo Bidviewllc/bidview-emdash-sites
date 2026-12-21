@@ -6,9 +6,9 @@ import {
 } from '../components/layout.mjs';
 
 export const GUIDE_PATH = '/resources/seo-for-tax-attorneys/';
-const GUIDE_TITLE = 'SEO for Tax Attorneys: A Practical Guide | Tax Attorney Marketing by Bidview';
+const GUIDE_TITLE = 'SEO for Tax Attorneys: Practical Guide | Bidview';
 const GUIDE_DESCRIPTION =
-  'A step-by-step SEO guide for independent U.S. tax controversy firms: choose priority matters, map service pages, show credentials, and measure qualified consultations.';
+  'Step-by-step SEO for independent U.S. tax controversy firms: choose priority matters, map service pages, show credentials, and measure consultations.';
 const GUIDE_HEADLINE = 'SEO for tax attorneys: a practical guide.';
 const PUBLISHED = '2026-12-04';
 

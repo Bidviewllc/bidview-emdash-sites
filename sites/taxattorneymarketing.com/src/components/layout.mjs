@@ -94,6 +94,7 @@ const FORM_ABOVE_FOLD_PATHS = [
   '/resources/seo-for-tax-attorneys/',
   '/resources/how-to-get-tax-resolution-clients/',
   '/resources/irs-notice-pages-for-tax-resolution-firms/',
+  '/resources/tax-resolution-leads-vs-google-ads-and-seo/',
 ];
 
 // Short hero inquiry form (home and /seo/). Posts to the same /api/contact handler as the full
