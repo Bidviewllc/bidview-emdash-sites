@@ -21,7 +21,8 @@ export interface Preset {
 	label: string;
 	/** Global settings (carried on links), overriding the practice's design fields. */
 	global: Record<string, string>;
-	/** Page settings, overriding each page's own record. */
+	/** Page settings, overriding each page's own record. On the demo install these
+	 * are fixed by the site design and don't show in Review controls (Liz, 2026-12-21). */
 	page: Record<string, string>;
 }
 
@@ -36,10 +37,14 @@ export const PRESETS: Record<string, Preset> = {
 			homehero: "photo",
 		},
 		page: {
-			trustrating: "plain",
+			about: "0", // "Read our story" link: off
 			svclinks: "mixed",
+			sample: "0",
 			brandlinks: "mixed",
+			revlink: "1",
 			posts: "1",
+			trustmove: "still", // logos stand still (Liz, 2026-12-21)
+			trustrating: "plain",
 		},
 	},
 };

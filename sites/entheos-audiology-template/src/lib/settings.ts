@@ -205,6 +205,8 @@ export function getSettings({ url, locals }: { url: URL; locals: App.Locals }) {
 	return {
 		demo,
 		presetKey,
+		/** Page settings the demo preset fixes (hidden from Review controls there). */
+		presetPage: preset?.page ?? {},
 		/** Starting values of the global settings (the preset's on the demo install). */
 		defaults: GLOBAL_DEFAULTS,
 		heroKey,

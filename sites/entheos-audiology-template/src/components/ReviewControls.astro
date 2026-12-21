@@ -21,8 +21,10 @@ interface Props {
 	/** The page's own default hero, or omit when the page has no hero choice. */
 	heroDefault?: HeroKey;
 }
-const { pageName, tweaks, heroDefault } = Astro.props;
+const { pageName, tweaks: allTweaks, heroDefault } = Astro.props;
 const s = getSettings(Astro);
+// Demo install: the site design (preset) sets these, so they don't show (Liz, 2026-12-21).
+const tweaks = s.demo ? allTweaks.filter((t) => !(t.key in s.presetPage)) : allTweaks;
 const q = s.query;
 
 // A page switch starts from the page's Pages record (EmDash), else its design default.
