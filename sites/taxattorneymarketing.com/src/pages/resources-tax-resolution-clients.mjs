@@ -2,9 +2,9 @@ import { SITE, ORG_ID, buildCanonicalUrl } from '../config/site.mjs';
 import { escapeHtml, renderLayout, renderShortInquiryForm } from '../components/layout.mjs';
 
 export const GUIDE_PATH = '/resources/how-to-get-tax-resolution-clients/';
-const GUIDE_TITLE = 'How to Get Tax Resolution Clients | Tax Attorney Marketing by Bidview';
+const GUIDE_TITLE = 'How to Get Tax Resolution Clients | Bidview';
 const GUIDE_DESCRIPTION =
-  'How tax attorneys, enrolled agents, and CPAs get resolution clients: one seller’s posted lead prices, a CPA referral checklist, and the rule to read before using a lien list.';
+  'How tax attorneys, enrolled agents, and CPAs get resolution clients: one seller’s posted lead prices, a CPA referral checklist, and lien-list rules.';
 const GUIDE_HEADLINE = 'How to get tax resolution clients.';
 const PUBLISHED = '2026-12-07';
 const PRICE_CHECK = 'December 7, 2026';
@@ -332,7 +332,7 @@ export function renderTaxResolutionGuidePage() {
         Vendor prices were read on December 7, 2026 and can change. LeadsCompany&rsquo;s page describes the Tax Relief Leads Co marketplace. It is not a separate price study.
       </p>
       <p class="prose-note" style="margin-top:16px;">
-        Next: <a href="/seo/">SEO for tax attorneys</a>, <a href="/google-ads/">Google Ads for tax attorneys</a>, or return to <a href="/resources/">all resources</a>.
+        Next: <a href="/seo/">SEO for tax attorneys</a>, <a href="/google-ads/">Google Ads for tax attorneys</a>, <a href="/resources/tax-resolution-leads-vs-google-ads-and-seo/">tax resolution leads versus Google Ads and SEO</a>, or return to <a href="/resources/">all resources</a>.
       </p>
     </div>
   </section>

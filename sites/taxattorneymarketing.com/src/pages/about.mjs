@@ -115,7 +115,7 @@ export function renderAboutPage() {
     pathname: '/about/',
     title: 'About the Bidview Team | Tax Attorney Marketing by Bidview',
     description:
-      'Meet Cameron LiButti and the senior team at Bidview Marketing behind Tax Attorney Marketing: engineering-led measurement, guided attorney video, and accountable human review.',
+      'Meet Cameron LiButti and Bidview Marketing, the team behind Tax Attorney Marketing: engineering-led measurement, guided attorney video, and human review.',
     bodyHtml,
   });
 }
