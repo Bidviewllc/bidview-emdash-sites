@@ -23,3 +23,25 @@ for (const [state, gpc, expected] of [[null,false,0],['accept',true,0],['reject'
     if(expected) assert.match(scripts[0],/gtm.js\?id=GTM-NBFNNCDS$/);
   });
 }
+test('reaccept refreshes measurement once without a GTM reload or duplicate pageview', () => {
+  let choice = 'accept';
+  const handlers = {};
+  const window = {addEventListener(name,fn){ handlers[name] = fn; }};
+  let scripts = 0;
+  const settings = {addEventListener() {}};
+  const banner = {querySelectorAll:()=>[]};
+  runInNewContext(code, {window, location:{hostname:'ontariohearing.com'},navigator:{},
+    localStorage:{getItem:()=>choice},
+    document:{cookie:'', addEventListener(name,fn){handlers[name]=fn;},
+      getElementById:id=>id==='cookie-settings'?settings:banner,
+      createElement:()=>({}),head:{appendChild(){scripts++;}}}});
+  handlers.DOMContentLoaded();
+  for (choice of ['reject','accept','accept']) handlers.storage({key:'ontarioAnalytics'});
+  handlers.pageshow({persisted:true});
+  assert.equal(scripts,1);
+  const events=window.dataLayer.filter(x=>x[0]==='event');
+  assert.equal(events.length,1);
+  assert.equal(events[0][1],'analytics_consent_restored');
+  assert.equal(events[0][2].send_to,'G-HJ0Q9GC12X');
+  assert.equal(events[0][2].non_interaction,true);
+});
