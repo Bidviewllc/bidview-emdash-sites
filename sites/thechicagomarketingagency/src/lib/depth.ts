@@ -37,6 +37,12 @@ export interface DepthPage {
 	pricingLink?: DepthLink;
 	/** Further links under the pricing copy, after pricingLink. */
 	pricingLinks?: DepthLink[];
+	/** Optional table of deliverables, used when a page needs a scannable list. */
+	deliverableTable?: {
+		caption: string;
+		headers: [string, string];
+		rows: [string, string][];
+	};
 	faqs: { q: string; a: string }[];
 	links: DepthLink[];
 }
@@ -129,6 +135,23 @@ const seo: DepthPage = {
 		"The scope depends on how competitive the queries are, how many locations you serve, and whether the site needs structural work before new pages will help. A one-location shop and a firm bidding on citywide legal terms are not the same proposal.",
 		"If paid ads are part of the plan, the media budget is paid to the ad platform. It is not folded into a made-up SEO price. You get a written scope. You can say no.",
 	],
+	pricingLink: {
+		href: "/pricing/",
+		label: "How engagements are scoped",
+		note: "No public rate card. A written scope comes after the audit.",
+	},
+	pricingLinks: [
+		{
+			href: "/blog/how-much-does-seo-cost-chicago/",
+			label: "Chicago SEO consultant rates and pricing",
+			note: "What changes an SEO scope. This site still does not publish a rate.",
+		},
+		{
+			href: "/blog/march-2026-google-core-update-chicago/",
+			label: "March 2026 Google core update",
+			note: "What Chicago businesses should check after a broad core update.",
+		},
+	],
 	faqs: [
 		{
 			q: "How much do Chicago SEO services cost?",
@@ -197,6 +220,11 @@ const paid: DepthPage = {
 		"We do not publish a minimum spend or a management fee on this page. Both depend on the market, the offer, and whether the account is starting from zero. A single number would be invented.",
 		"The free audit is where we recommend a test budget, or where we say the site should be fixed before you buy the clicks.",
 	],
+	pricingLink: {
+		href: "/pricing/",
+		label: "How engagements are scoped",
+		note: "Media stays with the ad platform. Management is a separate line.",
+	},
 	faqs: [
 		{
 			q: "Which platform do you start with?",
@@ -240,12 +268,12 @@ const paid: DepthPage = {
 };
 
 const content: DepthPage = {
-	title: "Content Marketing in Chicago",
+	title: "Chicago content marketing for useful pages",
 	description:
-		"Content marketing for Chicago businesses. Pages and articles tied to real searches, what you receive, and how the work is scoped. Free audit.",
-	h1: "Content marketing for Chicago businesses",
+		"Content marketing for Chicago businesses: the pages and articles that answer a real search, what you receive, and how the work is scoped. Free audit.",
+	h1: "Chicago content marketing that answers the search",
 	eyebrow: "Pages that answer the search",
-	lede: "Content marketing here means the pages and articles that should earn the visit. It is not a quota of posts. The useful question is which search has no honest page yet, and what that page has to say.",
+	lede: "Content marketing is the work of publishing the page a searcher still cannot find. For a Chicago business that means a service page, an industry page, or an article tied to a real query. It is not a monthly post quota. If a topic has no search and no sales job, it does not get a draft.",
 	sections: [
 		{
 			heading: "What the work is for",
@@ -269,12 +297,28 @@ const content: DepthPage = {
 		{ title: "On-page basics", body: "Title, description, headings, and links to the pages that should pass authority along." },
 		{ title: "A note on what earned the visit", body: "Which pieces are getting impressions and which ones should be revised or left alone." },
 	],
+	deliverableTable: {
+		caption: "What a content marketing scope includes",
+		headers: ["Deliverable", "What it is for"],
+		rows: [
+			["A topic map", "Match each search to the URL that should answer it, including topics to skip."],
+			["Outlines before drafts", "Correct the substance before the writing is finished."],
+			["Drafts", "Service pages, industry pages, or articles with the title and headings a searcher should see."],
+			["On-page basics", "Title, description, headings, and internal links to the pages that should rank."],
+			["A visit note", "Which pieces earned impressions, and which should be revised or left alone."],
+		],
+	},
 	pricingHeading: "How content marketing is priced",
 	pricing: [
 		"A monthly scope, proposed after the audit. It depends on how much research the topics need and how many pages are actually missing.",
 		"We do not publish a post count or a per-article price here. A number that ignores the topic would be made up. A short page that answers a local search can be worth more than a long page nobody needs.",
 		"You see the list of pieces before the month starts. You can cut it.",
 	],
+	pricingLink: {
+		href: "/pricing/",
+		label: "How engagements are scoped",
+		note: "No public post count or per-article price.",
+	},
 	faqs: [
 		{
 			q: "Do you write the content?",
@@ -301,6 +345,11 @@ const content: DepthPage = {
 		{ href: "/services/seo/", label: "Chicago SEO services", note: "The query map this content is written from." },
 		{ href: "/services/paid-advertising/", label: "Paid advertising", note: "Send the click to a page that matches it." },
 		{ href: "/industries/law-firms/", label: "Law firms", note: "Content that has to stay inside advertising rules." },
+		{
+			href: "/blog/what-is-content-marketing/",
+			label: "What is content marketing?",
+			note: "A plain-English guide for Chicago business owners.",
+		},
 		{ href: "/blog/", label: "Blog", note: "Notes we have already published." },
 		{ href: "/free-seo-audit/", label: "Free audit", note: "We will tell you which pages are actually missing." },
 	],
@@ -464,6 +513,11 @@ const law: DepthPage = {
 		note: "The budget guide. This page does not publish a retainer.",
 	},
 	pricingLinks: [
+		{
+			href: "/pricing/",
+			label: "How engagements are scoped",
+			note: "No public retainer. A written scope comes after the audit.",
+		},
 		{
 			href: "/blog/chicago-law-firm-maps-audit-2026/",
 			label: "Chicago law firm Google Maps and website audit (original data, Nov 2026)",

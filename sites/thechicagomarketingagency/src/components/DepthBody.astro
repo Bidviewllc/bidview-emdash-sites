@@ -33,14 +33,37 @@ const { page } = Astro.props;
 	<section class="depth-section depth-alt">
 		<div class="container">
 			<h2>What you receive</h2>
-			<ul class="depth-cards">
-				{page.deliverables.map((item) => (
-					<li>
-						<h3>{item.title}</h3>
-						<p>{item.body}</p>
-					</li>
-				))}
-			</ul>
+			{page.deliverableTable ? (
+				<div class="depth-table-wrap">
+					<table class="depth-table">
+						<caption>{page.deliverableTable.caption}</caption>
+						<thead>
+							<tr>
+								{page.deliverableTable.headers.map((header) => (
+									<th scope="col">{header}</th>
+								))}
+							</tr>
+						</thead>
+						<tbody>
+							{page.deliverableTable.rows.map((row) => (
+								<tr>
+									<th scope="row">{row[0]}</th>
+									<td>{row[1]}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			) : (
+				<ul class="depth-cards">
+					{page.deliverables.map((item) => (
+						<li>
+							<h3>{item.title}</h3>
+							<p>{item.body}</p>
+						</li>
+					))}
+				</ul>
+			)}
 		</div>
 	</section>
 
@@ -158,4 +181,23 @@ const { page } = Astro.props;
 	.depth-links a:hover { border-color: var(--lake, var(--red)); }
 	.depth-links strong { font-size: 1rem; }
 	.depth-links span { color: var(--text-muted); font-size: 0.875rem; line-height: 1.45; }
+	.depth-table-wrap { overflow-x: auto; }
+	.depth-table {
+		width: 100%;
+		border-collapse: collapse;
+		background: var(--white);
+	}
+	.depth-table caption {
+		text-align: left;
+		font-weight: 700;
+		margin-bottom: 12px;
+	}
+	.depth-table th, .depth-table td {
+		border: 1px solid var(--border);
+		padding: 12px 14px;
+		text-align: left;
+		vertical-align: top;
+	}
+	.depth-table thead th { background: var(--sand, var(--off-white)); }
+	.depth-table td { color: var(--text-muted); }
 </style>

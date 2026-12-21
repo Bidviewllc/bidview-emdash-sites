@@ -315,26 +315,52 @@ const whyPoints = [
 ];
 
 // ── Related blog posts (static fallback — 3 relevant posts) ──────────────────
-const relatedPosts = [
-	{
-		href: "/services/seo/",
-		title: "SEO Services",
-		excerpt: "Local SEO for a Chicago business: Google Business Profile, the pages that should exist, and the searches people actually type.",
-	},
-	{
-		href: "/services/paid-advertising/",
-		title: "Paid Advertising",
-		excerpt: "Google and Meta ads for businesses that want this neighborhood in the targeting, with reporting on leads rather than a promised return.",
-	},
-	{
-		href: "/services/conversion-optimization/",
-		title: "Conversion Optimization",
-		excerpt: "What to fix when the visits are already there and the inquiry is not, before buying more traffic.",
-	},
-];
+const relatedPosts = neighborhood === "river-north"
+	? [
+		{
+			href: "/blog/river-north-business-marketing-chicago/",
+			title: "River North business marketing",
+			excerpt: "How River North businesses compete on neighborhood searches, the local profile, and the streets customers actually walk.",
+		},
+		{
+			href: "/services/seo/",
+			title: "SEO Services",
+			excerpt: "Local SEO for a Chicago business: Google Business Profile, the pages that should exist, and the searches people actually type.",
+		},
+		{
+			href: "/services/paid-advertising/",
+			title: "Paid Advertising",
+			excerpt: "Google and Meta ads for businesses that want this neighborhood in the targeting, with reporting on leads rather than a promised return.",
+		},
+	]
+	: [
+		{
+			href: "/services/seo/",
+			title: "SEO Services",
+			excerpt: "Local SEO for a Chicago business: Google Business Profile, the pages that should exist, and the searches people actually type.",
+		},
+		{
+			href: "/services/paid-advertising/",
+			title: "Paid Advertising",
+			excerpt: "Google and Meta ads for businesses that want this neighborhood in the targeting, with reporting on leads rather than a promised return.",
+		},
+		{
+			href: "/services/conversion-optimization/",
+			title: "Conversion Optimization",
+			excerpt: "What to fix when the visits are already there and the inquiry is not, before buying more traffic.",
+		},
+	];
 
-const pageTitle = `Digital Marketing Services in ${neighborhoodName}, Chicago`;
-const pageDesc = `Full-service digital marketing for ${neighborhoodName} businesses. SEO, web design, paid advertising, social media, and more — tailored to your neighborhood.`;
+const isUptown = neighborhood === "uptown";
+const pageTitle = isUptown
+	? "Uptown Chicago marketing for Argyle and Broadway"
+	: `Digital Marketing Services in ${neighborhoodName}, Chicago`;
+const pageDesc = isUptown
+	? "Marketing for Uptown businesses on Argyle, Broadway, and Lawrence. Neighborhood search and the local profile. Citywide Chicago work is on the homepage."
+	: `Full-service digital marketing for ${neighborhoodName} businesses. SEO, web design, paid advertising, social media, and more — tailored to your neighborhood.`;
+const heroHeading = isUptown
+	? "Uptown marketing for Argyle and Broadway businesses"
+	: `Digital Marketing Services in ${neighborhoodName}, Chicago`;
 
 const baseUrl = "https://thechicagomarketingagency.com";
 ---
@@ -367,10 +393,16 @@ const baseUrl = "https://thechicagomarketingagency.com";
 					<span>{neighborhoodName}</span>
 				</nav>
 				<span class="eyebrow">{neighborhoodName}, Chicago</span>
-				<h1>Digital Marketing Services in {neighborhoodName}, Chicago</h1>
+				<h1>{heroHeading}</h1>
 				<p class="sa-hero-desc">
 					{notes?.overview ?? `${neighborhoodName} is ${neighborhoodCharacter}.`}
 				</p>
+				{isUptown && (
+					<p class="sa-hero-desc">
+						This page is about Uptown: Argyle, Broadway, Lawrence, and the Red Line stops around them.
+						Citywide Chicago marketing is covered on the <a href="/">homepage</a>.
+					</p>
+				)}
 				<p class="sa-hero-desc">{AUDIT_TITLE}. {AUDIT_PROMISE}</p>
 				<AuditForm place={neighborhoodName} />
 			</div>
