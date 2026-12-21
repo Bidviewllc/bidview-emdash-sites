@@ -180,7 +180,11 @@ const city = practice.city;
 						{posts.map((p) => (
 							<a class="post" href={h(routes.post(p.slug))}>
 								<div class="img">
-									<div class:list={["ph", p.tone]} style="aspect-ratio: 16/9"><span class="ph-label tl">16:9</span></div>
+									{p.image ? (
+										<div class:list={["ph", "has-img", p.tone]} style="aspect-ratio: 16/9"><img src={p.image} alt="" loading="lazy" /></div>
+									) : (
+										<div class:list={["ph", p.tone]} style="aspect-ratio: 16/9"><span class="ph-label tl">16:9</span></div>
+									)}
 									<span class="badge" aria-hidden="true"><Icon name="arrowUR" size={22} /></span>
 								</div>
 								<span class="date">{p.date}</span>
