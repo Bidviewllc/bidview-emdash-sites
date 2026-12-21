@@ -59,6 +59,14 @@ handed off from Claude Design in `design/`.
   solve it.
 
 ## Phase 2: EmDash (from 2026-10-15)
+- **EmDash 1.8.0** since 2026-12-21 (built on 1.2.0). Versions are pinned exactly;
+  `@emdash-cms/cloudflare` must match `emdash`, and `@emdash-cms/plugin-forms`
+  0.2.17 needs emdash >= 1.8. An upgrade adds database migrations that run on the
+  first request, and a version preview shares the live D1, so uploading a preview
+  migrates the live database. Test on a local copy first (`wrangler d1 export`
+  refuses the whole database because of the search tables: export the tables,
+  then add indexes, triggers and the `_emdash_fts_*` tables separately).
+  Co-editing (1.7+) is off; turning it on needs a Durable Object binding.
 - Worker `entheos-template-cms` (learning account), D1 `entheos-template-cms-db`,
   R2 `entheos-template-cms-media`, KV `entheos-template-cms-session`. The phase 1
   demo Worker `entheos-audiology-template` is left as it was.
