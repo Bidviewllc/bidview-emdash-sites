@@ -1,0 +1,74 @@
+<script is:inline>
+(() => {
+  const id = 'G-DDEH9GX4KY';
+  const key = 'duetAnalytics';
+  const gpc = navigator.globalPrivacyControl === true;
+  const denied = {analytics_storage:'denied', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'};
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  gtag('consent','default',{...denied, wait_for_update:500});
+  gtag('set','ads_data_redaction',true);
+  let loaded = false;
+  function read() {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function apply(choice, save) {
+    if (gpc) choice = 'reject';
+    if (save || gpc) {
+      try { localStorage.setItem(key,choice); } catch {}
+    }
+    const accepted = choice === 'accept';
+    window['ga-disable-' + id] = !accepted;
+    if (accepted) {
+      gtag('consent','update',{...denied, analytics_storage:'granted'});
+      if (loaded) return;
+      loaded = true;
+      gtag('js',new Date());
+      gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false});
+      const script = document.createElement('script');
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+      document.head.appendChild(script);
+    } else {
+      if (loaded) gtag('consent','update',denied);
+      for (const part of document.cookie.split(';')) {
+        const name = part.trim().split('=')[0];
+        if (/^_(ga($|_)|gid$|gat|gac_|gcl_)/.test(name)) {
+          for (const scope of ['', '; Domain=' + location.hostname, '; Domain=duethearing.com']) {
+            document.cookie = name + '=; Max-Age=0; Path=/' + scope;
+          }
+        }
+      }
+    }
+  }
+  apply(read(), false);
+  document.addEventListener('DOMContentLoaded', () => {
+    const settings = document.getElementById('cookie-settings');
+    const banner = document.getElementById('cookie-options');
+    if (gpc) {
+      settings.textContent = 'Cookie Settings: GPC active';
+      settings.removeAttribute('href');
+      return;
+    }
+    banner.hidden = ['accept','reject'].includes(read());
+    settings.addEventListener('click', event => {
+      event.preventDefault();
+      banner.hidden = false;
+      banner.querySelector('button').focus({preventScroll:true});
+    });
+    for (const button of banner.querySelectorAll('button')) {
+      button.addEventListener('click', () => {
+        apply(button.value,true);
+        banner.hidden = true;
+      });
+    }
+    window.addEventListener('storage', e => {
+      if (e.key === key || e.key === null) {
+        apply(read(),false);
+        banner.hidden = !!read();
+      }
+    });
+  });
+  window.addEventListener('pageshow', e => { if (e.persisted) apply(read(),false); });
+})();
+</script>
+<script is:inline src="/lead-tracking.js?v=consent-1" defer></script>
