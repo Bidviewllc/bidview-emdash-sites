@@ -173,6 +173,11 @@ const seo: DepthPage = {
 		{ href: "/industries/construction/", label: "Construction marketing", note: "How contractors get found for project searches." },
 		{ href: "/industries/law-firms/", label: "Law firm marketing", note: "Practice-area search, with claims kept careful." },
 		{
+			href: "/blog/hvac-leads-chicago/",
+			label: "How to get HVAC leads in Chicago",
+			note: "Original data: the top three Google Maps results for “HVAC contractor” in eight Chicago neighborhoods on December 21, 2026.",
+		},
+		{
 			href: "/blog/chicago-law-firm-maps-audit-2026/",
 			label: "Chicago law firm Google Maps audit",
 			note: "The first three Maps results for “law firm” in four neighborhoods on November 30, 2026.",
