@@ -1,4 +1,6 @@
 ---
+import ConsentHead from "../components/ConsentHead.astro";
+import CookieBanner from "../components/CookieBanner.astro";
 import HolidayNotice from "../components/HolidayNotice.astro";
 import "../styles/local/global.css";
 import "../styles/local/layout.css";
@@ -74,6 +76,7 @@ const pageSchemas = [
 <!doctype html>
 <html lang="en">
   <head>
+    <ConsentHead />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google-site-verification" content="XOKQX1xQrUCbDuy759l9TjPxdrwqpgTEQQP01gPjVj0" />
@@ -100,15 +103,7 @@ const pageSchemas = [
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Outfit:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet" />
-    <!-- Google Analytics (GA4) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-B5S53SMNR5"></script>
-    <script define:vars={{ measurementId: "G-B5S53SMNR5" }}>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() { dataLayer.push(arguments); }
-      gtag("js", new Date());
-      gtag("config", measurementId);
-    </script>
-    <script is:inline src="/assets/lead-tracking.js" defer></script>
+
   </head>
   <body>
     {Astro.slots.has("above-header") ? <slot name="above-header" /> : <HolidayNotice />}
@@ -116,5 +111,6 @@ const pageSchemas = [
     <slot />
     <Footer />
     <SiteScripts />
+    <CookieBanner />
   </body>
 </html>

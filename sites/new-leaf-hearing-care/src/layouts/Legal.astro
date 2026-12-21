@@ -1,0 +1,20 @@
+---
+import Base from "./Base.astro";
+const { title, description } = Astro.props;
+---
+<Base title={title} description={description}>
+  <main class="legal">
+    <h1>{title}</h1>
+    <p>Updated December 21, 2026</p>
+    <slot />
+    <h2>Contact New Leaf Hearing Care</h2>
+    <p>Call our Arvada office at <a href="tel:+13036395323">(303) 639-5323</a> or use our <a href="/contact-us/">contact form</a> for general questions.</p>
+  </main>
+</Base>
+<style>
+  .legal{max-width:820px;margin:auto;padding:clamp(160px,15vw,230px) 24px 110px;color:#262b2b;font:18px/1.7 "Open Sans",sans-serif}
+  h1,h2,.legal :global(h2){color:#17632f;font:600 clamp(25px,3vw,32px)/1.25 Outfit,sans-serif;margin:32px 0 12px}
+  h1{font-size:clamp(36px,5vw,54px)}
+  .legal :global(p){margin:0 0 16px}
+  .legal :global(a){color:#4e2c91;text-decoration:underline}
+</style>

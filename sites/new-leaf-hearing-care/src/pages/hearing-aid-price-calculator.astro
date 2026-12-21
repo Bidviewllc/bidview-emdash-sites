@@ -1,4 +1,6 @@
 ---
+import ConsentHead from "../components/ConsentHead.astro";
+import CookieBanner from "../components/CookieBanner.astro";
 // Hearing Aid Price Calculator — standalone page, no site layout (same pattern
 // as hearing-wellness). All pricing data lives in src/data/pricing.ts.
 import {
@@ -19,6 +21,7 @@ const clientTiers = TIERS.map(t => ({
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <ConsentHead />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hearing Aid Pricing – New Leaf Hearing Care</title>
@@ -159,15 +162,7 @@ details.panel[open] summary{margin-bottom:.9rem;}
 .ty p{font-size:.88rem;color:#555;line-height:1.6;}
 @media(max-width:560px){.field-row{grid-template-columns:1fr;}.card-body,.card-header{padding-left:1.3rem;padding-right:1.3rem;}}
 </style>
-<!-- Google Analytics (GA4). This page has no site layout, so it loads GA itself. -->
-<script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-B5S53SMNR5"></script>
-<script is:inline>
-  window.dataLayer = window.dataLayer || [];
-  function gtag() { dataLayer.push(arguments); }
-  gtag("js", new Date());
-  gtag("config", "G-B5S53SMNR5");
-</script>
-<script is:inline src="/assets/lead-tracking.js" defer></script>
+
 </head>
 <body>
 <div class="wrap">
@@ -553,5 +548,6 @@ details.panel[open] summary{margin-bottom:.9rem;}
   });
 })();
 </script>
+<CookieBanner standalone />
 </body>
 </html>
