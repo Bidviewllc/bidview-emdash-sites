@@ -1,0 +1,19 @@
+---
+import Interior from "./Interior.astro";
+interface Props { heading: string; description: string }
+const {heading, description} = Astro.props;
+---
+<Interior title={heading + " | Ontario Hearing Center"} pageTitle={heading}
+  description={description} noindex={true} breadcrumbs={[{label:"Home",href:"/"}]}>
+  <article class="prose">
+    <p>Updated December 21, 2026</p>
+    <slot />
+    <h2>Contact us</h2>
+    <p>Call Ontario Hearing Center at <a href="tel:5854424180">(585) 442-4180</a> or
+      use our <a href="/contact-us/">contact form</a>.</p>
+  </article>
+</Interior>
+<style>
+  article { width: min(740px, 100% - 40px); margin: 42px auto 72px; }
+  article :global(a) { color: var(--navy); text-decoration: underline; }
+</style>
