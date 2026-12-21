@@ -20,10 +20,15 @@
       try { localStorage.setItem(key,choice); } catch {}
     }
     const accepted = choice === 'accept';
+    const restoring = loaded && window['ga-disable-' + id] === true;
     window['ga-disable-' + id] = !accepted;
     if (accepted) {
       gtag('consent','update',{...denied, analytics_storage:'granted'});
-      if (loaded) return;
+      if (loaded) {
+        // Refresh GA cookies without reloading a partially filled form or counting another pageview.
+        if (restoring) gtag('event','analytics_consent_restored',{send_to:id,non_interaction:true});
+        return;
+      }
       loaded = true;
       // GTM owns the GA4 configuration and conversion listeners.
       window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
