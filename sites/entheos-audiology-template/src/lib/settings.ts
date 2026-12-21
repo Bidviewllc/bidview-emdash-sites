@@ -12,7 +12,7 @@
 import { PAGE_TEXT, pageFor } from "../data/page-settings";
 import type { Photo, SiteData } from "../data/site";
 import type { Palette } from "./color";
-import { DEFAULT_PRESET, PRESETS, demoMode } from "./presets";
+import { PRESETS, demoMode, presetKeyFor } from "./presets";
 
 /** Test palettes. "practice" (the default) is the practice's own colours. */
 export const PALETTES: Record<string, { label: string; colors: Palette }> = {
@@ -84,13 +84,16 @@ export const globalDefaults = ({ practice, offices }: SiteData) => ({
 	lshape: practice.design.logoShape,
 	panel: "on",
 	/** Demo install only: which preset site (A, B...) is showing. */
-	site: DEFAULT_PRESET,
+	site: "a",
 });
 
 export type GlobalKey = keyof ReturnType<typeof globalDefaults>;
 
 const pick = <T extends Record<string, unknown>>(table: T, v: string | null, d: keyof T) =>
 	(v && v in table ? v : d) as keyof T;
+
+/** Page switches site.ts turns off when the page they link to is off. */
+const NEEDS_PAGE = new Set(["about", "revlink", "posts"]);
 
 const isHex = (v: string | null) => !!v && /^[0-9a-fA-F]{6}$/.test(v);
 
@@ -100,8 +103,7 @@ export function getSettings({ url, locals }: { url: URL; locals: App.Locals }) {
 	const { practice } = site;
 	const baseOffices = site.offices;
 	const demo = demoMode();
-	const askedPreset = url.searchParams.get("site") ?? "";
-	const presetKey = !demo ? undefined : askedPreset in PRESETS ? askedPreset : DEFAULT_PRESET;
+	const presetKey = presetKeyFor(url);
 	const preset = presetKey ? PRESETS[presetKey] : undefined;
 	// On the demo install the preset's choices are the starting values.
 	const GLOBAL_DEFAULTS = { ...globalDefaults(site), ...(preset?.global ?? {}) } as ReturnType<typeof globalDefaults>;
@@ -169,6 +171,9 @@ export function getSettings({ url, locals }: { url: URL; locals: App.Locals }) {
 
 	/** Starting value of a page switch (the demo preset, else the Pages record, else undefined). */
 	const pageValue = (k: string): string | boolean | undefined => {
+		// Links that need another page ("Read our story", "Read more reviews", posts)
+		// stay hidden when that page is off, whatever the preset says.
+		if (NEEDS_PAGE.has(k) && pageRec?.values[k] === false) return false;
 		const pv = preset?.page[k];
 		if (pv !== undefined) return pv === "1" ? true : pv === "0" ? false : pv;
 		return pageRec?.values[k];

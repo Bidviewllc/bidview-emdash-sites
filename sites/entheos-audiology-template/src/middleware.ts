@@ -1,6 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
 import { PAGES } from "./data/page-settings";
 import { NotSetUpError, loadSite } from "./data/site";
+import { PRESETS, presetKeyFor } from "./lib/presets";
 
 /**
  * Load the practice's content once per request for every page and component,
@@ -11,7 +12,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const path = context.url.pathname.replace(/\/$/, "") || "/";
 	if (path.startsWith("/_emdash")) return next();
 	try {
-		context.locals.site ??= await loadSite();
+		const key = presetKeyFor(context.url);
+		context.locals.site ??= await loadSite(key ? PRESETS[key].limits : undefined);
 	} catch (err) {
 		if (!(err instanceof NotSetUpError)) throw err;
 		return new Response(
@@ -21,6 +23,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	}
 	const { pages } = context.locals.site;
 	const off = path !== "/404" && PAGES.some((d) => d.path && d.path !== "/" && !pages[d.slug].on && (path === d.path || (d.slug === "blog" && path.startsWith("/blog/"))));
-	if (off) return context.rewrite("/404");
+	// Starter sites: no record pages at all (each page also checks its own switch).
+	const recordOff = !context.locals.site.officePages && /^\/(services|hearing-aids|about|locations|patient-resources)\/[^/]+/.test(path);
+	if (off || recordOff) return context.rewrite("/404");
 	return next();
 });

@@ -7,6 +7,7 @@
 // reviews (Vince's reviews sync), the hearing aid style drawings, and the
 // sample article body for posts that have no article text yet.
 
+import type { SiteLimits } from "../lib/presets";
 import { env } from "cloudflare:workers";
 import { getLocationReviews } from "../lib/reviews-reader.mjs";
 import revsSample from "./content/revs.json";
@@ -59,7 +60,8 @@ export type NavLink = { label: string; href: string; target?: string; children: 
 export const MENU_NAMES = ["header", "footer_practice", "footer_services", "footer_patients", "footer_current", "footer_quick", "footer_explore", "footer_legal"] as const;
 export type MenuName = (typeof MENU_NAMES)[number];
 
-export async function loadSite() {
+/** Called with the demo preset's limits (Site A – Starter), if any. */
+export async function loadSite(limits?: SiteLimits) {
 	const [settings, practiceRes, officeE, serviceE, brandE, providerE, postE, resourceE, catTerms, tagTerms] = await Promise.all([
 		getSiteSettings(),
 		getEmDashEntry("practice", "main"),
@@ -266,6 +268,7 @@ export async function loadSite() {
 	const pageOn = (slug: string) => {
 		const i = PAGES.findIndex((d) => d.slug === slug);
 		const def = PAGES[i];
+		if (limits?.pagesOff.includes(slug)) return false;
 		return !!def?.alwaysOn || !def?.collection || pageData[i] !== null;
 	};
 	const pages: Record<string, { on: boolean; body?: unknown[]; hero?: string; heroImage?: Photo; communityPhoto?: Photo; embed?: string; values: Record<string, string | boolean>; text: Record<string, string> }> = {};
@@ -292,6 +295,14 @@ export async function loadSite() {
 		const v = pageData[PAGES.findIndex((d) => d.slug === slug)]?.[field];
 		return Array.isArray(v) ? v : undefined;
 	};
+	// Starter sites: no record pages (service, brand, team, resource; locations below).
+	if (limits?.recordPagesOff) {
+		for (const x of services) x.hasPage = false;
+		for (const x of brands) x.hasPage = false;
+		for (const x of providers) x.hasPage = false;
+		for (const x of resources) x.page = false;
+	}
+
 	// Switch-on rules that follow other pages being on.
 	pages.home.values.about = pageOn("about");
 	pages.home.values.revlink = pageOn("reviews");
@@ -308,7 +319,7 @@ export async function loadSite() {
 		...services.filter((x) => x.hasPage).map((x) => `/services/${x.slug}`),
 		...brands.filter((x) => x.hasPage).map((x) => `/hearing-aids/${x.slug}`),
 		...providers.filter((x) => x.hasPage).map((x) => `/about/${x.slug}`),
-		...offices.map((x) => `/locations/${x.slug}`),
+		...(limits?.recordPagesOff ? [] : offices.map((x) => `/locations/${x.slug}`)),
 		...allPosts.map((x) => `/blog/${x.slug}`),
 		...catTerms.map((x) => `/blog/category/${x.slug}`),
 		...resources.filter((x) => x.page).map((x) => `/patient-resources/${x.slug}`),
@@ -320,10 +331,14 @@ export async function loadSite() {
 		const m = href.match(RECORD_PAGE);
 		return !m || live.has(m[0]);
 	};
+	/** Starter sites: About and Our team point at Home's sections. */
+	const homeAnchor = (url: string) =>
+		!limits?.aboutOnHome ? url : url === "/about" ? "/#about" : url === "/about#team" ? "/#team" : url;
 	const toLinks = (items: any[] = []): NavLink[] =>
 		items
+			.map((i) => ({ ...i, url: homeAnchor(i.url) }))
 			.filter((i) => isLive(i.url))
-			.map((i) => ({ label: i.label, href: i.url, ...(i.target ? { target: i.target } : {}), children: toLinks(i.children) }));
+			.map((i) => ({ label: i.label, href: i.url, ...(i.target ? { target: i.target } : {}), children: limits?.flatNav ? [] : toLinks(i.children) }));
 	const menus = Object.fromEntries(MENU_NAMES.map((n, i) => [n, toLinks(menuList[i]?.items)])) as Record<MenuName, NavLink[]>;
 
 	// Google reviews: the site's own D1 tables (filled weekly by the reviews sync;
@@ -384,6 +399,8 @@ export async function loadSite() {
 		/** Pages list: on/off, hero choice and settings per template page (keyed by PAGES slug). */
 		pages,
 		offices,
+		/** Location pages exist (off on Starter sites). */
+		officePages: !limits?.recordPagesOff,
 		providers,
 		services,
 		brands,

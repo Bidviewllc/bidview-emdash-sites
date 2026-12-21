@@ -54,7 +54,7 @@ if (q) {
 	const words = q.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
 	const match = (t: string) => words.some((w) => t.toLowerCase().includes(w));
 	for (const p of site.providers) if (match(`${p.name} ${p.title}`)) add({ title: p.name, href: p.hasPage ? routes.provider(p.slug) : routes.about, kind: "Our team", snippet: p.title });
-	for (const o of site.offices) if (match(`${o.name} ${o.street} ${o.city}`)) add({ title: o.name, href: routes.location(o.slug), kind: "Location", snippet: `${o.street}, ${o.city}` });
+	if (site.officePages) for (const o of site.offices) if (match(`${o.name} ${o.street} ${o.city}`)) add({ title: o.name, href: routes.location(o.slug), kind: "Location", snippet: `${o.street}, ${o.city}` });
 	for (const d of PAGES) if (d.path && d.collection && site.pages[d.slug]?.on && match(d.title) && d.path !== "/") add({ title: d.title, href: d.path, kind: "Page" });
 }
 const title = q ? `Search results for “${q}”` : "Search the site";
