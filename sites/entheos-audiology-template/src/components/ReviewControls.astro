@@ -32,7 +32,8 @@ const start = (t: Tweak) => {
 };
 const pageDefaults: Record<string, string> = {};
 for (const t of tweaks) pageDefaults[t.key] = start(t);
-const heroStart = heroDefault ? (s.pageHero ?? heroDefault) : undefined;
+// Same order as heroFor: the preset (demo install), then the Pages record, then the page default.
+const heroStart = heroDefault ? (s.defaults[s.heroKey] || s.pageHero || heroDefault) : undefined;
 const defaults = { ...s.defaults, ...pageDefaults, ...(heroStart ? { [s.heroKey]: heroStart } : {}) };
 
 const cur = (k: string, d: string) => q.get(k) ?? d;
