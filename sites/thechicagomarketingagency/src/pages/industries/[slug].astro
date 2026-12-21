@@ -26,6 +26,8 @@ const industries: Record<string, {
 	blogLabel?: string;
 	studySlug?: string;
 	studyLabel?: string;
+	study2Slug?: string;
+	study2Label?: string;
 	schemaType: string;
 	faqs: { q: string; a: string }[];
 }> = {
@@ -184,9 +186,11 @@ const industries: Record<string, {
 		],
 		blogSlug: "google-business-profile-chicago",
 		blogLabel: "Google Business Profile guide",
+		studySlug: "hvac-leads-chicago",
+		studyLabel: "How to get HVAC leads in Chicago: Google Maps data from eight neighborhoods (original data, Dec 2026)",
 		schemaType: "HomeAndConstructionBusiness",
 		faqs: [
-			{ q: "What's Google Local Services Ads (LSA) and is it worth it for HVAC companies?", a: "Google Local Services Ads appear at the very top of search results with a 'Google Guaranteed' badge. You only pay when a customer calls or messages you directly through the ad. We manage the badge verification, review strategy, and dispute process to maximize your LSA performance." },
+			{ q: "What's Google Local Services Ads (LSA) and is it worth it for HVAC companies?", a: "With Google Local Services Ads (LSA), leads come in as phone calls and messages sent through your ad, and Google says you pay only for leads related to your business and the services you offer. Eligible providers can show the Google Verified badge after Google’s screening (Google Local Services help: https://support.google.com/localservices/answer/6224841). Whether LSA is worth it for an HVAC company depends on your area, how you handle those calls and messages, and cost per booked job, so track each lead to the job it became. Source: https://support.google.com/google-ads/answer/6227565" },
 			{ q: "How do you market HVAC services during slow seasons?", a: "We run shoulder-season campaigns around maintenance plan promotions and system tune-ups to generate calls during slow periods. Content marketing with seasonal maintenance guides captures homeowners researching before breakdowns happen. Email campaigns to your existing customer base for annual service reminders are often the highest-ROI tactic in slow months." },
 			{ q: "How do you handle HVAC SEO across a large service area?", a: "We build a network of neighborhood and suburb-specific service area pages — for example, 'AC repair Lincoln Park' or 'furnace installation Naperville' — each optimized with local keywords, maps, and service details. This creates organic search coverage across your entire service area without a single page trying to rank for everything." },
 			{ q: "How fast can digital marketing generate new calls for our HVAC business?", a: "SEO takes longer than paid, but it can compound and often becomes the lower long-term cost per lead. We typically recommend paid ads for immediate call volume while SEO builds as a long-term asset." },
@@ -398,6 +402,8 @@ const industries: Record<string, {
 		],
 		studySlug: "construction-leads-chicago",
 		studyLabel: "How to get construction leads in Chicago: Google Maps data from eight neighborhoods (original data, Dec 2026)",
+		study2Slug: "hvac-leads-chicago",
+		study2Label: "How to get HVAC leads in Chicago: Google Maps data from eight neighborhoods (original data, Dec 2026)",
 		schemaType: "HomeAndConstructionBusiness",
 		faqs: [
 			{ q: "What's the difference between Google LSA and regular Google Ads for home service companies?", a: "With Google Local Services Ads (LSA), leads come in as phone calls and messages sent through your ad, and Google says you pay only for leads related to your business and the services you offer. Eligible providers can show the Google Verified badge after Google’s screening (Google Local Services help: https://support.google.com/localservices/answer/6224841). Regular Google Ads, with cost-per-click bidding, charge when someone clicks your ad and goes to your site. Which one costs less per booked job depends on your trade, area and how you handle leads, so track each one separately. Source: https://support.google.com/google-ads/answer/6227565" },
@@ -493,6 +499,11 @@ const siteUrl = "https://thechicagomarketingagency.com";
 				{industry.studySlug && (
 					<p class="ind-guide-link">
 						Original data: <a href={`/blog/${industry.studySlug}/`}>{industry.studyLabel} →</a>
+					</p>
+				)}
+				{industry.study2Slug && (
+					<p class="ind-guide-link">
+						Original data: <a href={`/blog/${industry.study2Slug}/`}>{industry.study2Label} →</a>
 					</p>
 				)}
 			</div>
