@@ -1,0 +1,15 @@
+<section hidden id="cookie-options" aria-label="Cookie preferences">
+  <strong>Analytics cookies</strong>
+  We use optional Google Analytics cookies to understand how people use our site. Change your choice anytime in Cookie Settings. <a href="/privacy-policy/">Privacy Policy</a>
+  <div><button type="button" value="accept">Accept</button><button type="button" value="reject">Reject</button></div>
+</section>
+<style>
+  #cookie-options[hidden]{display:none}
+  #cookie-options{position:fixed;z-index:99999;left:12px;bottom:12px;box-sizing:border-box;padding:16px;width:min(390px,100vw - 24px);max-height:75dvh;overflow:auto;background:white;color:#262b2b;border:1px solid #ccd1d1;border-radius:16px;box-shadow:0 5px 32px #0003;font:16px/1.45 "Plus Jakarta Sans",sans-serif;text-align:left}
+  strong{display:block;color:#21273F;font:600 21px/1.4 "Plus Jakarta Sans",sans-serif;margin-bottom:6px}
+  a{color:#005D7A;text-decoration:underline}
+  div{display:flex;gap:12px;margin-top:14px}
+  button{flex:1;cursor:pointer;border:none;border-radius:26px;padding:12px;color:white;background:#21273F;font:600 16px/1.4 "Plus Jakarta Sans",sans-serif}
+  button:hover,button:focus-visible{background:#005D7A}
+  @media(max-width:1024px){#cookie-options{bottom:calc(84px + env(safe-area-inset-bottom));max-height:calc(100dvh - 110px);font-size:14px}}
+</style>

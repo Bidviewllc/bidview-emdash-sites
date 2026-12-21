@@ -32,8 +32,8 @@ const urls: Array<{ path: string; priority: number; changefreq: string; lastmod?
   { path: '/hearing-the-call/', priority: 0.7, changefreq: 'monthly', lastmod: '2026-07-09' },
   { path: '/reviews/', priority: 0.8, changefreq: 'monthly', lastmod: '2026-10-13' },
   { path: '/sitemap/', priority: 0.3, changefreq: 'monthly', lastmod: '2026-10-06' },
-  { path: '/privacy-policy/', priority: 0.3, changefreq: 'yearly', lastmod: '2026-07-09' },
-  { path: '/terms-of-service/', priority: 0.3, changefreq: 'yearly', lastmod: '2026-10-06' },
+  { path: '/privacy-policy/', priority: 0.3, changefreq: 'yearly', lastmod: '2026-12-21' },
+  { path: '/terms-of-service/', priority: 0.3, changefreq: 'yearly', lastmod: '2026-12-21' },
 ];
 
 // lastmod = date the page's .astro file was last edited (git commit date).
