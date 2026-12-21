@@ -131,20 +131,20 @@ const seo: DepthPage = {
 	],
 	pricingHeading: "How Chicago SEO services are priced",
 	pricing: [
-		"There is no rate card on this page. SEO here is a monthly engagement scoped after the free audit.",
+		"SEO here is a monthly engagement, scoped for your business after the free audit.",
 		"The scope depends on how competitive the queries are, how many locations you serve, and whether the site needs structural work before new pages will help. A one-location shop and a firm bidding on citywide legal terms are not the same proposal.",
 		"If paid ads are part of the plan, the media budget is paid to the ad platform. It is not folded into a made-up SEO price. You get a written scope. You can say no.",
 	],
 	pricingLink: {
 		href: "/pricing/",
 		label: "How engagements are scoped",
-		note: "No public rate card. A written scope comes after the audit.",
+		note: "What goes into a written scope, which comes after the audit.",
 	},
 	pricingLinks: [
 		{
 			href: "/blog/how-much-does-seo-cost-chicago/",
 			label: "Chicago SEO consultant rates and pricing",
-			note: "What changes an SEO scope. This site still does not publish a rate.",
+			note: "What changes an SEO scope and how a proposal is put together.",
 		},
 		{
 			href: "/blog/march-2026-google-core-update-chicago/",
@@ -155,7 +155,7 @@ const seo: DepthPage = {
 	faqs: [
 		{
 			q: "How much do Chicago SEO services cost?",
-			a: "This site does not publish a rate card or a single Chicago SEO price. The pricing guide says what you pay depends on competition, scope, and whether you are targeting a neighborhood or all of Chicagoland, and a written scope comes after the free audit. Source: https://thechicagomarketingagency.com/blog/how-much-does-seo-cost-chicago/",
+			a: "There is no single price for Chicago SEO. What you pay depends on competition, scope, and whether you are targeting a neighborhood or all of Chicagoland, and you get a written scope after the free audit. Source: https://thechicagomarketingagency.com/blog/how-much-does-seo-cost-chicago/",
 		},
 		{
 			q: "What does a report from this Chicago SEO company include?",
