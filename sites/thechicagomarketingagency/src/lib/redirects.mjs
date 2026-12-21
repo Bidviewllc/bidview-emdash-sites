@@ -1,27 +1,30 @@
 /**
- * Host, retired-URL, and trailing-slash redirects.
- * One hop: www, the missing slash, and a retired neighborhood/service URL
- * are applied together so the browser is not sent through a chain.
+ * Host, HTTPS, retired-URL, legacy-URL, and trailing-slash redirects.
+ * One hop: HTTP, www, the missing slash, a retired neighborhood/service URL,
+ * and a legacy blog URL are applied together so the browser is not sent
+ * through a chain.
  *
  * GET and HEAD only. Other methods are left alone so a POST body is not dropped.
  */
 
 const APEX_HOST = "thechicagomarketingagency.com";
 
-const FORM_POST_PATHS = new Set(["/contact", "/free-seo-audit", "/subscribe"]);
-
-/** Legacy blog URLs that already 301 to a final page. Do not add a slash first. */
-const LEGACY_REDIRECTS = new Set([
-	"/blog/dental-marketing-chicago-guide-2026",
-	"/blog/chicago-law-firms-more-clients-from-google",
-	"/blog/why-chicago-restaurants-need-strong-online-presence",
-	"/blog/ecommerce-seo-chicago-compete-with-amazon",
-	"/blog/hvac-marketing-chicago-getting-calls",
-	"/blog/real-estate-marketing-chicago-standing-out",
-	"/blog/google-ads-chicago",
-	"/blog/website-conversion-optimization",
-	"/blog/local-seo-chicago-businesses",
-]);
+/**
+ * Legacy blog URLs that 301 to a final page. Slash and HTTPS are applied
+ * in the same hop so `/blog/google-ads-chicago` never stops on HTTP or on
+ * a slashed intermediate URL.
+ */
+const LEGACY_REDIRECTS = {
+	"/blog/dental-marketing-chicago-guide-2026": "/industries/dentists/",
+	"/blog/chicago-law-firms-more-clients-from-google": "/industries/law-firms/",
+	"/blog/why-chicago-restaurants-need-strong-online-presence": "/industries/restaurants/",
+	"/blog/ecommerce-seo-chicago-compete-with-amazon": "/industries/ecommerce/",
+	"/blog/hvac-marketing-chicago-getting-calls": "/industries/hvac/",
+	"/blog/real-estate-marketing-chicago-standing-out": "/industries/real-estate/",
+	"/blog/google-ads-chicago": "/services/paid-advertising/",
+	"/blog/website-conversion-optimization": "/services/conversion-optimization/",
+	"/blog/local-seo-chicago-businesses": "/services/seo/",
+};
 
 const SERVICES = [
 	"seo",
@@ -71,10 +74,17 @@ export function trailingSlashTarget(pathname, method) {
 	if (method !== "GET" && method !== "HEAD") return null;
 	if (!pathname || pathname === "/" || pathname.endsWith("/")) return null;
 	if (pathname.startsWith("/_emdash") || pathname.startsWith("/api")) return null;
-	if (FORM_POST_PATHS.has(pathname) || LEGACY_REDIRECTS.has(pathname)) return null;
+	if (legacyTarget(pathname) || retiredComboTarget(pathname)) return null;
 	const leaf = pathname.slice(pathname.lastIndexOf("/") + 1);
 	if (leaf.includes(".")) return null;
 	return `${pathname}/`;
+}
+
+/** Final path for a legacy blog URL, with or without a trailing slash. */
+export function legacyTarget(pathname) {
+	if (!pathname) return null;
+	const bare = pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+	return LEGACY_REDIRECTS[bare] || null;
 }
 
 /** Final path for a retired /{place}/{service} URL, with or without a trailing slash. */
@@ -89,21 +99,25 @@ export function retiredComboTarget(pathname) {
 
 /**
  * Absolute URL to 301 to, or null when this request should be handled as-is.
- * www.thechicagomarketingagency.com is sent to the apex. Path and query are kept,
- * except a retired combo URL goes straight to its service page.
+ * Apex HTTP is sent to HTTPS. www.thechicagomarketingagency.com is sent to the
+ * HTTPS apex. Path and query are kept, except a retired combo URL or a legacy
+ * blog URL goes straight to its final page.
  */
 export function requestRedirect(url, method) {
 	if (method !== "GET" && method !== "HEAD") return null;
 	const retired = retiredComboTarget(url.pathname);
-	const slash = retired ? null : trailingSlashTarget(url.pathname, method);
+	const legacy = retired ? null : legacyTarget(url.pathname);
+	const slash = retired || legacy ? null : trailingSlashTarget(url.pathname, method);
 	const www = url.hostname === `www.${APEX_HOST}`;
-	if (!www && !retired && !slash) return null;
+	const apexHttp = url.hostname === APEX_HOST && url.protocol === "http:";
+	if (!www && !apexHttp && !retired && !legacy && !slash) return null;
 	const dest = new URL(url.href);
-	if (www) {
+	if (www || apexHttp) {
 		dest.protocol = "https:";
 		dest.hostname = APEX_HOST;
 	}
 	if (retired) dest.pathname = retired;
+	else if (legacy) dest.pathname = legacy;
 	else if (slash) dest.pathname = slash;
 	if (dest.href === url.href) return null;
 	return dest.href;

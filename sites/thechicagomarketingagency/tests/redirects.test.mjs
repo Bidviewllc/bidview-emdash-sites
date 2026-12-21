@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { requestRedirect, retiredComboTarget, retiredRedirectList } from "../src/lib/redirects.mjs";
+import { legacyTarget, requestRedirect, retiredComboTarget, retiredRedirectList } from "../src/lib/redirects.mjs";
 import { CODE_LASTMOD } from "../src/data/content-lastmod.mjs";
 
 const LIVE = [
@@ -74,8 +74,67 @@ test("www redirects to the apex in one hop and keeps path and query", () => {
 	);
 	assert.equal(requestRedirect(new URL("https://www.thechicagomarketingagency.com/contact"), "POST"), null);
 	assert.equal(
+		requestRedirect(new URL("https://www.thechicagomarketingagency.com/contact"), "GET"),
+		"https://thechicagomarketingagency.com/contact/",
+	);
+	assert.equal(
 		requestRedirect(new URL("https://thechicagomarketingagency.example.workers.dev/edison-park/seo"), "GET"),
 		"https://thechicagomarketingagency.example.workers.dev/services/seo/",
+	);
+});
+
+test("apex HTTP redirects to HTTPS in one hop and keeps path, slash, and query", () => {
+	assert.equal(
+		requestRedirect(new URL("http://thechicagomarketingagency.com/"), "GET"),
+		"https://thechicagomarketingagency.com/",
+	);
+	assert.equal(
+		requestRedirect(new URL("http://thechicagomarketingagency.com/about"), "HEAD"),
+		"https://thechicagomarketingagency.com/about/",
+	);
+	assert.equal(
+		requestRedirect(new URL("http://thechicagomarketingagency.com/contact"), "GET"),
+		"https://thechicagomarketingagency.com/contact/",
+	);
+	assert.equal(
+		requestRedirect(new URL("http://thechicagomarketingagency.com/free-seo-audit?x=1"), "GET"),
+		"https://thechicagomarketingagency.com/free-seo-audit/?x=1",
+	);
+	assert.equal(
+		requestRedirect(new URL("http://www.thechicagomarketingagency.com/pricing"), "GET"),
+		"https://thechicagomarketingagency.com/pricing/",
+	);
+	assert.equal(requestRedirect(new URL("http://thechicagomarketingagency.com/contact"), "POST"), null);
+	assert.equal(requestRedirect(new URL("https://thechicagomarketingagency.com/"), "GET"), null);
+});
+
+test("slashless form and marketing URLs 301 to the trailing-slash canonical", () => {
+	assert.equal(
+		requestRedirect(new URL("https://thechicagomarketingagency.com/contact"), "GET"),
+		"https://thechicagomarketingagency.com/contact/",
+	);
+	assert.equal(
+		requestRedirect(new URL("https://thechicagomarketingagency.com/free-seo-audit"), "GET"),
+		"https://thechicagomarketingagency.com/free-seo-audit/",
+	);
+	assert.equal(
+		requestRedirect(new URL("https://thechicagomarketingagency.com/pricing"), "GET"),
+		"https://thechicagomarketingagency.com/pricing/",
+	);
+	assert.equal(requestRedirect(new URL("https://thechicagomarketingagency.com/contact/"), "GET"), null);
+	assert.equal(requestRedirect(new URL("https://thechicagomarketingagency.com/contact"), "POST"), null);
+});
+
+test("legacy blog URLs redirect once to the final HTTPS page", () => {
+	assert.equal(legacyTarget("/blog/google-ads-chicago"), "/services/paid-advertising/");
+	assert.equal(legacyTarget("/blog/google-ads-chicago/"), "/services/paid-advertising/");
+	assert.equal(
+		requestRedirect(new URL("http://thechicagomarketingagency.com/blog/google-ads-chicago"), "GET"),
+		"https://thechicagomarketingagency.com/services/paid-advertising/",
+	);
+	assert.equal(
+		requestRedirect(new URL("https://www.thechicagomarketingagency.com/blog/local-seo-chicago-businesses/"), "GET"),
+		"https://thechicagomarketingagency.com/services/seo/",
 	);
 });
 
@@ -99,8 +158,8 @@ test("code lastmod dates are real dates and cover repo pages", () => {
 	assert.equal(CODE_LASTMOD["/privacy-policy/"], "2026-11-24");
 	assert.equal(CODE_LASTMOD["/industries/dentists/"], "2026-12-06");
 	assert.equal(CODE_LASTMOD["/suburbs/evanston/"], "2026-11-24");
-	assert.equal(CODE_LASTMOD["/services/seo/"], "2026-12-14");
-	assert.equal(Object.values(CODE_LASTMOD).some((day) => day > "2026-12-14"), false);
+	assert.equal(CODE_LASTMOD["/services/seo/"], "2026-12-21");
+	assert.equal(Object.values(CODE_LASTMOD).some((day) => day > "2026-12-21"), false);
 
 	const sitemap = readFileSync(new URL("../src/lib/sitemap.ts", import.meta.url), "utf8");
 	const block = (name, next) => sitemap.slice(sitemap.indexOf(`const ${name}`), sitemap.indexOf(`const ${next}`));

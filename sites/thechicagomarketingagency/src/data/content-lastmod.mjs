@@ -5,27 +5,28 @@
  * copy, from `git blame -w`. They are not the sitemap build date.
  *
  * Neighborhood pages share on-page sentences (the related-reading block).
- * Those sentences last changed on 2026-12-01, and no neighborhood's own
- * blurb is newer. The 2026-12-04 edit on those templates is JSON-LD only
- * and is not included.
+ * Those sentences last changed on 2026-12-01, except River North, which
+ * now links to the River North marketing article, and Uptown, whose title
+ * and H1 now target Uptown rather than citywide Chicago marketing.
  *
  * Industry dates are that industry's block in industries/[slug].astro,
  * or the later depth.ts override for construction and law firms.
  * Suburb dates are each town's block in data/places.ts.
  * Static pages are the latest line in that page's file.
  *
- * /services/seo/ and /services/paid-advertising/ are 2026-12-14 because
- * this change edits their on-page copy. The other service dates are the
- * current D1 updated_at, used as a floor. The sitemap keeps the later of
- * this date and the live CMS timestamp.
+ * /services/seo/, /services/paid-advertising/, /services/web-design/,
+ * /services/social-media/, and /services/content-marketing/ are 2026-12-21
+ * because this change edits their on-page copy and related-guide links.
+ * The other service dates are the current D1 updated_at, used as a floor.
+ * The sitemap keeps the later of this date and the live CMS timestamp.
  * /industries/construction/ and /industries/home-services/ are 2026-12-14
  * because this change adds a link to the construction-leads article to
  * their on-page copy.
  * Blog posts take their date from D1.
  */
 export const CODE_LASTMOD = {
-	"/": "2026-12-01",
-	"/about/": "2026-12-01",
+	"/": "2026-12-21",
+	"/about/": "2026-12-21",
 	"/albany-park/": "2026-12-01",
 	"/andersonville/": "2026-12-01",
 	"/avondale/": "2026-12-01",
@@ -50,7 +51,7 @@ export const CODE_LASTMOD = {
 	"/industries/healthcare/": "2026-11-24",
 	"/industries/home-services/": "2026-12-14",
 	"/industries/hvac/": "2026-12-01",
-	"/industries/law-firms/": "2026-12-01",
+	"/industries/law-firms/": "2026-12-21",
 	"/industries/real-estate/": "2026-12-01",
 	"/industries/restaurants/": "2026-12-06",
 	"/irving-park/": "2026-12-01",
@@ -62,20 +63,20 @@ export const CODE_LASTMOD = {
 	"/neighborhoods/": "2026-12-01",
 	"/old-town/": "2026-12-01",
 	"/pilsen/": "2026-12-01",
-	"/pricing/": "2026-12-01",
+	"/pricing/": "2026-12-21",
 	"/privacy-policy/": "2026-11-24",
 	"/ravenswood/": "2026-12-01",
-	"/results/": "2026-12-01",
-	"/river-north/": "2026-12-01",
+	"/results/": "2026-12-21",
+	"/river-north/": "2026-12-21",
 	"/rogers-park/": "2026-12-01",
 	"/services/": "2026-12-01",
-	"/services/content-marketing/": "2026-11-24",
+	"/services/content-marketing/": "2026-12-21",
 	"/services/conversion-optimization/": "2026-11-25",
-	"/services/paid-advertising/": "2026-12-14",
-	"/services/seo/": "2026-12-14",
-	"/services/social-media/": "2026-11-25",
+	"/services/paid-advertising/": "2026-12-21",
+	"/services/seo/": "2026-12-21",
+	"/services/social-media/": "2026-12-21",
 	"/services/video-production/": "2026-11-25",
-	"/services/web-design/": "2026-11-25",
+	"/services/web-design/": "2026-12-21",
 	"/south-loop/": "2026-12-01",
 	"/streeterville/": "2026-12-01",
 	"/suburbs/": "2026-12-01",
@@ -96,7 +97,7 @@ export const CODE_LASTMOD = {
 	"/terms/": "2026-11-24",
 	"/the-loop/": "2026-12-01",
 	"/ukrainian-village/": "2026-12-01",
-	"/uptown/": "2026-12-01",
+	"/uptown/": "2026-12-21",
 	"/west-loop/": "2026-12-01",
 	"/west-town/": "2026-12-01",
 	"/wicker-park/": "2026-12-01",

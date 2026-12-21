@@ -14,35 +14,55 @@ const pageContent: any = page?.data.content;
 ---
 
 <Base
-	title="Pricing"
-	description="Simple, transparent pricing. No hidden fees. No surprises."
+	title="How Chicago marketing work is scoped"
+	description="There is no public rate card. This page explains what changes a written scope after the free audit, and where SEO pricing is covered."
 >
 	{
 		pageContent ? (
 			<MarketingBlocks value={pageContent} />
 		) : (
-			<div class="empty-state">
-				<h1>Pricing</h1>
-				<p>Pricing content is not published yet.</p>
+			<div class="pricing-fallback">
+				<div class="container">
+					<p class="eyebrow">Pricing</p>
+					<h1>How Chicago marketing work is scoped</h1>
+					<p>
+						There is no public rate card on this site. After the free audit, if the work is a fit,
+						you get a written scope. Ads keep the media budget separate from management.
+					</p>
+					<p>
+						SEO consultant rates and what changes an SEO scope are in the
+						<a href="/blog/how-much-does-seo-cost-chicago/">Chicago SEO cost guide</a>.
+						Agency retainers across channels are in the
+						<a href="/blog/chicago-marketing-costs/">marketing agency cost guide</a>.
+					</p>
+					<p>
+						<a href="/free-seo-audit/">Request a free audit</a> if you want a scope for your site.
+					</p>
+				</div>
 			</div>
 		)
 	}
 </Base>
 
 <style>
-	.empty-state {
-		text-align: center;
-		padding: var(--spacing-5xl) var(--spacing-lg);
-		max-width: var(--max-width);
-		margin: 0 auto;
+	.pricing-fallback {
+		padding: 72px 0;
+		background: var(--white);
 	}
-
-	.empty-state h1 {
-		margin-bottom: var(--spacing-md);
+	.pricing-fallback h1 {
+		font-size: clamp(2rem, 4vw, 3rem);
+		margin: 8px 0 16px;
+		max-width: 16ch;
 	}
-
-	.empty-state p {
-		color: var(--color-muted);
-		margin-bottom: var(--spacing-xl);
+	.pricing-fallback p {
+		color: var(--text-muted);
+		max-width: 62ch;
+		line-height: 1.7;
+		margin-bottom: 16px;
+	}
+	.pricing-fallback a {
+		color: var(--red);
+		text-decoration: underline;
+		text-underline-offset: 2px;
 	}
 </style>

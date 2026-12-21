@@ -67,6 +67,29 @@ const neighborhoodLinks = [
 ];
 const ctaSubtext = `${AUDIT_TITLE}. ${AUDIT_PROMISE}`;
 const honestCtaHeading = safeCtaHeading(ctaHeading, `Ready to talk about ${d.title}?`);
+const relatedGuides: Record<string, { href: string; label: string; note: string }> = {
+	"web-design": {
+		href: "/blog/how-to-choose-web-design-agency-chicago/",
+		label: "How to choose a web design agency in Chicago",
+		note: "Portfolio questions, ownership, and the red flags to settle before you sign.",
+	},
+	"social-media": {
+		href: "/blog/social-media-chicago-businesses/",
+		label: "Social media for Chicago businesses",
+		note: "Which platforms and posts are worth the time, and which ones are not.",
+	},
+	"content-marketing": {
+		href: "/blog/what-is-content-marketing/",
+		label: "What is content marketing?",
+		note: "A plain-English guide for Chicago business owners.",
+	},
+	seo: {
+		href: "/blog/march-2026-google-core-update-chicago/",
+		label: "March 2026 Google core update",
+		note: "What to check on a Chicago site after a broad core update.",
+	},
+};
+const relatedGuide = relatedGuides[slug as string];
 
 // ── Per-service config (features, case study, stats) ─────────────────────────
 // SVG paths for Feather-style icons (24×24 viewport, stroke, no fill)
@@ -148,6 +171,18 @@ const icons = {
 	</section>
 
 	{depth && <DepthBody page={depth} />}
+
+	{relatedGuide && (
+		<section class="svc-guide">
+			<div class="container">
+				<p class="eyebrow">Related guide</p>
+				<h2>{relatedGuide.label}</h2>
+				<p>{relatedGuide.note}</p>
+				<p><a href={relatedGuide.href}>Read the guide</a></p>
+				<p><a href="/pricing/">How engagements are scoped</a></p>
+			</div>
+		</section>
+	)}
 
 	<!-- ── FEATURES ── -->
 	{!depth && (
@@ -305,6 +340,17 @@ const icons = {
 	object-fit: cover;
 	border-radius: var(--radius-lg);
 }
+
+.svc-guide {
+	padding: 56px 0;
+	background: var(--white);
+}
+.svc-guide h2 {
+	font-size: clamp(1.5rem, 3vw, 2rem);
+	margin: 8px 0 12px;
+}
+.svc-guide p { color: var(--text-muted); max-width: 62ch; line-height: 1.7; margin-bottom: 10px; }
+.svc-guide a { color: var(--red); text-decoration: underline; text-underline-offset: 2px; }
 
 /* ── FEATURES ── */
 .svc-features {
