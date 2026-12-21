@@ -13,5 +13,6 @@ export default defineConfig({
 		"/audiologist/": "/",
 		"/audiologist/allison-may/": "/",
 		"/team/kaylie-fuentes/": "/",
+		"/team/rebecca-keller/": { status: 301, destination: "/audiologist/lori-halvorson/" },
 	},
 });

@@ -8,7 +8,6 @@ const urls: Array<{ path: string; priority: number; changefreq: string; lastmod?
   { path: '/audiologist/lori-halvorson/', priority: 0.9, changefreq: 'monthly', lastmod: '2026-10-06' },
   { path: '/audiologist/ann-benny-stephen/', priority: 0.9, changefreq: 'monthly', lastmod: '2026-10-06' },
   { path: '/team/kristen-halvorson/', priority: 0.7, changefreq: 'monthly', lastmod: '2026-07-09' },
-  { path: '/team/rebecca-keller/', priority: 0.7, changefreq: 'monthly', lastmod: '2026-10-06' },
   { path: '/team/rozanna-shambrook/', priority: 0.6, changefreq: 'monthly', lastmod: '2026-10-06' },
   { path: '/team/gigi-anderson/', priority: 0.6, changefreq: 'monthly', lastmod: '2026-07-09' },
   { path: '/team/susan-fink/', priority: 0.6, changefreq: 'monthly', lastmod: '2026-07-29' },
