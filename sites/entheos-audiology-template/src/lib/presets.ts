@@ -34,7 +34,7 @@ export const PRESETS: Record<string, Preset> = {
 			footer: "f3",
 			team: "side",
 			offices: "1",
-			homehero: "example", // the built-in sample photo (Liz, 2026-12-21)
+			homehero: "photo", // the Home record's own photo (ReSound, Liz, 2026-12-21)
 			hero: "primary", // inner pages: no photo, Primary (Liz, 2026-12-21)
 		},
 		page: {
