@@ -15,6 +15,7 @@
    click on a booking link: the Suno booking widget is intentionally not tracked. */
 (function () {
   window.bvGtag = function () {
+    if (window["ga-disable-G-B5S53SMNR5"]) return;
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push(arguments);
   };

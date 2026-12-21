@@ -1,10 +1,13 @@
 ---
+import ConsentHead from "../../components/ConsentHead.astro";
+import CookieBanner from "../../components/CookieBanner.astro";
 // Standalone wellness assessment page — no site layout, self-contained
 const logoSrc = '/assets/new-leaf-hearing-care-logo.webp';
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <ConsentHead />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>New Leaf Hearing Care – Hearing Wellness Report</title>
@@ -12,15 +15,7 @@ const logoSrc = '/assets/new-leaf-hearing-care-logo.webp';
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<!-- Google Analytics (GA4) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-B5S53SMNR5"></script>
-<script define:vars={{ measurementId: "G-B5S53SMNR5" }}>
-  window.dataLayer = window.dataLayer || [];
-  function gtag() { dataLayer.push(arguments); }
-  gtag("js", new Date());
-  gtag("config", measurementId);
-</script>
-<script is:inline src="/assets/lead-tracking.js" defer></script>
+
 <style is:global>
 :root{--green-dark:#2D6A35;--green-mid:#5DB83A;--green-light:#8DC63F;--purple-dark:#3D1A6B;--purple-mid:#5B2D8E;--purple-light:#7B52AB;--black:#0A0A0F;--off-white:#F7F5F0;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -417,5 +412,6 @@ function renderReport(fn, ln, d) {
 
 document.getElementById('modal').addEventListener('click', function(e) { if(e.target===document.getElementById('modal')) closeModal(); });
 </script>
+<CookieBanner standalone />
 </body>
 </html>
