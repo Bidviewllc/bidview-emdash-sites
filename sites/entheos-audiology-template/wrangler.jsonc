@@ -45,5 +45,29 @@
 	"vars": {
 		"EMDASH_SITE_URL": "https://entheos-template-cms.local-981.workers.dev"
 	},
-	"observability": { "enabled": true }
+	"observability": { "enabled": true },
+	// The Entheos template WEBSITES (Liz, 2026-12-21): the same code with the
+	// curated options (Site A, B...), for Erika's demos. The base above keeps the
+	// full options. Own D1, R2 and KV. Build and deploy it with
+	// CLOUDFLARE_ENV=websites (see CLAUDE.md); a plain build is the CMS again.
+	"env": {
+		"websites": {
+			"name": "entheos-template-websites",
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "entheos-template-websites-db",
+					"database_id": "0ede5030-9a5f-4362-a506-c49846ad7946"
+				}
+			],
+			"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "entheos-template-websites-media" }],
+			"kv_namespaces": [{ "binding": "SESSION", "id": "bc168b2af4b543dc801141ccbbfb08e6" }],
+			"triggers": { "crons": ["0 * * * *"] },
+			"ai": { "binding": "AI" },
+			"vars": {
+				"EMDASH_SITE_URL": "https://entheos-template-websites.local-981.workers.dev",
+				"SITE_MODE": "demo"
+			}
+		}
+	}
 }

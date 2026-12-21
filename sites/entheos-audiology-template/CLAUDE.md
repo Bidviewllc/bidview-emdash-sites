@@ -263,3 +263,18 @@ design and the handoff disagree, ask before guessing.
 - `npm run dev` (local), `npm run build`
 - Deploy: `npm run deploy` (learning account, demo, not a live site).
   Preview of a change without replacing the demo: `npx wrangler versions upload --tag <tag> --message "<what>"`.
+
+## Two installs: CMS and websites (Liz, 2026-12-21)
+- `entheos-template-cms` (https://entheos-template-cms.local-981.workers.dev): FULL
+  options, mostly for admins; where we build and test.
+- `entheos-template-websites` (https://entheos-template-websites.local-981.workers.dev):
+  CURATED options for Erika's demos (Site A, B...). Same code; wrangler environment
+  `websites` in wrangler.jsonc (own D1 `entheos-template-websites-db`, R2
+  `entheos-template-websites-media`, KV, `SITE_MODE=demo`). Presets: `src/lib/presets.ts`.
+- Build decides the target: `CLOUDFLARE_ENV=websites npm run build` then
+  `npx wrangler versions upload` / `deploy` goes to websites; a plain
+  `npm run build` goes to the CMS. Always rebuild before uploading, or you upload
+  the other site's build.
+- Code changes go to both: upload each, and add new admin fields to both databases.
+- Site A content on the websites database: own page off for every service except
+  Hearing Evaluations and every brand except Phonak.
