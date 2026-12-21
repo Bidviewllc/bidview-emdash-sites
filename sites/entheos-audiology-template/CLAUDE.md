@@ -275,6 +275,8 @@ design and the handoff disagree, ask before guessing.
   `npx wrangler versions upload` / `deploy` goes to websites; a plain
   `npm run build` goes to the CMS. Always rebuild before uploading, or you upload
   the other site's build.
+- `wrangler versions list` / `versions deploy` for the websites Worker need
+  `--name entheos-template-websites` (without it, list fails reading the version).
 - Code changes go to both: upload each, and add new admin fields to both databases.
 - Site A content on the websites database: own page off for every service except
   Hearing Evaluations and every brand except Phonak.
