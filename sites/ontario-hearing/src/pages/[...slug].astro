@@ -135,7 +135,17 @@ const e = entry?.edit ?? {};
 
 // 2. Resolve fields with CMS-first / fallback pattern
 const title = d.title ?? (fallback.h1 || fallback.title || fallback.slug);
-const metaTitle = d.meta_title ?? fallback.meta_title ?? fallback.title;
+// REQ-0308: only supersede the six stale CMS values. Preserve later edits.
+const truncatedTitles: Record<string, string> = {
+  "assistive-listening-devices": "Assistive Listening Devices - Ontario",
+  "audiologists-in-greece-ny": "Audiologists in Greece, NY - Ontario",
+  "best-way-to-clean-ears": "Best Way to Clean Ears - Ontario",
+  "can-ear-wax-cause-hearing-loss-symptoms-treatment-and-prevention": "Can Ear Wax Cause Hearing Loss? Symptoms, Treatment, and Prevention - Ontario",
+  "dealing-with-pressure-in-ear": "Dealing With Pressure In Ear - Ontario",
+  "sensorineural-hearing-loss": "Sensorineural Hearing Loss - Ontario"
+};
+const metaTitle = (d.meta_title && d.meta_title === truncatedTitles[fallback.slug]
+  ? fallback.meta_title : d.meta_title) ?? fallback.meta_title ?? fallback.title;
 const fallbackDescriptions: Partial<Record<string, string>> = metaDescriptions;
 const metaDescription = d.meta_description ?? fallbackDescriptions[fallback.slug] ?? fallback.meta_description;
 const heroImage = mediaUrl(d.hero_image) ?? d.hero_image_url ?? fallback.featured_image ?? null;
@@ -204,6 +214,14 @@ let bodyMd = d.content ?? (fallback.published_on ? fallback.content_markdown : n
   md = md.replace(/\n{3,}/g, "\n\n");
   return md.trim();
 })();
+
+// REQ-0309: the CMS may still supply the original unlinked sentence.
+if (fallback.slug === "what-are-the-five-signs-of-hearing-loss" && typeof bodyMd === "string") {
+  bodyMd = bodyMd.replace(
+    "This is frequently brought on by ear pressure or congestion, and it normally goes away on its own.",
+    "This is frequently brought on by [ear pressure or congestion](/dealing-with-pressure-in-ear/), and it normally goes away on its own."
+  );
+}
 
 // Strip any leading H1 — the Interior layout renders the page title as <h1>,
 // so an # H1 in the body (from CMS or fallback) would create a duplicate.
