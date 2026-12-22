@@ -1,0 +1,20 @@
+/* New Patients page only (src/pages/new-patients.astro), Design 2. Scoped to
+   the page's own sections. */
+
+/* Service link cards: a plain list of cards */
+.np-concerns { list-style: none; margin: 0; padding: 0; }
+.np-concerns > li { display: grid; }
+.np-concerns .tile--link { color: var(--rk-white); grid-template-rows: auto auto 1fr; }
+.np-concerns .tile__quote { margin: 0; }
+.np-concerns .more { align-self: end; display: inline-flex; align-items: center; gap: 8px; color: var(--rk-white); font-weight: 700; text-transform: uppercase; font-size: 15px; letter-spacing: .04em; }
+.np-concerns .more .icon { width: 20px; height: 20px; color: var(--rk-orange); }
+
+/* Practical cards: links inside the text */
+#practical .np-text { color: var(--rk-white); }
+#practical .np-text a { color: var(--rk-white); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rk-orange); }
+
+/* Welcome text link */
+.np-welcome .rk-prose { max-width: 760px; }
+
+/* "No reason required." */
+.np-end .rk-stack { max-width: 760px; justify-items: center; }

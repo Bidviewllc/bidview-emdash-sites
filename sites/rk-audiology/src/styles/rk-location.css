@@ -1,0 +1,22 @@
+/* Location pages (/locations/westlake, /locations/south-austin). Scoped to .rk-loc. */
+
+/* "Read More" on each service row, beside the arrow */
+.rk-loc .loc-more { display: inline-flex; align-items: center; gap: 8px; flex: none; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--rk-soft); }
+.rk-loc .service a:hover .loc-more { color: var(--rk-orange); }
+.rk-loc .service a:hover .loc-more .icon { transform: translateX(6px); }
+
+/* Same-day block: the office card, with a map placeholder under the address */
+.rk-loc .loc-office { gap: 12px; }
+.rk-loc .loc-office .rk-soft { color: var(--rk-white); }
+.rk-loc .loc-map { min-height: 140px; margin-top: 8px; }
+.rk-loc .loc-map .more { white-space: normal; }
+
+/* "Have another question? Just ask." */
+.rk-loc .loc-ask { display: grid; gap: 8px; margin-top: 12px; }
+.rk-loc .loc-ask a { color: var(--rk-white); text-decoration: underline; text-decoration-color: var(--rk-orange); text-underline-offset: 4px; }
+.rk-loc .loc-ask a:hover { color: var(--rk-orange); }
+
+@media (max-width: 767px) {
+  .rk-loc .loc-more { font-size: 0; gap: 0; } /* phone: arrow only */
+  .rk-loc .loc-more .icon { font-size: initial; }
+}

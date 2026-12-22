@@ -1,0 +1,26 @@
+---
+// FAQ rows: one <details> per question (Base.astro keeps one open at a time).
+// Answers are HTML (inline()); a blank line in the text starts a new paragraph.
+import Ico from "./Ico.astro";
+import { inline } from "../../lib/hs";
+interface Props { items: { q: string; a: string }[]; cols?: 1 | 2 }
+const { items, cols = 1 } = Astro.props;
+const paras = (t: string) => t.split(/\n\s*\n/).map((p) => inline(p.trim())).filter(Boolean);
+---
+<div class={`qa${cols === 2 ? " qa--2" : ""}`}>
+	{
+		items.map((it) => (
+			<details class="qa__item">
+				<summary>
+					<span set:html={inline(it.q)} />
+					<Ico name="plus" />
+				</summary>
+				<div class="qa__a">
+					{paras(it.a).map((p) => (
+						<p set:html={p} />
+					))}
+				</div>
+			</details>
+		))
+	}
+</div>

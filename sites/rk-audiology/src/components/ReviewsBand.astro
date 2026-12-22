@@ -1,0 +1,16 @@
+---
+// The template's reviews band, HSNC reskin: draws the shared HSNC reviews band
+// (src/components/rk/RkReviews.astro). Old props kept so older callers build.
+import type { Review } from "../data/types";
+import RkReviews from "./rk/RkReviews.astro";
+
+interface Props {
+	reviews?: Review[];
+	link?: boolean;
+	heading?: string;
+	class?: string;
+	tone?: "navy" | "light";
+}
+const { reviews, heading, tone } = Astro.props;
+---
+<RkReviews reviews={reviews} heading={heading} tone={tone} />

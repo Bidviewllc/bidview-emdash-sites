@@ -1,0 +1,249 @@
+---
+// Pricing (Angie's Draftium page, in her order, Design 2's look).
+// Hero → service picker (jump pills) → one section per service: what it costs,
+// a price table, then the FAQ → closing band. Hearing devices adds what's
+// included, the estimate video, the three market options and what moves a
+// price; in-ear monitors adds the on-site fee table; communication earpieces
+// has two FAQs (departments, individuals).
+// Text, price tables and FAQs: Pages → Pricing (src/data/rk/pricing.ts).
+import Base from "../layouts/Base.astro";
+import Ico from "../components/rk/Ico.astro";
+import RkClose from "../components/rk/RkClose.astro";
+import RkHero from "../components/rk/RkHero.astro";
+import RkQa from "../components/rk/RkQa.astro";
+import { hs } from "../lib/hs";
+import "../styles/rk-pricing.css";
+
+const { text, html, htmlParas, list, hero, inline, s } = hs(Astro, "pricing");
+const h = s.href;
+/** Links in the admin lists: #anchors stay as they are, site paths get the site's prefix. */
+const link = (href: string) => (href.startsWith("#") || /^https?:/.test(href) ? href : h(href));
+const faq = (field: string) => list(field).map((f) => ({ q: f.q ?? "", a: f.a ?? "" }));
+const paras = (t: string) => t.split(/\n\s*\n/).map((p) => inline(p.trim())).filter(Boolean);
+
+/** The services that share one shape, in Angie's order (hearing devices and communication earpieces are drawn by hand below). */
+const sections = [
+	{ id: "hearing-tests", key: "tests", lead: true },
+	{ id: "ear-cleanings", key: "cleanings", lead: false },
+	{ id: "tinnitus", key: "tinnitus", lead: false },
+	{ id: "hearing-protection", key: "protection", lead: false },
+	{ id: "in-ear-monitors", key: "iem", lead: false },
+];
+const [tests, ...afterDevices] = sections;
+const description = `Prices for hearing tests, hearing devices, ear cleanings, tinnitus care, hearing protection, in-ear monitors and communication earpieces at ${s.name} in Austin.`;
+---
+<Base title={`${text("pricing_label")} | ${s.name}`} description={description} pageName="Pricing">
+	<RkHero label={text("pricing_label")} h1Label heading={html("pricing_display")} sub={html("pricing_sub")} note={htmlParas("pricing_note").join("<br><br>")} photo={hero()} pos="50% 30%" />
+
+	<section class="rk-section pricing-pick" id="pick">
+		<div class="rk-wrap rk-stack reveal">
+			<h2 class="rk-h2" set:html={html("pricing_pick_heading")} />
+			<nav class="jump" aria-label="Pricing by service">
+				{list("pricing_jump").map((j) => <a class="rk-pill" href={link(j.href ?? "#")}>{j.t}</a>)}
+			</nav>
+		</div>
+	</section>
+
+	{
+		[tests].map((sec) => (
+			<section class="rk-section pricing-sec" id={sec.id}>
+				<div class="rk-wrap split reveal">
+					<div>
+						<p class="rk-label">{text("pricing_section_label")}</p>
+						<h2 class="rk-h2" set:html={html(`pricing_${sec.key}_heading`)} />
+					</div>
+					<div class="rk-prose">
+						{sec.lead && <p class="rk-big" set:html={html(`pricing_${sec.key}_lead`)} />}
+						{htmlParas(`pricing_${sec.key}_text`).map((p) => <p set:html={p} />)}
+					</div>
+				</div>
+				<div class="rk-wrap pricing-block reveal">
+					<h3 class="rk-h3">{text(`pricing_${sec.key}_more`)}</h3>
+					<ul class="price-list">
+						{list(`pricing_${sec.key}_prices`).map((r) => (
+							<li class="price-row">
+								<span class="price-row__name">{r.name}</span>
+								{r.price && <span class="price-row__price">{r.price}</span>}
+								{r.note && <span class="price-row__note" set:html={inline(r.note)} />}
+							</li>
+						))}
+					</ul>
+				</div>
+				<div class="rk-wrap pricing-block reveal">
+					<h3 class="rk-h3">{text("pricing_faq_heading")}</h3>
+					<RkQa items={faq(`pricing_${sec.key}_faq`)} />
+				</div>
+			</section>
+		))
+	}
+
+	<section class="rk-section pricing-sec" id="hearing-devices">
+		<div class="rk-wrap split reveal">
+			<div>
+				<p class="rk-label">{text("pricing_section_label")}</p>
+				<h2 class="rk-h2" set:html={html("pricing_devices_heading")} />
+			</div>
+			<div class="rk-prose">
+				<p class="rk-big" set:html={html("pricing_devices_lead")} />
+				{htmlParas("pricing_devices_text").map((p) => <p set:html={p} />)}
+			</div>
+		</div>
+
+		<div class="rk-wrap pricing-block reveal">
+			<h3 class="rk-h3">{text("pricing_devices_more")}</h3>
+			<div class="rk-card pricing-included">
+				<h4 class="rk-h4">{text("pricing_devices_included_heading")}</h4>
+				<ul class="ticks pricing-ticks">
+					{list("pricing_devices_included").map((i) => (
+						<li>
+							<Ico name="check" />
+							<span>{i.t}</span>
+						</li>
+					))}
+				</ul>
+				<details class="pricing-details">
+					<summary class="rk-btn rk-btn--ghost">{text("pricing_devices_details_button")}<Ico name="plus" /></summary>
+					<RkQa items={faq("pricing_devices_details")} />
+				</details>
+			</div>
+		</div>
+
+		<div class="rk-wrap split split--media pricing-block reveal" id="estimate">
+			<div class="slot">Video placeholder</div>
+			<div class="rk-stack">
+				<h3 class="rk-h3">{text("pricing_estimate_heading")}</h3>
+				{htmlParas("pricing_estimate_text").map((p) => <p class="rk-soft" set:html={p} />)}
+				<div class="btns"><a class="rk-btn" href={link(text("pricing_estimate_link"))}>{text("pricing_estimate_button")}</a></div>
+			</div>
+		</div>
+
+		<div class="rk-wrap pricing-block reveal">
+			<p class="rk-label">{text("pricing_devices_label")}</p>
+			<h3 class="rk-h2" set:html={html("pricing_tiers_heading")} />
+			<p class="rk-intro">{text("pricing_tiers_intro")}</p>
+			<div class="grid grid--3 pricing-tiers">
+				{list("pricing_tiers").map((t, i) => (
+					<article class={`rk-card tile${i > 0 ? " pricing-tier--us" : ""}`}>
+						{t.tag && <p class="rk-label">{t.tag}</p>}
+						<h4 class="tile__title" set:html={inline(t.name ?? "")} />
+						{t.price && <p class="price-big">{t.price}</p>}
+						{paras(t.text ?? "").map((p) => <p class="rk-soft" set:html={p} />)}
+					</article>
+				))}
+			</div>
+			<p class="rk-big rk-center pricing-tiers__close" set:html={html("pricing_tiers_close")} />
+		</div>
+
+		<div class="rk-wrap split pricing-block reveal">
+			<div>
+				<p class="rk-label">{text("pricing_devices_label")}</p>
+				<h3 class="rk-h3">{text("pricing_range_heading")}</h3>
+			</div>
+			<div class="rk-prose">
+				{htmlParas("pricing_range_text").map((p) => <p set:html={p} />)}
+			</div>
+		</div>
+
+		<div class="rk-wrap pricing-block reveal">
+			<div class="rk-card pricing-cta">
+				<p class="rk-h4">{text("pricing_curious")}</p>
+				<a class="rk-btn" href={link(text("pricing_estimate_link"))}>{text("pricing_estimate_button")}</a>
+			</div>
+		</div>
+
+		<div class="rk-wrap pricing-block reveal">
+			<h3 class="rk-h3">{text("pricing_faq_heading")}</h3>
+			<RkQa items={faq("pricing_devices_faq")} />
+		</div>
+	</section>
+
+	{
+		afterDevices.map((sec) => (
+			<section class="rk-section pricing-sec" id={sec.id}>
+				<div class="rk-wrap split reveal">
+					<div>
+						<p class="rk-label">{text("pricing_section_label")}</p>
+						<h2 class="rk-h2" set:html={html(`pricing_${sec.key}_heading`)} />
+					</div>
+					<div class="rk-prose">
+						{htmlParas(`pricing_${sec.key}_text`).map((p) => <p set:html={p} />)}
+					</div>
+				</div>
+				<div class="rk-wrap pricing-block reveal">
+					<h3 class="rk-h3">{text(`pricing_${sec.key}_more`)}</h3>
+					<ul class="price-list">
+						{list(`pricing_${sec.key}_prices`).map((r) => (
+							<li class="price-row">
+								<span class="price-row__name">{r.name}</span>
+								{r.price && <span class="price-row__price">{r.price}</span>}
+								{r.note && <span class="price-row__note" set:html={inline(r.note)} />}
+							</li>
+						))}
+					</ul>
+				</div>
+				<div class="rk-wrap pricing-block reveal">
+					<h3 class="rk-h3">{text("pricing_faq_heading")}</h3>
+					<RkQa items={faq(`pricing_${sec.key}_faq`)} />
+					{sec.key === "iem" && (
+						<div class="qa pricing-qa-more">
+							<details class="qa__item">
+								<summary>
+									<span set:html={html("pricing_iem_onsite_q")} />
+									<Ico name="plus" />
+								</summary>
+								<div class="qa__a">
+									{htmlParas("pricing_iem_onsite_a").map((p) => <p set:html={p} />)}
+									<ul class="price-list">
+										{list("pricing_iem_onsite").map((r) => (
+											<li class="price-row">
+												<span class="price-row__name">{r.name}</span>
+												{r.price && <span class="price-row__price">{r.price}</span>}
+												{r.note && <span class="price-row__note" set:html={inline(r.note)} />}
+											</li>
+										))}
+									</ul>
+								</div>
+							</details>
+						</div>
+					)}
+				</div>
+			</section>
+		))
+	}
+
+	<section class="rk-section pricing-sec" id="communication-earpieces">
+		<div class="rk-wrap split reveal">
+			<div>
+				<p class="rk-label">{text("pricing_section_label")}</p>
+				<h2 class="rk-h2" set:html={html("pricing_comms_heading")} />
+			</div>
+			<div class="rk-prose">
+				{htmlParas("pricing_comms_text").map((p) => <p set:html={p} />)}
+			</div>
+		</div>
+		<div class="rk-wrap pricing-block reveal">
+			<h3 class="rk-h3">{text("pricing_comms_more")}</h3>
+			<ul class="price-list">
+				{list("pricing_comms_prices").map((r) => (
+					<li class="price-row">
+						<span class="price-row__name">{r.name}</span>
+						{r.price && <span class="price-row__price">{r.price}</span>}
+						{r.note && <span class="price-row__note" set:html={inline(r.note)} />}
+					</li>
+				))}
+			</ul>
+		</div>
+		<div class="rk-wrap pricing-block grid grid--2 pricing-faqs reveal">
+			<div class="rk-stack">
+				<h3 class="rk-h3">{text("pricing_comms_dept_heading")}</h3>
+				<RkQa items={faq("pricing_comms_dept_faq")} />
+			</div>
+			<div class="rk-stack">
+				<h3 class="rk-h3">{text("pricing_comms_indiv_heading")}</h3>
+				<RkQa items={faq("pricing_comms_indiv_faq")} />
+			</div>
+		</div>
+	</section>
+
+	<RkClose />
+</Base>

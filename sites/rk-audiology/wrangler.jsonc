@@ -1,0 +1,47 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// RK Audiology: a copy of the Hearing Solutions of NC site (itself the Entheos
+	// audiology template), reskinned to RK's Design 2. Started 2026-12-21.
+	//
+	// Dev site on Bidview's Cloudflare account (created 2026-12-22, Liz):
+	// https://rk-audiology.cameron-239.workers.dev . Its own D1, R2 and KV below.
+	// Never point this at another site's database.
+	"name": "rk-audiology",
+	"account_id": "239e9d015c7a3a39cdc2e9400312f553",
+	"compatibility_date": "2026-02-24",
+	"compatibility_flags": ["nodejs_compat"],
+	"main": "./src/worker.ts",
+	"workers_dev": true,
+	"preview_urls": true,
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "rk-audiology-db",
+			"database_id": "e741625a-6427-46e0-986b-89ab1d620932"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "rk-audiology-media"
+		}
+	],
+	// Astro sessions (EmDash keeps the signed-in admin here).
+	"kv_namespaces": [
+		{
+			"binding": "SESSION",
+			"id": "4ed823eae7684ff08b803b60d77b4719"
+		}
+	],
+	// Hourly EmDash housekeeping (scheduled publishing, cleanup).
+	"triggers": {
+		"crons": ["0 * * * *"]
+	},
+	// Workers AI: the spam check on form submissions (src/pages/api/form.ts).
+	"ai": { "binding": "AI" },
+	// The hostname admin passkeys belong to.
+	"vars": {
+		"EMDASH_SITE_URL": "https://rk-audiology.cameron-239.workers.dev"
+	},
+	"observability": { "enabled": true }
+}

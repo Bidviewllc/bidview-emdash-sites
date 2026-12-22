@@ -1,0 +1,35 @@
+---
+// "How you can expect to be treated once you arrive." (Design 2): the title
+// stays put on the left while the boxes scroll past on the right; the last box
+// holds the closing paragraph and its buttons. Words: the Home page record
+// (home_treated_*), shared by Home and both location pages.
+import { hs } from "../../lib/hs";
+interface Btn { label: string; href: string; ghost?: boolean }
+interface Props { buttons: Btn[] }
+const { buttons } = Astro.props;
+const { html, htmlParas, list, inline } = hs(Astro, "home");
+const points = list("home_treated_points");
+---
+<section class="rk-section rk-bg-glow fade-both" id="treated">
+	<div class="rk-wrap promise">
+		<h2 class="rk-h2 promise__head reveal" set:html={html("home_treated_heading")} />
+		<div class="promise__main">
+			<div class="promise__list reveal">
+				{
+					points.map((p) => (
+						<article class="rk-card box">
+							<h3 class="box__title" set:html={inline(p.t)} />
+							<p set:html={inline(p.d)} />
+						</article>
+					))
+				}
+			</div>
+			<div class="rk-card box promise__close reveal">
+				{htmlParas("home_treated_close").map((p) => <p set:html={p} />)}
+				<div class="btns">
+					{buttons.map((b) => <a class={`rk-btn${b.ghost ? " rk-btn--ghost" : ""}`} href={b.href}>{b.label}</a>)}
+				</div>
+			</div>
+		</div>
+	</div>
+</section>

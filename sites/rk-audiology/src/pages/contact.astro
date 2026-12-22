@@ -1,0 +1,67 @@
+---
+// Contact (Angie's Draftium page, in her order, Design 2's look).
+// Hero → three cards (book online / same-day / new patients; the same-day card
+// is the gradient one: Liz wants the same-day message on Contact) → both
+// offices in full (#offices) → the question form (#ask) → closing band.
+// Text: Pages → Contact (src/data/rk/contact.ts). Form fields: Plugins → Forms → Contact.
+import "../styles/rk-contact-page.css";
+import Base from "../layouts/Base.astro";
+import Ico from "../components/rk/Ico.astro";
+import RkClose from "../components/rk/RkClose.astro";
+import RkHero from "../components/rk/RkHero.astro";
+import RkOfficeCard from "../components/rk/RkOfficeCard.astro";
+import SiteForm from "../components/SiteForm.astro";
+import { hs } from "../lib/hs";
+import { routes } from "../lib/routes";
+
+const { text, html, htmlParas, hero, s } = hs(Astro, "contact");
+const h = s.href;
+const offices = s.offices;
+const description = `Book online, call for a same-day appointment (${offices.map((o) => o.phone).join(" or ")}), or send RK Audiology a question.`;
+---
+<Base title={`${text("contact_hero_label")} | ${s.name}`} description={description} pageName="Contact" current="contact">
+	<RkHero label={text("contact_hero_label")} h1Label heading={html("contact_hero_display")} photo={hero()} pos="50% 40%" />
+
+	<section class="rk-section contact-cards" id="start">
+		<div class="rk-wrap grid grid--3 reveal">
+			<article class="rk-card tile">
+				<h2 class="tile__title" set:html={html("contact_online_heading")} />
+				{htmlParas("contact_online_text").map((p) => <p class="rk-soft" set:html={p} />)}
+				<a class="rk-btn" href={h(routes.book)}><Ico name="calendar" />{text("contact_online_button")}</a>
+			</article>
+			<article class="rk-card tile contact-today" id="same-day">
+				<h2 class="tile__title" set:html={html("contact_today_heading")} />
+				{htmlParas("contact_today_text").map((p) => <p set:html={p} />)}
+				<a class="rk-btn" href="#offices"><Ico name="phone" />{text("contact_today_button")}</a>
+			</article>
+			<article class="rk-card tile">
+				<h2 class="tile__title" set:html={html("contact_new_heading")} />
+				{htmlParas("contact_new_text").map((p) => <p class="rk-soft" set:html={p} />)}
+				<a class="rk-btn rk-btn--ghost" href={h(routes.resources)}>{text("contact_new_button")}</a>
+			</article>
+		</div>
+	</section>
+
+	<section class="rk-section" id="offices">
+		<div class="rk-wrap rk-stack">
+			<h2 class="rk-h2 reveal" set:html={html("contact_offices_heading")} />
+			<div class="grid grid--2 reveal">
+				{offices.map((o) => <RkOfficeCard office={o} h="h3" bookAt="bottom" book={{ label: text("contact_office_button"), href: h(routes.book) }} />)}
+			</div>
+		</div>
+	</section>
+
+	<section class="rk-section contact-ask" id="ask">
+		<div class="rk-wrap split reveal">
+			<div class="rk-stack">
+				<h2 class="rk-h2" set:html={html("contact_ask_heading")} />
+				{htmlParas("contact_ask_text").map((p) => <p class="rk-soft" set:html={p} />)}
+			</div>
+			<form class="rk-card rk-form-card" aria-label="Send us a question" novalidate data-form method="post" action="/api/form">
+				<SiteForm slug="contact" id="c" blockButton />
+			</form>
+		</div>
+	</section>
+
+	<RkClose />
+</Base>

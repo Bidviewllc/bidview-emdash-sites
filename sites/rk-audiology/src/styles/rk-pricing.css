@@ -1,0 +1,45 @@
+/* Pricing page only (src/pages/pricing.astro). Every selector starts with a
+   pricing- class so nothing leaks to other pages. Kit pieces (split, price-list,
+   tile, qa, jump) come from rk-pages.css. */
+
+/* One line between services; jump links land below the sticky header */
+.pricing-sec { border-top: 1px solid var(--rk-line); scroll-margin-top: 96px; }
+.pricing-pick .jump .rk-pill:last-child { border-color: var(--rk-orange); }
+
+/* Blocks inside a service section */
+.pricing-block { margin-top: 64px; display: grid; gap: 24px; }
+.pricing-block.split { gap: 24px 64px; }
+.pricing-block > .rk-label { margin-bottom: -16px; }
+
+/* What's included (hearing devices) */
+.pricing-included { display: grid; gap: 24px; padding: 36px; }
+.pricing-ticks { columns: 2; column-gap: 48px; display: block; }
+.pricing-ticks li { break-inside: avoid; margin-bottom: 12px; font-weight: 500; }
+.pricing-details > summary { list-style: none; justify-self: start; width: fit-content; }
+.pricing-details > summary::-webkit-details-marker { display: none; }
+.pricing-details > summary .icon { transition: transform .2s; }
+.pricing-details[open] > summary .icon { transform: rotate(45deg); }
+.pricing-details[open] > summary { margin-bottom: 24px; }
+
+/* The three market options: our two tiers get the blue outline */
+.pricing-tiers { margin-top: 16px; }
+.pricing-tiers .tile { align-content: start; }
+.pricing-tiers .price-big { font-size: clamp(30px, 3vw, 44px); }
+.pricing-tier--us { border-color: var(--rk-blue); }
+.pricing-tiers__close { margin-top: 24px; max-width: none; }
+
+/* "Curious what hearing aids would cost you?" row */
+.pricing-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding: 32px 36px; }
+
+/* Second FAQ group right under the first (in-ear monitors' on-site fees) */
+.pricing-qa-more { margin-top: -12px; }
+.pricing-qa-more .price-list { margin-top: 4px; }
+
+.pricing-faqs { align-items: start; gap: 48px 32px; }
+
+@media (max-width: 767px) {
+  .pricing-block { margin-top: 48px; }
+  .pricing-included, .pricing-cta { padding: 24px; }
+  .pricing-ticks { columns: 1; }
+  .pricing-cta .rk-btn { width: 100%; }
+}

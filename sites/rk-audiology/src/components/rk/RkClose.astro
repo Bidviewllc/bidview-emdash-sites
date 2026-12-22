@@ -1,0 +1,33 @@
+---
+// Closing band (Design 2's close): "There's so much in this life to tune into."
+// then "Let's make sure you don't miss a beat." in the signature gradient
+// (Janet liked the gradient text in Liz's Loom, 2026-12). Words default to the
+// Shared sections "Booking band" fields; a page can pass its own.
+import { getSettings } from "../../lib/settings";
+import { routes } from "../../lib/routes";
+import { inline } from "../../lib/hs";
+interface Btn { label: string; href: string; ghost?: boolean }
+interface Props {
+	lead?: string;
+	beat?: string;
+	buttons?: Btn[];
+	/** Which line gets the gradient: the big one (Liz, 2026-12-21). Default the beat line. */
+	gradient?: "lead" | "beat";
+}
+const s = getSettings(Astro);
+const band = Astro.locals.site.sharedBand;
+const { lead = band.heading, beat = band.text, buttons = [{ label: "Schedule Appointment", href: s.href(routes.book) }, { label: "Ask a Question", href: s.href(routes.contact) + "#ask", ghost: true }], gradient = "beat" } = Astro.props;
+const g = (on: boolean, html: string) => (on ? `<span class="rk-text-gradient">${html}</span>` : html);
+---
+<section class="close" id="close">
+	<div class="rk-wrap close__grid reveal">
+		<h2 class="rk-h1">
+			<span class="close__lead" set:html={g(gradient === "lead", inline(s.fill(lead)))} />
+			{" "}
+			<span class="close__beat" set:html={g(gradient === "beat", inline(s.fill(beat)))} />
+		</h2>
+		<div class="btns btns--stack">
+			{buttons.map((b) => <a class={`rk-btn${b.ghost ? " rk-btn--ghost" : ""}`} href={b.href}>{b.label}</a>)}
+		</div>
+	</div>
+</section>

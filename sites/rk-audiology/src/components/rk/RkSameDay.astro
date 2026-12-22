@@ -1,0 +1,22 @@
+---
+// Same-day message (Shared sections → "Same-day message"; the footer shows the
+// same words): gradient card with a call button per office.
+import { getSettings } from "../../lib/settings";
+import { telHref } from "../../lib/routes";
+import { inline } from "../../lib/hs";
+import Ico from "./Ico.astro";
+interface Props { heading?: string; text?: string; id?: string }
+const s = getSettings(Astro);
+const d = Astro.locals.site.sameDay;
+const { heading = d.heading, text = d.text, id = "same-day" } = Astro.props;
+---
+<div class="sameday reveal" id={id}>
+	<div class="rk-stack">
+		<h2 class="rk-h2" set:html={inline(s.fill(heading))} />
+		<p set:html={inline(s.fill(text))} />
+		<slot />
+	</div>
+	<div class="sameday__calls">
+		{s.offices.map((o) => <a class="rk-btn" href={telHref(o.phone)}><Ico name="phone" />{o.slug === "south-austin" ? "RK South" : "RK Westlake"}: {o.phone}</a>)}
+	</div>
+</div>

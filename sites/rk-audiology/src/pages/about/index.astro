@@ -1,0 +1,121 @@
+---
+// About (Angie's Draftium page, in her order, Design 2's look).
+// Hero → opening (founders photo slot + caption, three paragraphs) → how we got
+// here → testimonials → both offices → values → Swan Songs → the team →
+// "Our invitation stands." → closing band.
+// Text and the values list: Pages → About (src/data/rk/about.ts). Offices'
+// addresses and phones: Locations. The team: Providers.
+import "../../styles/rk-about-page.css";
+import Base from "../../layouts/Base.astro";
+import RkClose from "../../components/rk/RkClose.astro";
+import RkHero from "../../components/rk/RkHero.astro";
+import RkPeople from "../../components/rk/RkPeople.astro";
+import RkQuotes from "../../components/rk/RkQuotes.astro";
+import { hs } from "../../lib/hs";
+import { routes, telHref } from "../../lib/routes";
+
+const { text, html, htmlParas, list, hero, s } = hs(Astro, "about");
+const h = s.href;
+const book = h(routes.book);
+const values = list("about_values");
+const key = (slug: string) => (slug === "south-austin" ? "south" : "westlake");
+const description = "RK Audiology opened in 2011 on one belief: good hearing care is as much about the person as it is about their ears.";
+---
+<Base title={`About | ${s.name}`} description={description} pageName="About">
+	<RkHero label={text("about_label")} heading={html("about_display")} photo={hero()} pos="50% 35%" />
+
+	<section class="rk-section about-opening" id="opening">
+		<div class="rk-wrap split split--media reveal">
+			<figure class="about-founders">
+				<div class="slot">Photo of Paula Rivers and Janet Krueger to come</div>
+				<figcaption set:html={html("about_founders_caption")} />
+			</figure>
+			<div class="rk-stack">
+				{htmlParas("about_opening_text").map((p, i) => <p class={i === 0 ? "rk-big" : undefined} set:html={p} />)}
+			</div>
+		</div>
+	</section>
+
+	<section class="rk-section rk-bg-bar" id="story">
+		<div class="rk-wrap split reveal">
+			<h2 class="rk-label">{text("about_got_here_label")}</h2>
+			<div class="rk-stack">
+				{htmlParas("about_got_here_text").map((p) => <p set:html={p} />)}
+				<div class="btns">
+					<a class="rk-btn" href={book}>Schedule Appointment</a>
+					<a class="rk-btn rk-btn--ghost" href={h(routes.contact) + "#ask"}>Ask a Question</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<RkQuotes />
+
+	<section class="rk-section" id="offices">
+		<div class="rk-wrap">
+			<h2 class="rk-h2 reveal" set:html={html("about_offices_heading")} />
+			<div class="grid grid--2 about-offices reveal">
+				{
+					s.offices.map((o) => (
+						<article class="rk-card tile about-office">
+							<h3 class="rk-h3">{text(`about_${key(o.slug)}_name`)}</h3>
+							<p class="rk-soft">
+								{o.intro}{o.intro && <br />}{o.street}<br />{o.city}<br />
+								<a class="about-office__tel" href={telHref(o.phone)}>{o.phone}</a>
+							</p>
+							<p set:html={html(`about_${key(o.slug)}_hours`)} />
+							<div class="btns">
+								<a class="rk-btn" href={book}>Schedule Appointment</a>
+								<a class="rk-btn rk-btn--ghost" href={h(routes.location(o.slug))}>Location Information</a>
+							</div>
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="rk-section" id="values">
+		<div class="rk-wrap">
+			<h2 class="rk-h2 reveal" set:html={html("about_values_lead")} />
+			<div class="grid grid--3 about-values reveal">
+				{
+					values.map((v) => (
+						<article class="rk-card tile">
+							<h3 class="tile__title">{v.t}</h3>
+							<p class="rk-soft">{v.d}</p>
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="rk-section rk-bg-glow" id="give-back">
+		<div class="rk-wrap split reveal">
+			<h2 class="rk-h2" set:html={html("about_swan_heading")} />
+			<div class="rk-prose">
+				{htmlParas("about_swan_text").map((p) => <p set:html={p} />)}
+			</div>
+		</div>
+	</section>
+
+	<div id="team">
+		<RkPeople heading={text("about_people_heading")} intro={text("about_people_text")} />
+	</div>
+
+	<section class="rk-section about-invite" id="invitation">
+		<div class="rk-wrap split reveal">
+			<h2 class="rk-h2" set:html={html("about_invite_heading")} />
+			<div class="rk-stack">
+				{htmlParas("about_invite_text").map((p) => <p class="rk-big" set:html={p} />)}
+				<div class="btns">
+					<a class="rk-btn" href={book}>Schedule Appointment</a>
+					<a class="rk-btn rk-btn--ghost" href={h(routes.resources)}>New Patient Information</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<RkClose />
+</Base>

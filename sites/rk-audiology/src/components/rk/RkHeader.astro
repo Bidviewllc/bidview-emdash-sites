@@ -1,0 +1,166 @@
+---
+// RK header (Design 2): the notification bar, then the logo, the EmDash
+// "header" menu straight on the hero photo (one drop-down level: Locations),
+// and the orange Schedule Appointment button. Below 1280px the links move into
+// the Menu button, which opens a full-screen menu with both phone numbers.
+// The notification bar's words and link are on Shared sections in the admin
+// (default: same-day appointments). The whole block is fixed; the bar folds
+// away once the page scrolls.
+import { getSettings } from "../../lib/settings";
+import { routes, telHref } from "../../lib/routes";
+import { inline } from "../../lib/hs";
+import Ico from "./Ico.astro";
+
+const s = getSettings(Astro);
+const site = Astro.locals.site;
+const logo = "/assets/rk/logo-white.png";
+const menu = site.menus.header;
+const here = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) => {
+	const p = href.split(/[?#]/)[0].replace(/\/$/, "") || "/";
+	return p === "/" ? here === "/" : here === p || here.startsWith(p + "/");
+};
+const href = (h: string) => (h.startsWith("/") ? s.href(h) : h);
+const notice = site.notice?.show && site.notice.text ? site.notice : undefined;
+/** Phone numbers in the notice text become call links. */
+const noticeHtml = notice ? inline(s.fill(notice.text)).replace(/\(\d{3}\) \d{3}-\d{4}/g, (n) => `<a href="${telHref(n)}">${n}</a>`) : "";
+const book = s.href(routes.book);
+---
+<div class="rk-top" id="rk-top">
+	{
+		notice && (
+			<div class="rk-notice" role="region" aria-label="Announcement">
+				<p>
+					<span set:html={noticeHtml} />
+					{notice.linkLabel && notice.link && (
+						<a href={href(notice.link)}>
+							{notice.linkLabel} <Ico name="arrow" />
+						</a>
+					)}
+				</p>
+			</div>
+		)
+	}
+	<header class="rk-nav" id="nav">
+		<div class="rk-wrap rk-nav__inner">
+			<a class="rk-nav__logo" href={s.href("/")} aria-label={`${s.name} home`}>
+				<img src={logo} alt={s.name} width="1152" height="1054" />
+			</a>
+
+			<nav class="rk-nav__links" aria-label="Main">
+				{
+					menu.map((m) =>
+						m.children.length ? (
+							<div class="rk-nav__item">
+								<a href={href(m.href)} aria-current={isCurrent(m.href) || m.children.some((c) => isCurrent(c.href)) ? "page" : undefined}>
+									{m.label}
+								</a>
+								<ul class="rk-nav__sub">
+									{m.children.map((c) => (
+										<li>
+											<a href={href(c.href)} aria-current={isCurrent(c.href) ? "page" : undefined}>
+												{c.label}
+											</a>
+										</li>
+									))}
+								</ul>
+							</div>
+						) : (
+							<a href={href(m.href)} target={m.target} aria-current={isCurrent(m.href) ? "page" : undefined}>
+								{m.label}
+							</a>
+						),
+					)
+				}
+			</nav>
+
+			<div class="rk-nav__actions">
+				<a class="rk-btn rk-nav__btn rk-nav__book" href={book}>Schedule Appointment</a>
+				<button class="rk-nav__menu" type="button" aria-expanded="false" aria-controls="menu">
+					<Ico name="menu" class="icon icon--open" />
+					<Ico name="close" class="icon icon--close" />
+					<span class="rk-nav__menu-text">Menu</span>
+				</button>
+			</div>
+		</div>
+	</header>
+</div>
+
+<!-- Phone and tablet menu -->
+<div class="menu rk-bg-glow" id="menu" hidden>
+	<nav class="rk-wrap menu__inner" aria-label="Menu">
+		{
+			menu.map((m) => (
+				<>
+					<a href={href(m.href)}>{m.label}</a>
+					{m.children.length > 0 && (
+						<div class="menu__sub">
+							{m.children.map((c) => (
+								<a href={href(c.href)}>{c.label}</a>
+							))}
+						</div>
+					)}
+				</>
+			))
+		}
+		<a class="rk-btn menu__book" href={book}>Schedule Appointment</a>
+		<div class="menu__call">
+			<p class="rk-label">Call for Same-Day Appointment:</p>
+			{
+				s.offices.map((o) => (
+					<a href={telHref(o.phone)}>
+						{o.phone} <span>({o.slug === "south-austin" ? "RK South" : `RK ${o.shortName}`})</span>
+					</a>
+				))
+			}
+		</div>
+	</nav>
+</div>
+
+<script>
+	// Header gets a dark backing (and the notice folds away) once the page has moved;
+	// the menu button opens the phone and tablet menu.
+	const top = document.getElementById("rk-top")!;
+	const nav = document.getElementById("nav")!;
+	const menu = document.getElementById("menu")!;
+	const btn = document.querySelector<HTMLButtonElement>(".rk-nav__menu")!;
+	const onScroll = () => {
+		const stuck = window.scrollY > 24;
+		top.classList.toggle("is-stuck", stuck);
+		nav.classList.toggle("is-stuck", stuck);
+	};
+	window.addEventListener("scroll", onScroll, { passive: true });
+	onScroll();
+	const setMenu = (open: boolean) => {
+		menu.hidden = !open;
+		btn.setAttribute("aria-expanded", String(open));
+		btn.querySelector(".rk-nav__menu-text")!.textContent = open ? "Close" : "Menu";
+		document.documentElement.classList.toggle("menu-open", open);
+	};
+	btn.addEventListener("click", () => setMenu(menu.hidden));
+	menu.addEventListener("click", (e) => {
+		if ((e.target as Element).closest("a")) setMenu(false);
+	});
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && !menu.hidden) {
+			setMenu(false);
+			btn.focus();
+		}
+	});
+	// Sections fade up once as they come into view (skipped with reduced motion; see rk-site.css).
+	const items = document.querySelectorAll(".reveal");
+	if (!("IntersectionObserver" in window)) items.forEach((el) => el.classList.add("is-in"));
+	else {
+		const io = new IntersectionObserver(
+			(entries) =>
+				entries.forEach((en) => {
+					if (en.isIntersecting) {
+						en.target.classList.add("is-in");
+						io.unobserve(en.target);
+					}
+				}),
+			{ rootMargin: "0px 0px -6% 0px" },
+		);
+		items.forEach((el) => io.observe(el));
+	}
+</script>

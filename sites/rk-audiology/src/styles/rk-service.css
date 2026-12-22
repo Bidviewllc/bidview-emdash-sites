@@ -1,0 +1,64 @@
+/* ==========================================================================
+   Service pages (/services/<slug>) and the services hub (/services): the few
+   extras on top of the interior kit (rk-pages.css). Every selector starts
+   with .svc (service pages) or .svc-hub (hub).
+   ========================================================================== */
+
+/* Intro with no heading of its own: one wide column */
+.svc .svc-intro__solo { max-width: 860px; }
+
+/* Statement: the badge/photo slot beside the text */
+.svc .svc-statement__slot { aspect-ratio: 4 / 3; min-height: 0; }
+.svc .svc-lead { font-size: 20px; line-height: 1.55; }
+
+/* Numbers (in-ear monitors) */
+.svc .svc-stat__value { font-size: clamp(36px, 4vw, 56px); font-weight: 400; line-height: 1.1; }
+
+/* Numbered steps in the homepage "treated" layout (.promise / .box from rk-site.css) */
+.svc .svc-steps__list { list-style: none; margin: 0; padding: 0; }
+.svc .svc-step { display: grid; gap: 12px; }
+.svc .svc-step__num { font-size: 32px; font-weight: 400; line-height: 1; color: var(--rk-orange); }
+.svc .svc-step-group { gap: 0; }
+.svc .svc-step-group__tag { margin-bottom: 12px; }
+.svc .svc-step-group .svc-step + .svc-step { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--rk-line); }
+.svc .svc-after { max-width: 760px; }
+
+/* Feature blocks */
+.svc .svc-links { display: grid; list-style: none; padding: 0; border-top: 1px solid var(--rk-line); }
+.svc .svc-links li { border-bottom: 1px solid var(--rk-line); }
+.svc .svc-quote { display: grid; gap: 12px; margin: 8px 0 0; }
+.svc .svc-quote blockquote { margin: 0; }
+.svc .slot { min-height: 120px; }
+.svc .svc-statement__slot { min-height: 220px; }
+
+/* FAQ groups (communication earpieces has two) */
+.svc .svc-faq__groups { display: grid; gap: calc(var(--section) * .5); }
+.svc .svc-faq__text { font-size: 19px; font-weight: 500; line-height: 1.5; }
+
+/* Closing band: Angie's closing lines include one full sentence; set that one
+   at heading-3 size so the big line stays the short one. */
+.svc-close--long-lead .close .rk-h1 > span:first-child,
+.svc-close--long-beat .close .close__beat { display: block; font-size: var(--rk-size-h3); font-weight: 400; line-height: 1.35; }
+.svc-close--long-lead .close__beat { display: block; margin-top: 16px; }
+.svc-close--long-beat .close__beat { margin-top: 16px; }
+
+/* --- Services hub ------------------------------------------------------ */
+.svc-hub .svc-hub__tile { min-height: 100%; }
+.svc-hub .svc-hub__tile .icon { color: var(--rk-orange); }
+
+/* Anchored sections and tiles clear the fixed header */
+.svc [id], .svc-hub [id] { scroll-margin-top: calc(var(--nav-h, 80px) + 24px); }
+
+/* Same-day box at phone width: let the call buttons wrap so the box fits
+   (the shared box overflows by ~9px at 375px; reported to the parent session). */
+@media (max-width: 767px) {
+  .svc .sameday { grid-template-columns: minmax(0, 1fr); }
+  .svc .sameday .rk-btn { white-space: normal; }
+}
+
+/* Heading and buttons centred above and below a grid of tiles (Liz, 2026-12-21) */
+.svc .svc-centered .rk-stack > .reveal:first-child { text-align: center; }
+.svc .svc-centered .rk-intro, .svc .svc-centered .svc-after { margin-inline: auto; text-align: center; }
+.svc .svc-centered .btns { justify-content: center; }
+.svc .svc-faq__group .btns { justify-content: flex-start; }
+.svc .svc-faq__group .rk-btn { white-space: nowrap; }

@@ -1,0 +1,295 @@
+/* ==========================================================================
+   RK Audiology brand layer
+   --------------------------------------------------------------------------
+   One file that carries RK's look: colours, type, gradients, glows, buttons,
+   cards, photo treatment and the ring motif. Link it from any wireframe and
+   use the .rk- classes. It sets no page layout, so it works with any layout.
+
+   Where the values come from: measured on 2026-11-25 from RK's own material,
+   mainly the redesign on the WordPress staging site and the brand images in
+   this client folder. The full list with sources is in ../brand-kit.md.
+   Lines marked ADJUSTED differ from the staging site, and say why.
+
+   Font: load Montserrat (400, 500, 600, 700) from Google Fonts in the page head.
+   ========================================================================== */
+
+:root {
+  /* Core colours (staging site global colours) */
+  --rk-black: #000000;
+  --rk-white: #ffffff;
+  --rk-orange: #f26b21;      /* the one action colour: buttons, labels, links */
+  --rk-blue: #0091f2;        /* second accent: active tab, featured card outline */
+  --rk-purple: #6b458e;      /* used on staging at 27% opacity for tints */
+
+  /* Greys */
+  --rk-panel: #222222;       /* raised panels on black */
+  --rk-line: #333333;        /* card and divider lines */
+  --rk-soft: #b2b2b2;        /* secondary text on black */
+  --rk-mist: #eeeeee;        /* light grey, for light surfaces */
+
+  /* Signature gradient (staging file Rectangle-126.svg) */
+  --rk-grad-cyan: #30e0ff;
+  --rk-grad-orchid: #e28fff;
+  --rk-grad-coral: #ff6d77;
+  --rk-gradient: linear-gradient(90deg, #ff6d77 0%, #e28fff 62.7%, #78bfff 100%);       /* as it shows on staging */
+  --rk-gradient-full: linear-gradient(90deg, #ff3d60 0%, #c54dff 50%, #00d5ff 100%);    /* all three stops */
+
+  /* Glow colours (staging file overlay-bg.png, which sits at 35% over black) */
+  --rk-glow-violet: 57, 0, 135;
+  --rk-glow-blue: 3, 72, 126;
+  --rk-glow-plum: 26, 0, 54;
+
+  /* Light bar colours (rk-background.jpg) */
+  --rk-bar-teal: #31496f;
+  --rk-bar-purple: #68407f;
+  --rk-bar-magenta: #70376a;
+  --rk-bar-wine: #692e4c;
+
+  /* Photo wash colours (home banner photo) */
+  --rk-wash-blue: #70aae9;
+  --rk-wash-violet: #b387f4;
+  --rk-wash-lilac: #cda6fe;
+
+  /* Type */
+  --rk-font: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rk-size-display: clamp(44px, 5.2vw, 75px);   /* staging: 75/85, weight 400 */
+  --rk-size-h1: clamp(36px, 3.9vw, 56px);        /* staging: 56/66, weight 400 */
+  --rk-size-h2: clamp(30px, 3.1vw, 44px);        /* staging: 44, weight 400 */
+  --rk-size-h3: clamp(24px, 2.2vw, 32px);        /* staging: 32, weight 700 */
+  --rk-size-h4: 24px;                            /* staging: 23 to 26, weight 600 to 700 */
+  --rk-size-body: 18px;                          /* staging: 18/30 */
+  --rk-size-label: 16px;                         /* staging: 16, weight 600, 4px tracking */
+
+  /* Shape */
+  --rk-radius-pill: 35px;    /* buttons */
+  --rk-radius-card: 25px;    /* cards, accordions, tabs */
+  --rk-radius-feature: 40px; /* the one featured card */
+  --rk-shadow: 0 0 10px rgba(0, 0, 0, .5);
+}
+
+/* --- Base: put class="rk" on <body> or on any section ------------------- */
+
+.rk {
+  background: var(--rk-black);
+  color: var(--rk-white);
+  font-family: var(--rk-font);
+  font-size: var(--rk-size-body);
+  font-weight: 400;
+  line-height: 1.67;
+}
+.rk a:focus-visible, .rk button:focus-visible { outline: 3px solid var(--rk-blue); outline-offset: 3px; }
+
+/* --- Type ---------------------------------------------------------------
+   RK's habit: big headings are regular weight (400), small headings are bold. */
+
+.rk-display, .rk-h1, .rk-h2, .rk-h3, .rk-h4 { font-family: var(--rk-font); margin: 0; letter-spacing: 0; }
+.rk-display { font-size: var(--rk-size-display); font-weight: 400; line-height: 1.13; }
+.rk-h1 { font-size: var(--rk-size-h1); font-weight: 400; line-height: 1.18; }
+.rk-h2 { font-size: var(--rk-size-h2); font-weight: 400; line-height: 1.25; }
+.rk-h3 { font-size: var(--rk-size-h3); font-weight: 700; line-height: 1.2; }
+.rk-h4 { font-size: var(--rk-size-h4); font-weight: 700; line-height: 1.2; }
+.rk-lead { font-size: 23px; font-weight: 600; line-height: 1.5; }
+.rk-soft { color: var(--rk-soft); }
+
+/* Small orange label above a heading or beside an icon */
+.rk-label {
+  font-size: var(--rk-size-label);
+  font-weight: 600;
+  line-height: 1.75;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--rk-orange);
+}
+
+/* Gradient text, for one word or one short line only */
+.rk-text-gradient {
+  background: var(--rk-gradient-full);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- Buttons ------------------------------------------------------------ */
+
+.rk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 19px 40px;
+  border: 1px solid var(--rk-orange);
+  border-radius: var(--rk-radius-pill);
+  background: var(--rk-orange);
+  color: var(--rk-white);
+  font-family: var(--rk-font);
+  font-size: 19px;           /* ADJUSTED from 18px: white on this orange is 3.06 to 1, which only passes the contrast rule as large bold text (19px and up) */
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  text-decoration: none;
+  max-width: 100%;
+  cursor: pointer;
+  transition: background .15s, color .15s, transform .15s;
+}
+.rk-btn:hover { transform: translateY(-2px); }
+.rk-btn--ghost { background: transparent; border-color: rgba(255, 255, 255, .7); }
+.rk-btn--ghost:hover { background: var(--rk-white); color: var(--rk-black); }
+.rk-btn--blue { background: var(--rk-blue); border-color: var(--rk-blue); color: var(--rk-black); }
+
+/* Small rounded chip: tabs, filters, topic buttons */
+.rk-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--rk-line);
+  border-radius: var(--rk-radius-pill);
+  color: var(--rk-white);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.rk-pill:hover, .rk-pill[aria-current="true"] { border-color: var(--rk-blue); background: var(--rk-blue); color: var(--rk-black); }
+
+/* --- Surfaces ----------------------------------------------------------- */
+
+.rk-card {
+  background: var(--rk-black);
+  border: 1px solid var(--rk-line);
+  border-radius: var(--rk-radius-card);
+  padding: 30px;
+}
+.rk-card--panel { background: var(--rk-panel); border-color: var(--rk-panel); }
+.rk-card--feature { border-color: var(--rk-blue); border-radius: var(--rk-radius-feature); }
+
+/* A card whose outline is the signature gradient (new use of an existing colour set) */
+.rk-card--gradient {
+  background:
+    linear-gradient(var(--rk-black), var(--rk-black)) padding-box,
+    var(--rk-gradient-full) border-box;
+  border: 1px solid transparent;
+}
+
+.rk-divider { border: 0; border-top: 1px solid var(--rk-line); margin: 0; }
+
+/* Accordion row (FAQs, service lists) */
+.rk-accordion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 28px;
+  border: 1px solid var(--rk-line);
+  border-radius: var(--rk-radius-card);
+  background: rgba(0, 0, 0, .6);
+  font-size: 22px;           /* ADJUSTED up: Janet and Tony asked for larger question text */
+  font-weight: 600;
+}
+.rk-accordion::after { content: "+"; font-size: 28px; font-weight: 400; line-height: 1; }
+
+/* --- Section backgrounds ------------------------------------------------ */
+
+/* 1. Glow: black with a violet and blue haze. The default mood for a section. */
+.rk-bg-glow {
+  background:
+    radial-gradient(62% 58% at 0% 30%, rgba(var(--rk-glow-violet), .38), transparent 72%),
+    radial-gradient(58% 52% at 44% 33%, rgba(var(--rk-glow-blue), .38), transparent 74%),
+    radial-gradient(52% 46% at 100% 96%, rgba(var(--rk-glow-plum), .42), transparent 72%),
+    var(--rk-black);
+}
+
+/* 2. Light bar: a soft horizontal streak of teal, purple and wine on black.
+      Good behind one short headline. Needs position:relative, which this sets. */
+.rk-bg-bar { position: relative; isolation: isolate; background: var(--rk-black); overflow: hidden; }
+.rk-bg-bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  height: 22%;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, transparent 0%, var(--rk-bar-teal) 22%, var(--rk-bar-purple) 48%, var(--rk-bar-magenta) 62%, var(--rk-bar-wine) 76%, transparent 100%);
+  filter: blur(56px);
+}
+
+/* 3. Signature gradient band: coral to orchid to blue. Loud, so use it once a page. */
+.rk-bg-gradient { background: var(--rk-gradient); color: var(--rk-black); }
+.rk-bg-gradient .rk-label { color: var(--rk-black); }
+.rk-bg-gradient .rk-btn { background: var(--rk-black); border-color: var(--rk-black); }
+
+/* 3b. The same gradient laid over a photo at 80%, as staging does it.
+       Put the photo on the element as a background image. */
+.rk-bg-gradient-photo { position: relative; isolation: isolate; background-size: cover; background-position: center; }
+.rk-bg-gradient-photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--rk-gradient); opacity: .8; }
+
+/* 4. Photo behind text: darkens top to bottom so white text stays readable. */
+.rk-bg-photo { position: relative; isolation: isolate; background-size: cover; background-position: center; }
+.rk-bg-photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .35) 0%, #000 100%); }
+
+/* Fade a section into black at its top or bottom edge */
+.rk-fade-top { box-shadow: inset 0 120px 90px -60px #000; }
+.rk-fade-bottom { box-shadow: inset 0 -120px 90px -60px #000; }
+
+/* --- Photo treatment ---------------------------------------------------- */
+
+/* Black and white, as on the team strip and service tiles */
+.rk-photo-bw { filter: saturate(0); }
+.rk-photo-bw--dim { filter: saturate(0) brightness(.7); }
+.rk-photo-bw--hover { transition: filter .25s; }
+.rk-photo-bw--hover:hover { filter: none; }
+
+/* Colour wash: black and white photo tinted blue to violet, like the home banner.
+   Wrap the <img> in an element with this class. */
+.rk-photo-wash { position: relative; display: block; overflow: hidden; background: #000; }
+.rk-photo-wash img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0) contrast(1.05); }
+.rk-photo-wash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, var(--rk-wash-blue) 0%, var(--rk-wash-violet) 55%, var(--rk-purple) 100%);
+  mix-blend-mode: color;
+  opacity: .85;
+}
+
+/* --- Logo and ring motif ------------------------------------------------ */
+
+/* Three thin rings that fade downward, as drawn around the logo on staging
+   (ring sizes 100%, 84% and 68% of the box; opacity .10, .15, .20).
+   Use behind the logo, or large and half off the page as a watermark. */
+.rk-rings {
+  aspect-ratio: 1;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1082 1082' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='541' y1='0' x2='541' y2='1082' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='white'/%3E%3Cstop offset='1' stop-color='white' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle opacity='.1' cx='541' cy='541' r='540.5' stroke='url(%23a)'/%3E%3Ccircle opacity='.15' cx='541' cy='541' r='454' stroke='url(%23a)'/%3E%3Ccircle opacity='.2' cx='541' cy='541' r='367.6' stroke='url(%23a)'/%3E%3C/svg%3E");
+}
+
+/* The logo as a large faint watermark behind a headline (Janet's sketch, April 2026).
+   Set --rk-logo to the white transparent logo file from the page that uses it. */
+.rk-watermark { position: relative; isolation: isolate; overflow: hidden; }
+.rk-watermark::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--rk-logo) center / auto 110% no-repeat;
+  opacity: .07;
+}
+
+/* --- Light surface (PROPOSED, not on the staging site) ------------------
+   Staging is dark from top to bottom. Janet asked for more readable pages,
+   so this gives a light section in the same colours for long reading. */
+.rk-light { background: var(--rk-white); color: #1b1b1f; }
+.rk-light .rk-soft { color: #55555e; }
+.rk-light .rk-label { color: #b9470a; }      /* darker orange: the brand orange is too pale for small text on white */
+.rk-light .rk-card { background: var(--rk-white); border-color: #d9d9de; }
+.rk-light .rk-btn--ghost { border-color: #1b1b1f; color: #1b1b1f; }
+.rk-light .rk-accordion { background: var(--rk-white); border-color: #d9d9de; }
+.rk-light .rk-pill { color: #1b1b1f; border-color: #c9c9d1; }
+
+@media (max-width: 767px) {
+  .rk { font-size: 17px; }
+  .rk-btn { padding: 16px 24px; }
+  .rk-label { letter-spacing: 3px; }
+  .rk-accordion { font-size: 19px; padding: 18px 20px; }
+}

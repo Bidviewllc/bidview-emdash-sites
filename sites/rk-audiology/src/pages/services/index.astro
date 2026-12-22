@@ -1,0 +1,50 @@
+---
+// Services hub (/services), Design 2. Angie wrote no hub page, so it is built
+// from words the site already has: hero (the homepage's services heading) →
+// one tile per service (its name and summary, from Services in the admin; a
+// service set to "Hide from hub" is left out) → closing band.
+// Each tile's id is the service slug (the location pages link to
+// /services#hearing-devices). "Hearing Devices" has no page: it links to /hearing-aids.
+// Text and hero photo: Pages → Services page (src/data/rk/services-hub.ts).
+import Base from "../../layouts/Base.astro";
+import Ico from "../../components/rk/Ico.astro";
+import RkClose from "../../components/rk/RkClose.astro";
+import RkHero from "../../components/rk/RkHero.astro";
+import { hs } from "../../lib/hs";
+import { routes } from "../../lib/routes";
+import "../../styles/rk-service.css";
+
+const { text, html, hero, s } = hs(Astro, "services");
+const h = s.href;
+const services = Astro.locals.site.services.filter((x) => !x.hideFromHub);
+const href = (slug: string, hasPage: boolean) => (hasPage ? h(routes.service(slug)) : slug === "hearing-devices" ? h(routes.hearingAids) : undefined);
+---
+<Base title={`${text("services_hero_label")} | ${s.name}`} description={text("services_hero_heading")} pageName="Services hub" current="services">
+	<div class="svc-hub">
+		<RkHero label={text("services_hero_label")} h1Label heading={html("services_hero_heading")} photo={hero()} pos="50% 45%" />
+
+		<section class="rk-section" id="all-services">
+			<div class="rk-wrap grid grid--3 reveal">
+				{
+					services.map((x) => {
+						const to = href(x.slug, x.hasPage);
+						return to ? (
+							<a class="rk-card tile tile--link svc-hub__tile" id={x.slug} href={to}>
+								<h2 class="tile__title">{x.name}</h2>
+								<p class="rk-soft">{x.summary}</p>
+								<span class="more" aria-hidden="true"><Ico name="arrow" /></span>
+							</a>
+						) : (
+							<article class="rk-card tile svc-hub__tile" id={x.slug}>
+								<h2 class="tile__title">{x.name}</h2>
+								<p class="rk-soft">{x.summary}</p>
+							</article>
+						);
+					})
+				}
+			</div>
+		</section>
+
+		<RkClose />
+	</div>
+</Base>

@@ -1,0 +1,159 @@
+---
+// Location page (/locations/westlake, /locations/south-austin), Design 2, in
+// Angie's section order: hero → Lyric/Lenire band → opening → services → the
+// office's lead audiologist → testimonials → same-day block with the office's
+// address, hours and directions → how you'll be treated (Home's words) → FAQ →
+// "Just ask" → closing band.
+// Words: src/data/rk/locations/<office>.ts (in code, not an admin Pages record).
+// Address, phone, hours and the map link: the office record.
+// The template's old location page is kept beside this file as _office-template.astro.txt.
+import Base from "../../layouts/Base.astro";
+import Ico from "../../components/rk/Ico.astro";
+import RkClose from "../../components/rk/RkClose.astro";
+import RkHero from "../../components/rk/RkHero.astro";
+import RkQa from "../../components/rk/RkQa.astro";
+import RkQuotes from "../../components/rk/RkQuotes.astro";
+import RkTreated from "../../components/rk/RkTreated.astro";
+import { LOCATION_PAGES } from "../../data/rk/locations";
+import { getSettings } from "../../lib/settings";
+import { inline } from "../../lib/hs";
+import { routes, telHref } from "../../lib/routes";
+import "../../styles/rk-location.css";
+
+const site = Astro.locals.site;
+const slug = Astro.params.office ?? "";
+const office = site.offices.find((o) => o.slug === slug);
+const c = LOCATION_PAGES[slug];
+if (!office || !c) return Astro.rewrite("/404");
+
+const s = getSettings(Astro);
+const h = s.href;
+/** Light markup → HTML, with the office phone tokens filled in. */
+const md = (t: string) => inline(s.fill(t));
+const book = h(routes.book);
+const tel = telHref(office.phone);
+const lead = site.providers.find((p) => p.slug === c.lead.provider);
+const svcHref = (svcSlug: string) => {
+	const svc = site.services.find((x) => x.slug === svcSlug);
+	return svc?.hasPage ? h(routes.service(svcSlug)) : h(routes.services) + `#${svcSlug}`;
+};
+---
+<Base title={`${c.title} | ${s.name}`} description={c.sub} pageName={office.name}>
+	<div class="rk-loc">
+		<RkHero
+			label={c.h1}
+			h1Label
+			heading={md(c.headline)}
+			sub={md(c.sub)}
+			photo={c.hero}
+			pos={c.heroPos}
+			buttons={[
+				{ label: "Schedule Appointment", href: book },
+				{ label: "Call for Same-Day Service", href: tel, ghost: true },
+			]}
+		/>
+
+		<section class="rk-band" id="band" aria-label={c.band.button}>
+			<div class="rk-wrap rk-band__inner">
+				<p class="rk-band__cap" set:html={md(c.band.text)} />
+				<div class="btns">
+					<a class="rk-btn rk-btn--ghost" href={h(c.band.href)}>{c.band.button} <Ico name="arrow" /></a>
+				</div>
+			</div>
+		</section>
+
+		<section class="rk-section rk-bg-bar" id="opening">
+			<div class="rk-wrap split reveal">
+				<h2 class="rk-h2" set:html={md(c.opening.heading)} />
+				<div class="rk-prose">
+					{c.opening.paras.map((p) => <p set:html={md(p)} />)}
+					<p class="opening__last" set:html={md(c.opening.last)} />
+				</div>
+			</div>
+		</section>
+
+		<section class="rk-section" id="services">
+			<div class="rk-wrap">
+				<div class="head reveal">
+					<h2 class="rk-h2" set:html={md(c.services.heading)} />
+					<div class="head__side">
+						<p class="head__note rk-soft" set:html={md(c.services.note)} />
+					</div>
+				</div>
+				<ul class="services reveal">
+					{
+						c.services.items.map((x) => (
+							<li class="service">
+								<a href={svcHref(x.slug)}>
+									<h3 class="service__name" set:html={md(x.label)} />
+									<span class="loc-more">Read More <Ico name="arrow" /></span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</section>
+
+		<section class="rk-section rk-bg-glow fade-both" id="lead">
+			<div class="rk-wrap split split--media reveal">
+				{
+					lead?.headshot ? (
+						<figure class="split__img">
+							<img class="rk-photo-bw" src={lead.headshot} alt={lead.name} loading="lazy" style="--pos:50% 20%" />
+						</figure>
+					) : (
+						<div class="slot">Photo of {lead?.name ?? "the lead audiologist"}</div>
+					)
+				}
+				<div class="rk-stack">
+					<h2 class="rk-h2" set:html={md(c.lead.heading)} />
+					{c.lead.paras.map((p) => <p set:html={md(p)} />)}
+					<div class="btns">
+						<a class="rk-btn" href={book}>Schedule Appointment</a>
+						<a class="rk-btn rk-btn--ghost" href={h(routes.about) + "#team"}>{c.lead.moreLabel}</a>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<RkQuotes />
+
+		<section class="rk-section" id="today">
+			<div class="rk-wrap">
+				<div class="today reveal">
+					<div class="today__copy">
+						<h2 class="rk-h2" set:html={md(c.today.heading)} />
+						<p set:html={md(c.today.text)} />
+						<div><a class="rk-btn today__btn" href={tel}><Ico name="phone" />Call Now: {office.phone}</a></div>
+					</div>
+					<article class="rk-office loc-office">
+						<h3 class="rk-h4">{office.name}{office.intro && `, ${office.intro}`}</h3>
+						<p class="rk-soft">{office.street}<br />{office.city}</p>
+						<p class="rk-soft">Hours: {office.hours.map(([d, t], i) => (<>{i > 0 && <br />}{d.replace(" – ", "–")}, {t}</>))}</p>
+						<div class="slot loc-map">
+							<a class="more" href={office.mapsUrl} target="_blank" rel="noopener">Get Directions on Google Maps <Ico name="arrow" /></a>
+						</div>
+					</article>
+				</div>
+			</div>
+		</section>
+
+		<RkTreated buttons={[{ label: "Schedule Appointment", href: book }, { label: "View Our Services", href: h(routes.services), ghost: true }]} />
+
+		<section class="rk-section" id="faq">
+			<div class="rk-wrap reveal"><div class="faq-panel split">
+				<h2 class="rk-h2" set:html={md(c.faq.heading)} />
+				<div class="rk-stack">
+					<RkQa items={c.faq.items.map((x) => ({ q: s.fill(x.q), a: s.fill(x.a) }))} />
+					<div class="rk-note loc-ask" id="just-ask">
+						<h3 class="rk-h4" set:html={md(c.ask.heading)} />
+						<p set:html={md(c.ask.text)} />
+					</div>
+				</div>
+			</div></div>
+		</section>
+	</div>
+
+	{c.close ? <RkClose lead={c.close.lead} beat={c.close.beat} /> : <RkClose />}
+</Base>

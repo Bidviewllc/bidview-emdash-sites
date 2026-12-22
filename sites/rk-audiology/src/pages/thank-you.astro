@@ -1,0 +1,27 @@
+---
+// Thank you (RK, Design 2's look): shown after a form is sent. The reply time
+// is Angie's Contact page wording ("within one business day").
+import Base from "../layouts/Base.astro";
+import Ico from "../components/rk/Ico.astro";
+import { getSettings } from "../lib/settings";
+import { routes, telHref } from "../lib/routes";
+
+const s = getSettings(Astro);
+---
+<Base title={`Thank you | ${s.name}`} description="We got your message." pageName="Thank you">
+	<section class="rk-section ty" aria-labelledby="ty-h">
+		<div class="rk-wrap rk-stack">
+			<p class="rk-label">Message sent</p>
+			<h1 class="rk-h1" id="ty-h">Thank you, we got your message.</h1>
+			<p class="rk-soft">We'll get back to you within one business day. If you need us sooner, call either office.</p>
+			<div class="btns">
+				{s.offices.map((o) => <a class="rk-btn" href={telHref(o.phone)}><Ico name="phone" />{o.slug === "south-austin" ? "RK South" : "RK Westlake"}: {o.phone}</a>)}
+				<a class="rk-btn rk-btn--ghost" href={s.href(routes.home)}>Back to Home</a>
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.ty { padding-top: calc(var(--rk-top-h, 140px) + 80px); min-height: 70svh; }
+</style>

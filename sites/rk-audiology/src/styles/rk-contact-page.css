@@ -1,0 +1,64 @@
+/* Contact page only (src/pages/contact.astro), Design 2. Everything here is
+   scoped to the page's own sections. */
+
+/* Same-day card: the gradient card (Liz wants the same-day message to stand
+   out on Contact), black text and a black button, as in the .sameday box. */
+.contact-cards .tile { align-content: stretch; grid-template-rows: auto 1fr auto; }
+.contact-cards .tile .rk-btn { justify-self: start; }
+.contact-cards .contact-today { background: var(--rk-gradient); border-color: transparent; color: var(--rk-black); }
+.contact-cards .contact-today p { font-weight: 500; }
+.contact-cards .contact-today .rk-btn { background: var(--rk-black); border-color: var(--rk-black); color: var(--rk-white); }
+.contact-cards .contact-today .rk-btn:hover { background: var(--rk-white); border-color: var(--rk-white); color: var(--rk-black); }
+.contact-cards .tile p a { color: var(--rk-white); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rk-orange); }
+
+/* Question form (fields drawn by SiteForm.astro, which uses the template's
+   .field / .input / .btn classes): restyled for the black page. */
+#ask .site-form { gap: 20px !important; font-family: var(--rk-font); }
+#ask .field { display: grid; gap: 8px; }
+#ask .field label:not(.check), #ask .field legend { font: 600 16px/1.3 var(--rk-font); color: var(--rk-white); letter-spacing: .02em; }
+#ask .small.muted { font-size: 15px; color: var(--rk-soft); }
+#ask .input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 1px solid var(--rk-line);
+  border-radius: 14px;
+  background: var(--rk-panel);
+  color: var(--rk-white);
+  font: 400 17px/1.4 var(--rk-font);
+}
+#ask .input::placeholder { color: #8c8c8c; }
+#ask .input:hover { border-color: #555; }
+#ask .input:focus { outline: 2px solid var(--rk-orange); outline-offset: 1px; border-color: var(--rk-orange); }
+#ask .input.err { border-color: #ff6d77; }
+#ask textarea.input { min-height: 150px; resize: vertical; }
+#ask select.input { appearance: none; -webkit-appearance: none; padding-right: 48px; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>"); background-repeat: no-repeat; background-position: right 16px center; }
+#ask .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#ask .check { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 18px; border: 1px solid var(--rk-line); border-radius: 14px; background: var(--rk-panel); color: var(--rk-white); font: 400 17px/1.3 var(--rk-font); cursor: pointer; }
+#ask .check input { width: 22px; height: 22px; margin: 0; accent-color: var(--rk-orange); flex: none; }
+#ask .errmsg { display: flex; align-items: center; gap: 8px; color: #ff8a92; font: 600 15px/1.3 var(--rk-font); }
+#ask .grid.g-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+/* Submit: the site's orange button */
+#ask .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 16px 32px;
+  border: 1px solid var(--rk-orange);
+  border-radius: var(--rk-radius-pill);
+  background: var(--rk-orange);
+  color: var(--rk-white);
+  font: 700 19px/1.15 var(--rk-font);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .15s, color .15s, transform .15s;
+}
+#ask .btn:hover { transform: translateY(-2px); }
+#ask .btn.block { width: 100%; }
+
+@media (max-width: 767px) {
+  .contact-cards .tile .rk-btn { justify-self: stretch; }
+  #ask .grid.g-2, #ask .checks { grid-template-columns: 1fr; }
+  #ask .rk-form-card { padding: 24px 20px; }
+}

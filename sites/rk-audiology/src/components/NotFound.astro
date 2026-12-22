@@ -1,0 +1,39 @@
+---
+// 404 (RK, Design 2's look): a short message, both offices' phone numbers, a
+// link home and a few main pages. Status 404.
+import Base from "../layouts/Base.astro";
+import Ico from "./rk/Ico.astro";
+import { getSettings } from "../lib/settings";
+import { routes, telHref } from "../lib/routes";
+
+const s = getSettings(Astro);
+const h = s.href;
+const popular = [
+	{ t: "Services", href: routes.services },
+	{ t: "New Patients", href: routes.resources },
+	{ t: "Pricing", href: routes.pricing },
+	{ t: "Contact", href: routes.contact },
+];
+Astro.response.status = 404;
+---
+<Base title={`Page not found | ${s.name}`} description="We can't find that page." pageName="404">
+	<section class="rk-section nf">
+		<div class="rk-wrap rk-stack">
+			<p class="rk-label">404</p>
+			<h1 class="rk-h1">We can't find that page.</h1>
+			<p class="rk-soft">It may have moved. Call either office, or try one of these pages.</p>
+			<div class="btns">
+				{s.offices.map((o) => <a class="rk-btn" href={telHref(o.phone)}><Ico name="phone" />{o.slug === "south-austin" ? "RK South" : "RK Westlake"}: {o.phone}</a>)}
+				<a class="rk-btn rk-btn--ghost" href={h(routes.home)}>Go to the home page</a>
+			</div>
+			<ul class="nf__links">
+				{popular.map((x) => <li><a class="rk-link" href={h(x.href)}>{x.t}</a></li>)}
+			</ul>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.nf { padding-top: calc(var(--rk-top-h, 140px) + 80px); min-height: 70svh; }
+	.nf__links { display: flex; flex-wrap: wrap; gap: 12px 32px; list-style: none; padding: 0; margin-top: 16px; }
+</style>

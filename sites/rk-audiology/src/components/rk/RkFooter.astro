@@ -1,0 +1,109 @@
+---
+// RK footer (Design 2, which Janet liked): left half the logo, the same-day
+// message (Shared sections, also on Schedule and Contact) and the two offices
+// side by side; right half the EmDash "footer_explore" menu in two columns.
+// A thin bar under it: the "footer_legal" menu, social links and copyright.
+// Then the phone-only booking bar, shown once the top of the page has scrolled away.
+import { getSettings } from "../../lib/settings";
+import { routes, telHref } from "../../lib/routes";
+import { inline } from "../../lib/hs";
+import Ico from "./Ico.astro";
+
+const s = getSettings(Astro);
+const site = Astro.locals.site;
+const { footer_explore: main, footer_legal: legal } = site.menus;
+const href = (h: string) => (h.startsWith("/") ? s.href(h) : h);
+const { facebook, instagram } = site.practice.social;
+const year = new Date().getFullYear();
+const today = site.sameDay;
+---
+<footer class="foot" id="footer">
+	<div class="rk-wrap foot__grid">
+		<div class="foot__brand">
+			<a class="foot__logo" href={s.href("/")} aria-label={`${s.name} home`}>
+				<img src="/assets/rk/logo-white.png" alt={s.name} width="1152" height="1054" loading="lazy" />
+			</a>
+
+			{
+				today && (
+					<div class="foot__today">
+						<h2 set:html={inline(s.fill(today.heading))} />
+						<p set:html={inline(s.fill(today.text))} />
+					</div>
+				)
+			}
+
+			<div class="foot__offices">
+				{
+					s.offices.map((o) => (
+						<address>
+							<strong>{o.name}</strong>
+							{o.intro && (
+								<>
+									{o.intro}
+									<br />
+								</>
+							)}
+							{o.street}
+							<br />
+							{o.city}
+							<a href={telHref(o.phone)}>Call: {o.phone}</a>
+						</address>
+					))
+				}
+			</div>
+		</div>
+
+		{
+			main.length > 0 && (
+				<nav aria-label="Footer">
+					<ul class="foot__links">
+						{main.map((l) => (
+							<li>
+								<a href={href(l.href)} target={l.target}>
+									{l.label}
+								</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+			)
+		}
+	</div>
+
+	<div class="foot__bar">
+		<div class="rk-wrap foot__legal">
+			{
+				legal.map((l) => (
+					<a href={href(l.href)} target={l.target}>
+						{l.label}
+					</a>
+				))
+			}
+			<div class="foot__social">
+				{instagram && (
+					<a href={instagram} aria-label="Instagram">
+						<Ico name="instagram" />
+					</a>
+				)}
+				{facebook && (
+					<a href={facebook} aria-label="Facebook">
+						<Ico name="facebook" />
+					</a>
+				)}
+			</div>
+			<p class="foot__copy">© {year} {s.name}. All rights reserved.</p>
+		</div>
+	</div>
+</footer>
+
+<!-- Phone only: booking stays one tap away after the top of the page scrolls off -->
+<div class="rk-mbar is-hidden" id="rk-mbar">
+	<a class="rk-btn" href={s.href(routes.book)}>Schedule Appointment</a>
+</div>
+<script>
+	const bar = document.getElementById("rk-mbar")!;
+	const onScroll = () => bar.classList.toggle("is-hidden", window.scrollY < window.innerHeight * 0.6);
+	window.addEventListener("scroll", onScroll, { passive: true });
+	onScroll();
+</script>

@@ -1,0 +1,28 @@
+---
+// Testimonials row (Design 2). Real testimonials from the admin (Testimonials,
+// "Show on the home page") when there are any; until then Angie's five dashed
+// placeholders, as on her wireframes. No reviews are made up.
+const site = Astro.locals.site;
+const real = site.homeReviews.filter((r) => r.testimonial);
+---
+<section class="quotes rk-section" aria-label="Testimonials">
+	<ul class="quotes__row reveal" tabindex="0" aria-label="Testimonials">
+		{
+			real.length
+				? real.map((r) => (
+						<li class="quote quote--real">
+							<p class="quote__stars" aria-label={`${r.rating ?? 5} out of 5 stars`}>{"★".repeat(r.rating ?? 5)}</p>
+							<p>{r.text}</p>
+							<p class="quote__name">- {r.name}</p>
+						</li>
+					))
+				: Array.from({ length: 5 }, () => (
+						<li class="quote">
+							<p class="quote__stars" aria-hidden="true">★★★★★</p>
+							<p>Placeholder for testimony.</p>
+							<p class="quote__name">- Name</p>
+						</li>
+					))
+		}
+	</ul>
+</section>

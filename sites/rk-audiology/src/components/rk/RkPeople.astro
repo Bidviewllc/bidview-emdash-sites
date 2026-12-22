@@ -1,0 +1,52 @@
+---
+// People row (Design 2): tall portrait cards that run off the right edge, with
+// arrow buttons. Team from the admin (Providers), in their order. No photo:
+// a grey card with the brand rings.
+import { inline } from "../../lib/hs";
+import Ico from "./Ico.astro";
+interface Props { heading: string; intro?: string; id?: string }
+const { heading, intro, id = "people" } = Astro.props;
+const team = Astro.locals.site.providers;
+const POS: Record<string, string> = { "victoria-villarreal": "40% 50%" };
+---
+<section class="rk-section people" id={id}>
+	<div class="rk-wrap people__head reveal">
+		<div>
+			<h2 class="rk-h2" set:html={inline(heading)} />
+			{intro && <p class="people__intro rk-soft" set:html={inline(intro)} />}
+		</div>
+		<div class="people__arrows">
+			<button class="people__arrow people__arrow--prev" type="button" aria-label="Previous people" data-dir="-1"><Ico name="arrow" /></button>
+			<button class="people__arrow" type="button" aria-label="More people" data-dir="1"><Ico name="arrow" /></button>
+		</div>
+	</div>
+	<ul class="people__row reveal" tabindex="0" aria-label="The RK Audiology team">
+		{
+			team.map((p) => (
+				<li class={`person${p.headshot ? "" : " person--empty"}`}>
+					{p.headshot ? <img class="rk-photo-bw" src={p.headshot} alt="" loading="lazy" style={POS[p.slug] ? `object-position:${POS[p.slug]}` : undefined} /> : <div class="rk-rings person__rings" aria-hidden="true" />}
+					<div class="person__text">
+						<h3 class="person__name">{p.name}</h3>
+						<p class="person__role">{p.title}</p>
+					</div>
+				</li>
+			))
+		}
+	</ul>
+</section>
+<script>
+	// The two arrow buttons slide the row. It only moves when clicked.
+	document.querySelectorAll<HTMLElement>(".people").forEach((sec) => {
+		const row = sec.querySelector<HTMLElement>(".people__row");
+		if (!row) return;
+		const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		sec.querySelectorAll<HTMLButtonElement>(".people__arrow").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const card = row.querySelector(".person");
+				if (!card) return;
+				const step = (card.getBoundingClientRect().width + 16) * 2;
+				row.scrollBy({ left: step * Number(btn.dataset.dir), behavior: calm ? "auto" : "smooth" });
+			});
+		});
+	});
+</script>

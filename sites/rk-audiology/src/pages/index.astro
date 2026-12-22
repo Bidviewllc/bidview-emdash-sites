@@ -1,0 +1,136 @@
+---
+// Home: Design 2 (Liz's pick, 2026-12-21), in Angie's section order.
+// Hero → Lyric/Lenire band → opening (photo + text) → services → statement
+// (photo + text) → people → testimonials → same-day banner → how you'll be
+// treated → close (gradient "don't miss a beat") → footer.
+// Text, lists and photos: Pages → Home page (src/data/rk/home.ts has Angie's wording).
+// Services: the Services records with "Show on home" on. People: Providers.
+import Base from "../layouts/Base.astro";
+import Ico from "../components/rk/Ico.astro";
+import RkClose from "../components/rk/RkClose.astro";
+import RkPeople from "../components/rk/RkPeople.astro";
+import RkQuotes from "../components/rk/RkQuotes.astro";
+import RkTreated from "../components/rk/RkTreated.astro";
+import { hs } from "../lib/hs";
+import { routes, telHref } from "../lib/routes";
+
+const { text, html, htmlParas, photo, hero, s } = hs(Astro, "home");
+const h = s.href;
+const site = Astro.locals.site;
+const bg = hero();
+const openingPhoto = photo("home_opening_photo");
+const statementPhoto = photo("home_statement_photo");
+const services = site.services.filter((x) => x.onHome && !x.hideFromHub);
+const svcHref = (slug: string, hasPage: boolean) => (hasPage ? h(routes.service(slug)) : h(routes.services) + `#${slug}`);
+const book = h(routes.book);
+const np = h(routes.resources);
+---
+<Base title={`${s.name} | ${text("heading")}`} description={text("intro")} pageName="Home">
+	<section class="hero" id="top">
+		{bg && <img class="hero__img" src={bg.src} alt={bg.alt} width="1728" height="1009" fetchpriority="high" />}
+		<div class="rk-wrap hero__inner">
+			<div class="hero__copy">
+				<h1 class="rk-display" set:html={html("home_display")} />
+				<p class="rk-label">{text("heading")}</p>
+				{htmlParas("intro").map((p) => <p class="hero__sub" set:html={p} />)}
+			</div>
+			<div class="hero__actions">
+				<a class="rk-btn" href={book}>Schedule Appointment</a>
+				<a class="rk-btn rk-btn--ghost" href={np}>New Patient Information</a>
+			</div>
+		</div>
+	</section>
+
+	<section class="rk-band" id="lyric-lenire" aria-label="Lyric and Lenire">
+		<div class="rk-wrap rk-band__inner">
+			<p class="rk-band__cap"><span set:html={html("home_band_lead")} /> <span class="rk-soft" set:html={html("home_band_soft")} /></p>
+			<div class="btns">
+				<a class="rk-btn rk-btn--ghost" href={h("/lyric-hearing-aid")}>Lyric Hearing Aids <Ico name="arrow" /></a>
+				<a class="rk-btn rk-btn--ghost" href={h("/lenire-tinnitus-treatment")}>Lenire for Tinnitus <Ico name="arrow" /></a>
+			</div>
+		</div>
+	</section>
+
+	<section class="rk-section opening-section rk-bg-bar" id="opening">
+		<div class="rk-wrap split split--media reveal">
+			{openingPhoto && <figure class="split__img split__img--wide"><img src={openingPhoto.src} alt={openingPhoto.alt} loading="lazy" style="--pos:50% 40%" /></figure>}
+			<div class="rk-stack">
+				<h2 class="rk-h2" set:html={html("home_opening_heading")} />
+				{htmlParas("home_opening_text").map((p) => <p set:html={p} />)}
+				<p class="opening__last" set:html={html("home_opening_last")} />
+			</div>
+		</div>
+	</section>
+
+	<section class="rk-section" id="services">
+		<div class="rk-wrap">
+			<div class="head reveal">
+				<h2 class="rk-h2" set:html={html("home_services_heading")} />
+				<div class="head__side">
+					<p class="head__note rk-soft" set:html={html("home_services_note")} />
+					<a class="more" href={h(routes.services)}>View All Services <Ico name="arrow" /></a>
+				</div>
+			</div>
+			<ul class="services reveal">
+				{
+					services.map((x) => (
+						<li class="service">
+							<a href={svcHref(x.slug, x.hasPage)}>
+								<h3 class="service__name">{x.name}</h3>
+								<Ico name="arrow" />
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	<section class="rk-section team rk-bg-glow fade-both" id="team">
+		<div class="rk-rings team__rings team__rings--a" aria-hidden="true"></div>
+		<div class="rk-rings team__rings team__rings--b" aria-hidden="true"></div>
+		<div class="rk-wrap team__grid">
+			{statementPhoto && <figure class="team__img reveal"><img src={statementPhoto.src} alt={statementPhoto.alt} loading="lazy" style="object-position:40% 50%" /></figure>}
+			<div class="team__col reveal">
+				{htmlParas("home_statement_lead").map((p) => <p class="team__lead rk-soft" set:html={p} />)}
+				<h2 class="rk-h2" set:html={html("home_statement_heading")} />
+				{htmlParas("home_statement_text").map((p) => <p set:html={p} />)}
+				<div class="btns">
+					<a class="rk-btn" href={book}>Schedule Appointment</a>
+					<a class="rk-btn rk-btn--ghost" href={h(routes.about) + "#team"}>Meet Our Team</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<RkPeople heading={text("home_people_heading")} intro={text("home_people_text")} />
+
+	<RkQuotes />
+
+	<section class="rk-section" id="locations">
+		<div class="rk-wrap">
+			<div class="today reveal">
+				<div class="today__copy">
+					<h2 class="rk-h2" set:html={html("home_today_heading")} />
+					{htmlParas("home_today_text").map((p) => <p set:html={p} />)}
+					<div><a class="rk-btn today__btn" href={h(routes.contact)}>Contact Info &amp; Hours</a></div>
+				</div>
+				<div class="rk-offices">
+					{
+						s.offices.map((o) => (
+							<article class="rk-office">
+								<h3 class="rk-h4"><a href={h(routes.location(o.slug))} style="text-decoration:none">{o.name}</a></h3>
+								<p class="rk-soft">{o.intro}{o.intro && <br />}{o.street}<br />{o.city}</p>
+								<a class="rk-btn rk-btn--ghost rk-office__call" href={telHref(o.phone)}><Ico name="phone" />Call: {o.phone}</a>
+							</article>
+						))
+					}
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<RkTreated buttons={[{ label: "Schedule Appointment", href: book }, { label: "New Patient Information", href: np, ghost: true }]} />
+
+	<RkClose />
+</Base>

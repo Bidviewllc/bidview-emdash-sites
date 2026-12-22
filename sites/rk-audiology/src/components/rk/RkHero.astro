@@ -1,0 +1,45 @@
+---
+// Interior page hero (Design 2's home hero, shorter): photo behind, the small
+// orange label (the page's H1 keyword line), the big headline, a line under it,
+// and the buttons low on the right. Pass `h1Label` when the label should be the
+// H1 (Angie's eyebrows carry the page's search words); else the headline is.
+interface Btn { label: string; href: string; ghost?: boolean }
+interface Props {
+	label?: string;
+	/** Headline HTML (from inline()). */
+	heading: string;
+	/** Line under the headline, HTML. */
+	sub?: string;
+	/** Small grey note under the sub line, HTML. */
+	note?: string;
+	photo?: { src: string; alt: string };
+	/** object-position for the photo, e.g. "50% 30%". */
+	pos?: string;
+	buttons?: Btn[];
+	h1Label?: boolean;
+}
+const { label, heading, sub, note, photo, pos, buttons = [], h1Label = false } = Astro.props;
+---
+<section class="hero hero--page" style={pos ? `--pos:${pos}` : undefined}>
+	{photo && <img class="hero__img" src={photo.src} alt={photo.alt} fetchpriority="high" />}
+	<div class="rk-wrap hero__inner">
+		<div class="hero__copy">
+			{label && (h1Label ? <h1 class="rk-label">{label}</h1> : <p class="rk-label">{label}</p>)}
+			{h1Label ? <p class="rk-display" set:html={heading} /> : <h1 class="rk-display" set:html={heading} />}
+			{sub && <p class="hero__sub" set:html={sub} />}
+			{note && <p class="hero__note" set:html={note} />}
+			<slot />
+		</div>
+		{
+			buttons.length > 0 && (
+				<div class="hero__actions">
+					{buttons.map((b) => (
+						<a class={`rk-btn${b.ghost ? " rk-btn--ghost" : ""}`} href={b.href}>
+							{b.label}
+						</a>
+					))}
+				</div>
+			)
+		}
+	</div>
+</section>

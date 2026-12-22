@@ -1,0 +1,117 @@
+---
+// New Patients (Angie's Draftium page, in her order, Design 2's look). Served
+// at /new-patients from the "patient-resources" Pages record.
+// Hero → welcome text + jump links → testimonials → "What's bothering you?"
+// (one link card per service, #appointment-types) → the practical stuff
+// (forms, insurance, payment, #practical) → questions (#faq) → "No reason
+// required." → closing band.
+// Text and lists: Pages → New patients (src/data/rk/new-patients.ts).
+import "../styles/rk-np-page.css";
+import Base from "../layouts/Base.astro";
+import Ico from "../components/rk/Ico.astro";
+import RkClose from "../components/rk/RkClose.astro";
+import RkHero from "../components/rk/RkHero.astro";
+import RkQa from "../components/rk/RkQa.astro";
+import RkQuotes from "../components/rk/RkQuotes.astro";
+import { hs } from "../lib/hs";
+import { routes } from "../lib/routes";
+
+const { text, html, htmlParas, list, hero, s } = hs(Astro, "patient-resources");
+const h = s.href;
+const book = h(routes.book);
+const go = (href: string) => (href.startsWith("#") ? href : h(href));
+const jump = [
+	{ label: "Appointment Types", href: "#appointment-types" },
+	{ label: "Forms, Insurance & Payments", href: "#practical" },
+	{ label: "Pricing", href: h(routes.pricing) },
+	// "Getting Here": both offices with addresses, hours and map links (Contact).
+	{ label: "Getting Here", href: "/contact#offices" },
+	{ label: "FAQ", href: "#faq" },
+];
+const practical = ["forms", "insurance", "payment"];
+const faq = list("np_faq").map((r) => ({ q: r.q ?? "", a: r.a ?? "" }));
+---
+<Base title={`${text("np_hero_label")} | ${s.name}`} description={text("np_hero_sub")} pageName="New patients" current="resources">
+	<RkHero
+		label={text("np_hero_label")}
+		h1Label
+		heading={html("np_hero_display")}
+		sub={htmlParas("np_hero_sub").join("<br>")}
+		photo={hero()}
+		pos="50% 30%"
+		buttons={[
+			{ label: "Westlake", href: book },
+			{ label: "South Austin", href: book, ghost: true },
+		]}
+	/>
+
+	<section class="rk-section np-welcome" id="welcome">
+		<div class="rk-wrap rk-stack reveal">
+			<div class="rk-prose">
+				{htmlParas("np_welcome_text").map((p, i) => <p class={i === 0 ? "rk-big" : undefined} set:html={p} />)}
+			</div>
+			<nav class="jump" aria-label="On this page">
+				{jump.map((j) => <a class="rk-pill" href={j.href}>{j.label}</a>)}
+			</nav>
+		</div>
+	</section>
+
+	<RkQuotes />
+
+	<section class="rk-section" id="appointment-types">
+		<div class="rk-wrap rk-stack">
+			<div class="reveal">
+				<h2 class="rk-h2" set:html={html("np_concerns_heading")} />
+				{htmlParas("np_concerns_text").map((p) => <p class="rk-intro" set:html={p} />)}
+			</div>
+			<ul class="grid grid--3 np-concerns reveal">
+				{
+					list("np_concerns").map((c) => (
+						<li>
+							<a class="rk-card tile tile--link" href={go(c.link ?? "")}>
+								<h3 class="tile__title">{c.name}</h3>
+								<p class="tile__quote">{c.quote}</p>
+								<span class="more">{c.button} <Ico name="arrow" /></span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+
+	<section class="rk-section rk-bg-bar" id="practical">
+		<div class="rk-wrap rk-stack">
+			<h2 class="rk-h2 reveal" set:html={html("np_practical_heading")} />
+			<div class="grid grid--3 reveal">
+				{
+					practical.map((k) => (
+						<article class="rk-card tile">
+							<h3 class="tile__title" set:html={html(`np_${k}_heading`)} />
+							{htmlParas(`np_${k}_text`).map((p) => <p class="np-text" set:html={p} />)}
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="rk-section np-end" id="no-reason">
+		<div class="rk-wrap rk-stack rk-center reveal">
+			<h2 class="rk-h2" set:html={html("np_end_heading")} />
+			{htmlParas("np_end_text").map((p) => <p class="rk-big" set:html={p} />)}
+			<div><a class="rk-btn" href={book}>{text("np_end_button")}</a></div>
+		</div>
+	</section>
+
+	<section class="rk-section" id="faq">
+		<div class="rk-wrap reveal">
+			<div class="faq-panel">
+				<h2 class="sr">FAQ</h2>
+				<RkQa items={faq} cols={2} />
+			</div>
+		</div>
+	</section>
+
+	<RkClose />
+</Base>

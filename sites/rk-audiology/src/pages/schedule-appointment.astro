@@ -1,0 +1,74 @@
+---
+// Schedule appointment (Angie's Draftium page, in her order, Design 2's look).
+// Hero → book online, one card per office → same-day box (Liz: the same-day
+// message goes on Schedule, Contact and the footer) → free 60-minute visit →
+// both offices in full → closing band.
+// Text and links: Pages → Schedule appointment (src/data/rk/schedule.ts).
+import Base from "../layouts/Base.astro";
+import Ico from "../components/rk/Ico.astro";
+import RkClose from "../components/rk/RkClose.astro";
+import RkHero from "../components/rk/RkHero.astro";
+import RkOfficeCard from "../components/rk/RkOfficeCard.astro";
+import RkSameDay from "../components/rk/RkSameDay.astro";
+import { hs } from "../lib/hs";
+import { routes } from "../lib/routes";
+
+const { text, html, htmlParas, hero, s } = hs(Astro, "book-appointment");
+const h = s.href;
+const offices = s.offices;
+const bookLink = (slug: string) => text(slug === "south-austin" ? "book_south_link" : "book_westlake_link");
+const short = (slug: string) => (slug === "south-austin" ? "RK South Austin" : "RK Westlake");
+const description = `Book online at RK Westlake or RK South Austin, or call for a same-day appointment: ${offices.map((o) => o.phone).join(" or ")}.`;
+---
+<Base title={`${text("book_label")} | ${s.name}`} description={description} pageName="Schedule appointment">
+	<RkHero label={text("book_label")} h1Label heading={html("book_display")} photo={hero()} pos="50% 45%" />
+
+	<section class="rk-section" id="book-online">
+		<div class="rk-wrap grid grid--2 reveal">
+			{
+				offices.map((o) => (
+					<article class="rk-card tile">
+						<p class="rk-label">{short(o.slug)}</p>
+						<h2 class="rk-h3">{text("book_online_heading")}</h2>
+						{htmlParas(o.slug === "south-austin" ? "book_south_text" : "book_westlake_text").map((p) => (
+							<p class="rk-soft" set:html={p} />
+						))}
+						<a class="rk-btn" href={bookLink(o.slug)}>
+							<Ico name="calendar" />
+							{text("book_online_button")}
+						</a>
+					</article>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="rk-section" id="today">
+		<div class="rk-wrap">
+			<RkSameDay heading={text("book_today_heading")} text={text("book_today_text")}>
+				<div><a class="rk-btn" href={h(routes.contact)}>{text("book_today_button")}</a></div>
+			</RkSameDay>
+		</div>
+	</section>
+
+	<section class="rk-section" id="free-visit">
+		<div class="rk-wrap split reveal">
+			<p class="rk-label">Free visit</p>
+			<div class="rk-stack">
+				{htmlParas("book_free_text").map((p) => <p class="rk-big" set:html={p} />)}
+				<div class="btns">
+					<a class="rk-btn rk-btn--ghost" href={text("book_free_westlake_link")}>Free Visit | RK Westlake</a>
+					<a class="rk-btn rk-btn--ghost" href={text("book_free_south_link")}>Free Visit | RK South</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="rk-section" id="offices">
+		<div class="rk-wrap grid grid--2 reveal">
+			{offices.map((o) => <RkOfficeCard office={o} h="h2" book={{ label: "Book Appointment", href: bookLink(o.slug) }} />)}
+		</div>
+	</section>
+
+	<RkClose />
+</Base>

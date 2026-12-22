@@ -1,0 +1,39 @@
+---
+// One office, in full (Angie's Schedule and Contact pages): the place name as a
+// label, the office name, a Book button, then address, phone, fax and hours,
+// and "Get directions on Google Maps".
+import type { Office } from "../../data/practice";
+import { telHref } from "../../lib/routes";
+import Ico from "./Ico.astro";
+/** `bookAt: "bottom"` puts the Book button at the foot of the card, above the
+ *  directions link (Contact page, Liz 2026-12-22). */
+interface Props { office: Office; book?: { label: string; href: string }; h?: "h2" | "h3"; bookAt?: "top" | "bottom" }
+const { office: o, book, h = "h3", bookAt = "top" } = Astro.props;
+const H = h;
+---
+<article class={`rk-card office-card${bookAt === "bottom" ? " office-card--foot" : ""}`} id={o.slug}>
+	<div class="office-card__head">
+		<div>
+			{o.intro && <p class="rk-label">{o.intro}</p>}
+			<H class="rk-h3">{o.slug === "westlake" ? "RK Westlake" : o.name}</H>
+		</div>
+		{book && bookAt === "top" && <a class="rk-btn" href={book.href}>{book.label}</a>}
+	</div>
+	<dl>
+		<dt><Ico name="pin" />Address</dt>
+		<dd>{o.street}<br />{o.city}</dd>
+		<dt><Ico name="phone" />Phone</dt>
+		<dd><a href={telHref(o.phone)}>{o.phone}</a></dd>
+		{o.fax && (<><dt><Ico name="fax" />Fax</dt><dd>{o.fax}</dd></>)}
+		<dt><Ico name="clock" />Hours</dt>
+		<dd>{o.hours.map(([d, t]) => (<>{d.replace(" – ", "–")}, {t}<br /></>))}</dd>
+	</dl>
+	{bookAt === "bottom" ? (
+		<div class="office-card__foot">
+			{book && <a class="rk-btn" href={book.href}>{book.label}</a>}
+			<a class="more" href={o.mapsUrl} target="_blank" rel="noopener">Get directions on Google Maps <Ico name="arrow" /></a>
+		</div>
+	) : (
+		<a class="more" href={o.mapsUrl} target="_blank" rel="noopener">Get directions on Google Maps <Ico name="arrow" /></a>
+	)}
+</article>

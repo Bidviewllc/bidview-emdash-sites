@@ -1,0 +1,13 @@
+---
+// FAQ rows, HSNC reskin: draws the HSNC details/summary rows
+// (src/components/rk/RkFaq.astro). Old props kept so older callers build.
+import RkFaq from "./rk/RkFaq.astro";
+
+interface Props {
+	items: { q: string; a: string }[];
+	id?: string;
+	firstOpen?: boolean;
+}
+const { items } = Astro.props;
+---
+<div class="hs"><RkFaq items={items} /></div>

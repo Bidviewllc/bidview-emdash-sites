@@ -1,0 +1,307 @@
+---
+// Service page (/services/<slug>), Design 2. One template for Angie's seven
+// service pages; each page's words are in src/data/rk/services/<slug>.ts and a
+// section shows only when the page has it. Order: hero → intro → points →
+// statement → testimonials → steps → same-day box → features → pricing → FAQ →
+// Angie's closing block.
+// No page when the service record has "own page" off or there are no words for it.
+import Base from "../../layouts/Base.astro";
+import Ico from "../../components/rk/Ico.astro";
+import RkClose from "../../components/rk/RkClose.astro";
+import RkHero from "../../components/rk/RkHero.astro";
+import RkQa from "../../components/rk/RkQa.astro";
+import RkQuotes from "../../components/rk/RkQuotes.astro";
+import RkSameDay from "../../components/rk/RkSameDay.astro";
+import { SERVICE_PAGES } from "../../data/rk/services";
+import type { SvcBtn, SvcStep } from "../../data/rk/services/types";
+import { inline } from "../../lib/hs";
+import { getSettings } from "../../lib/settings";
+import "../../styles/rk-service.css";
+
+const slug = Astro.params.slug ?? "";
+const service = Astro.locals.site.services.find((x) => x.slug === slug);
+const page = SERVICE_PAGES[slug];
+if (!service || !service.hasPage || !page) return Astro.rewrite("/404");
+
+const s = getSettings(Astro);
+const h = s.href;
+const one = (t?: string) => (t ? inline(s.fill(t)) : "");
+const paras = (t?: string) => (t ?? "").split(/\n\s*\n/).map((p) => one(p.trim())).filter(Boolean);
+const btns = (list?: SvcBtn[]) => (list ?? []).map((b) => ({ ...b, href: h(b.href) }));
+
+/** Steps in order, with steps that share a `group` gathered into one outlined box. */
+type Chunk = { group?: string; tag?: string; items: SvcStep[] };
+const chunks: Chunk[] = [];
+for (const st of page.steps?.items ?? []) {
+	const last = chunks[chunks.length - 1];
+	if (st.group && last?.group === st.group) last.items.push(st);
+	else chunks.push({ group: st.group, tag: st.tag, items: [st] });
+}
+const { hero, intro, points, statement, steps, sameDay, features = [], pricing, faq = [], close } = page;
+/** Each step's number, counted across the groups; an optional first step is 00. */
+const firstNo = page.steps?.items[0]?.optional ? 0 : 1;
+const stepNo = new Map<SvcStep, number>((page.steps?.items ?? []).map((st, i) => [st, i + firstNo]));
+const pointCols = points?.tiles?.length === 2 ? "grid--2" : "grid--3";
+---
+<Base title={`${service.name} in Austin, TX | ${s.name}`} description={page.description} pageName="Service detail" current="services">
+	<div class={`svc svc--${slug}`}>
+		<RkHero label={hero.label} h1Label heading={one(hero.heading)} photo={hero.photo} pos={hero.pos} />
+
+		{
+			/* Angie's line under the hero, with its button: the homepage's Lyric/Lenire
+			   band layout (Liz, 2026-12-21). */
+			hero.note && (
+				<section class="rk-band" aria-label={hero.note}>
+					<div class="rk-wrap rk-band__inner">
+						<p class="rk-band__cap" set:html={one(hero.note)} />
+						{hero.buttons && (
+							<div class="btns">
+								{btns(hero.buttons).map((b) => (
+									<a class="rk-btn rk-btn--ghost" href={b.href}>
+										{b.label} <Ico name="arrow" />
+									</a>
+								))}
+							</div>
+						)}
+					</div>
+				</section>
+			)
+		}
+
+		{
+			intro && (
+				<section class="rk-section svc-intro" id="intro">
+					{intro.heading ? (
+						<div class="rk-wrap split reveal">
+							<h2 class="rk-h2" set:html={one(intro.heading)} />
+							<div class="rk-prose">{paras(intro.text).map((p) => <p set:html={p} />)}</div>
+						</div>
+					) : (
+						<div class="rk-wrap reveal">
+							<div class="rk-prose svc-intro__solo">{paras(intro.text).map((p) => <p class="rk-big" set:html={p} />)}</div>
+						</div>
+					)}
+				</section>
+			)
+		}
+
+		{
+			points && (
+				<section class={`rk-section svc-points${points.tiles || points.stats ? " svc-centered" : ""}`} id="why">
+					<div class="rk-wrap rk-stack">
+						<div class="reveal">
+							<h2 class="rk-h2" set:html={one(points.heading)} />
+							{points.text && <p class="rk-intro" set:html={one(points.text)} />}
+						</div>
+						{points.tiles && (
+							<div class={`grid ${pointCols} reveal`}>
+								{points.tiles.map((t) => (
+									<article class="rk-card tile">
+										{t.label && <p class="rk-label">{t.label}</p>}
+										<h3 class="tile__title" set:html={one(t.title)} />
+										{paras(t.text).map((p) => <p class="rk-soft" set:html={p} />)}
+										{t.ticks && (
+											<ul class="ticks">
+												{t.ticks.map((x) => <li><Ico name="check" /><span set:html={one(x)} /></li>)}
+											</ul>
+										)}
+									</article>
+								))}
+							</div>
+						)}
+						{points.stats && (
+							<div class="grid grid--3 reveal">
+								{points.stats.map((x) => (
+									<div class="rk-card tile svc-stat">
+										<p class="svc-stat__value">{x.value}</p>
+										<p class="rk-soft">{x.label}</p>
+									</div>
+								))}
+							</div>
+						)}
+						{points.buttons && <div class="btns">{btns(points.buttons).map((b) => <a class={`rk-btn${b.ghost ? " rk-btn--ghost" : ""}`} href={b.href}>{b.label}</a>)}</div>}
+					</div>
+				</section>
+			)
+		}
+
+		{
+			statement && (
+				<section class="rk-section rk-bg-bar svc-statement" id="statement">
+					<div class="rk-wrap split split--media reveal">
+						{statement.slot && <div class="slot svc-statement__slot">{statement.slot}</div>}
+						<div class="rk-stack">
+							{statement.lead && paras(statement.lead).map((p) => <p class="svc-lead rk-soft" set:html={p} />)}
+							<h2 class="rk-h2" set:html={one(statement.heading)} />
+							{paras(statement.text).map((p) => <p set:html={p} />)}
+							{statement.buttons && <div class="btns">{btns(statement.buttons).map((b) => <a class={`rk-btn${b.ghost ? " rk-btn--ghost" : ""}`} href={b.href}>{b.label}</a>)}</div>}
+						</div>
+					</div>
+				</section>
+			)
+		}
+
+		{page.quotes && <RkQuotes />}
+
+		{
+			steps && steps.style === "tiles" && (
+				<section class="rk-section svc-steps svc-centered" id="steps">
+					<div class="rk-wrap rk-stack">
+						<div class="reveal">
+							{steps.label && <p class="rk-label rk-eyebrow">{steps.label}</p>}
+							<h2 class="rk-h2" set:html={one(steps.heading)} />
+							{steps.text && <p class="rk-intro" set:html={one(steps.text)} />}
+						</div>
+						<div class="grid grid--3 reveal">
+							{steps.items.map((st) => (
+								<article class="rk-card tile">
+									<h3 class="tile__title" set:html={one(st.title)} />
+									{paras(st.text).map((p) => <p class="rk-soft" set:html={p} />)}
+								</article>
+							))}
+						</div>
+						{steps.after && <p class="rk-big svc-after reveal" set:html={one(steps.after)} />}
+						{steps.buttons && <div class="btns">{btns(steps.buttons).map((b) => <a class={`rk-btn${b.ghost ? " rk-btn--ghost" : ""}`} href={b.href}>{b.label}</a>)}</div>}
+					</div>
+				</section>
+			)
+		}
+
+		{
+			/* Numbered steps: the homepage's "How you can expect to be treated" layout
+			   (Liz, 2026-12-21): heading stays put on the left while the step boxes
+			   scroll past on the right. Steps in one visit share one box. */
+			steps && steps.style !== "tiles" && (
+				<section class="rk-section rk-bg-glow fade-both svc-steps" id="steps">
+					<div class="rk-wrap promise">
+						<div class="promise__head reveal rk-stack">
+							{steps.label && <p class="rk-label">{steps.label}</p>}
+							<h2 class="rk-h2" set:html={one(steps.heading)} />
+							{steps.text && <p class="rk-soft" set:html={one(steps.text)} />}
+						</div>
+						<ol class="promise__list svc-steps__list">
+							{chunks.map((c) => (
+								<li class={`rk-card box reveal${c.group ? " svc-step-group" : ""}`}>
+									{c.group && c.tag && <p class="rk-label svc-step-group__tag">{c.tag}</p>}
+									{c.items.map((st) => (
+										<div class="svc-step">
+											{!c.group && st.tag && <p class="rk-label">{st.tag}</p>}
+											<p class="svc-step__num" aria-hidden="true">{String(stepNo.get(st) ?? 0).padStart(2, "0")}</p>
+											<h3 class="box__title" set:html={one(st.title)} />
+											{paras(st.text).map((p) => <p set:html={p} />)}
+											{st.note && <p class="rk-note" set:html={one(st.note)} />}
+										</div>
+									))}
+								</li>
+							))}
+							{(steps.after || steps.buttons) && (
+								<li class="rk-card box promise__close reveal">
+									{steps.after && <p class="rk-big" set:html={one(steps.after)} />}
+									{steps.buttons && <div class="btns">{btns(steps.buttons).map((b) => <a class={`rk-btn${b.ghost ? " rk-btn--ghost" : ""}`} href={b.href}>{b.label}</a>)}</div>}
+								</li>
+							)}
+						</ol>
+					</div>
+				</section>
+			)
+		}
+
+		{
+			sameDay && (
+				<section class="rk-section svc-sameday">
+					<div class="rk-wrap">
+						<RkSameDay heading={sameDay.heading} text={sameDay.text} />
+					</div>
+				</section>
+			)
+		}
+
+		{
+			features.map((f, i) => (
+				<section class={`rk-section svc-feature${i % 2 === 0 ? " rk-bg-glow" : ""}`} id={f.id}>
+					<div class="rk-wrap split reveal">
+						<div class="rk-stack">
+							<h2 class="rk-h2" set:html={one(f.heading)} />
+							{f.lead && <p class="rk-big" set:html={one(f.lead)} />}
+						</div>
+						<div class="rk-stack">
+							{paras(f.text).map((p) => <p set:html={p} />)}
+							{f.ticks && (
+								<ul class="ticks">
+									{f.ticks.map((x) => <li><Ico name="check" /><span set:html={one(x)} /></li>)}
+								</ul>
+							)}
+							{f.prices && (
+								<ul class="price-list">
+									{f.prices.map((r) => (
+										<li class="price-row">
+											<span class="price-row__name" set:html={one(r.name)} />
+											<span class="price-row__price" set:html={one(r.price)} />
+										</li>
+									))}
+								</ul>
+							)}
+							{f.links && (
+								<ul class="svc-links">
+									{btns(f.links).map((l) => <li><a class="more" href={l.href}>{l.label} <Ico name="arrow" /></a></li>)}
+								</ul>
+							)}
+							{f.slots && f.slots.map((x) => <div class="slot">{x}</div>)}
+							{f.buttons && <div class="btns">{btns(f.buttons).map((b) => <a class={`rk-btn${b.ghost ? " rk-btn--ghost" : ""}`} href={b.href}>{b.label}</a>)}</div>}
+							{f.after && <p class="rk-soft" set:html={one(f.after)} />}
+							{f.quote && (
+								<figure class="rk-card svc-quote">
+									<blockquote class="tile__quote" set:html={one(f.quote.text)} />
+									<figcaption class="rk-soft" set:html={"- " + one(f.quote.by)} />
+								</figure>
+							)}
+						</div>
+					</div>
+				</section>
+			))
+		}
+
+		{
+			pricing && (
+				<section class="rk-section svc-pricing" id="pricing">
+					<div class="rk-wrap split reveal">
+						<div>
+							{pricing.label && <p class="rk-label rk-eyebrow">{pricing.label}</p>}
+							<h2 class="rk-h2" set:html={one(pricing.heading)} />
+						</div>
+						<div class="rk-stack">
+							{pricing.big && <p class="price-big" set:html={one(pricing.big)} />}
+							{paras(pricing.text).map((p) => <p set:html={p} />)}
+							{pricing.buttons && <div class="btns">{btns(pricing.buttons).map((b) => <a class={`rk-btn${b.ghost ? " rk-btn--ghost" : ""}`} href={b.href}>{b.label}</a>)}</div>}
+						</div>
+					</div>
+				</section>
+			)
+		}
+
+		{
+			faq.length > 0 && (
+				<section class="rk-section svc-faq" id="faq">
+					<div class="rk-wrap"><div class="faq-panel svc-faq__groups">
+						{faq.map((g) => (
+							/* Two columns: heading, line and buttons stay put on the left while
+							   the questions scroll on the right (Liz, 2026-12-22). */
+							<div class="promise svc-faq__group reveal">
+								<div class="promise__head rk-stack">
+									<h2 class="rk-h2" set:html={one(g.heading)} />
+									{g.text && <p class="svc-faq__text" set:html={one(g.text)} />}
+									{g.buttons && <div class="btns">{btns(g.buttons).map((b) => <a class={`rk-btn${b.ghost ? " rk-btn--ghost" : ""}`} href={b.href}>{b.label}</a>)}</div>}
+								</div>
+								<RkQa items={g.items} />
+							</div>
+						))}
+					</div></div>
+				</section>
+			)
+		}
+
+		<div class={`svc-close svc-close--long-${close.long}`}>
+			<RkClose lead={close.lead} beat={close.beat} buttons={btns(close.buttons)} gradient={close.long === "beat" ? "lead" : "beat"} />
+		</div>
+	</div>
+</Base>
