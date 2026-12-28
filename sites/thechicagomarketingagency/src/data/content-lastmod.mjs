@@ -10,7 +10,8 @@
  * and H1 now target Uptown rather than citywide Chicago marketing.
  *
  * Industry dates are that industry's block in industries/[slug].astro,
- * or the later depth.ts override for construction and law firms.
+ * or the later depth.ts override for construction, law firms, and
+ * financial services.
  * Suburb dates are each town's block in data/places.ts.
  * Static pages are the latest line in that page's file.
  *
@@ -26,6 +27,13 @@
  * /industries/hvac/ also rewrites the Local Services Ads FAQ on that date.
  * /services/seo/ is 2026-12-21 because that page already changed on that
  * date and this change adds the HVAC leads link.
+ * /industries/financial-services/ is 2026-12-28 because this change
+ * rewrites that page for financial-services marketing agency searches.
+ * /industries/auto-dealers/ stays 2026-11-25 for its own copy; inbound
+ * links to it are added from the nav and from paid advertising.
+ * /services/paid-advertising/ and /services/content-marketing/ are
+ * 2026-12-28 because this change adds related-page links on those
+ * depth pages.
  * Blog posts take their date from D1.
  */
 export const CODE_LASTMOD = {
@@ -50,7 +58,7 @@ export const CODE_LASTMOD = {
 	"/industries/construction/": "2026-12-14",
 	"/industries/dentists/": "2026-12-06",
 	"/industries/ecommerce/": "2026-12-01",
-	"/industries/financial-services/": "2026-11-25",
+	"/industries/financial-services/": "2026-12-28",
 	"/industries/fitness/": "2026-11-25",
 	"/industries/healthcare/": "2026-11-24",
 	"/industries/home-services/": "2026-12-21",
@@ -74,9 +82,9 @@ export const CODE_LASTMOD = {
 	"/river-north/": "2026-12-21",
 	"/rogers-park/": "2026-12-01",
 	"/services/": "2026-12-01",
-	"/services/content-marketing/": "2026-12-21",
+	"/services/content-marketing/": "2026-12-28",
 	"/services/conversion-optimization/": "2026-11-25",
-	"/services/paid-advertising/": "2026-12-21",
+	"/services/paid-advertising/": "2026-12-28",
 	"/services/seo/": "2026-12-21",
 	"/services/social-media/": "2026-12-21",
 	"/services/video-production/": "2026-11-25",
