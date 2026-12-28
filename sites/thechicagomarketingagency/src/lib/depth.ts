@@ -616,7 +616,7 @@ const financial: DepthPage = {
 		{
 			heading: "What the pages and ads have to respect",
 			paragraphs: [
-				"Investment-adviser advertisements may not include an untrue statement of a material fact, and they may not discuss potential benefits without a fair and balanced treatment of material risks (SEC marketing-rule guide, same URL). Testimonials and endorsements are allowed only when the rule's disclosure, oversight, and disqualification conditions are met.",
+				"Investment-adviser advertisements may not include an untrue statement of a material fact, and they may not discuss potential benefits without a fair and balanced treatment of material risks (SEC: https://www.sec.gov/resources-small-businesses/small-business-compliance-guides/investment-adviser-marketing). Testimonials and endorsements are allowed only when the rule's disclosure, oversight, and disqualification conditions are met.",
 				"Google Ads treats financial products and services as a restricted category. Advertisers must follow local regulations, and Google requires disclosures such as the business address and associated fees to be clearly visible on the destination, not hidden behind a click (Google: https://support.google.com/adspolicy/answer/2464998). Some locations also require financial-services verification before ads can run (Google: https://support.google.com/adspolicy/answer/12390454). Whether a given Chicago firm needs that verification is a question for the Ads account and the firm's registration, not a claim this page can settle in advance.",
 				"We draft with those constraints in mind. We do not invent performance, ratings, or client results. If a claim cannot be sourced and reviewed, it does not ship.",
 			],

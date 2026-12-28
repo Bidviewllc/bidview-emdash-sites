@@ -481,7 +481,7 @@ const siteUrl = "https://thechicagomarketingagency.com";
 		</div>
 	</section>
 
-	{depth && <DepthBody page={depth} />}
+	{depth && <DepthBody page={depth} linkCitations={slug === "financial-services"} />}
 
 	<!-- ── INTRO ── -->
 	{!depth && (
@@ -556,7 +556,7 @@ const siteUrl = "https://thechicagomarketingagency.com";
 	</section>
 
 	<WhatNext />
-	<FaqBlock heading={`Questions about ${industry.shortName.toLowerCase()} marketing`} faqs={faqs} />
+	<FaqBlock heading={`Questions about ${industry.shortName.toLowerCase()} marketing`} faqs={faqs} linkCitations={slug === "financial-services"} />
 	<Objections />
 
 	{slug !== "financial-services" && (

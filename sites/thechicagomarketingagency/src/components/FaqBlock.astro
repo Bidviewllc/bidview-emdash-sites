@@ -1,9 +1,12 @@
 ---
+import { citationParts } from "../lib/citationLinks";
+
 interface Props {
 	heading?: string;
 	intro?: string;
 	faqs: { q: string; a: string }[];
 	schema?: boolean;
+	linkCitations?: boolean;
 }
 
 const {
@@ -11,6 +14,7 @@ const {
 	intro = "",
 	faqs,
 	schema = false,
+	linkCitations = false,
 } = Astro.props;
 ---
 
@@ -38,7 +42,13 @@ const {
 				{faqs.map((faq) => (
 					<details>
 						<summary>{faq.q}</summary>
-						<p>{faq.a}</p>
+						<p>
+							{linkCitations
+								? citationParts(faq.a).map((part) =>
+										part.href ? <a href={part.href}>{part.text}</a> : part.text,
+									)
+								: faq.a}
+						</p>
 					</details>
 				))}
 			</div>
@@ -93,6 +103,11 @@ const {
 		line-height: 1.65;
 		max-width: 68ch;
 		overflow-wrap: anywhere;
+	}
+	.faq-list p a {
+		color: var(--red);
+		text-decoration: underline;
+		text-underline-offset: 2px;
 	}
 	@media (max-width: 800px) {
 		.faq-block { padding: 48px 0; }
