@@ -23,6 +23,7 @@ import { renderSeoGuidePage } from '../src/pages/resources-seo-guide.mjs';
 import { renderTaxResolutionGuidePage } from '../src/pages/resources-tax-resolution-clients.mjs';
 import { renderIrsNoticeGuidePage } from '../src/pages/resources-irs-notice-pages.mjs';
 import { renderTaxResolutionLeadsGuidePage } from '../src/pages/resources-tax-resolution-leads.mjs';
+import { renderTaxAttorneyWebsiteDesignGuidePage } from '../src/pages/resources-tax-attorney-website-design.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -63,6 +64,7 @@ export function getRouteManifest() {
     { pathname: '/resources/how-to-get-tax-resolution-clients/', outFile: 'resources/how-to-get-tax-resolution-clients/index.html', render: renderTaxResolutionGuidePage, indexable: true, priority: '0.7' },
     { pathname: '/resources/irs-notice-pages-for-tax-resolution-firms/', outFile: 'resources/irs-notice-pages-for-tax-resolution-firms/index.html', render: renderIrsNoticeGuidePage, indexable: true, priority: '0.7' },
     { pathname: '/resources/tax-resolution-leads-vs-google-ads-and-seo/', outFile: 'resources/tax-resolution-leads-vs-google-ads-and-seo/index.html', render: renderTaxResolutionLeadsGuidePage, indexable: true, priority: '0.7' },
+    { pathname: '/resources/tax-attorney-website-design/', outFile: 'resources/tax-attorney-website-design/index.html', render: renderTaxAttorneyWebsiteDesignGuidePage, indexable: true, priority: '0.7' },
     { pathname: '/about/', outFile: 'about/index.html', render: renderAboutPage, indexable: true, priority: '0.7' },
     { pathname: '/contact/', outFile: 'contact/index.html', render: renderContactPage, indexable: true, priority: '0.8' },
     { pathname: '/privacy/', outFile: 'privacy/index.html', render: renderPrivacyPage, indexable: true, priority: '0.3' },
@@ -131,6 +133,7 @@ function buildLlmsTxt() {
 - [How to Get Tax Resolution Clients](${SITE.canonicalOrigin}/resources/how-to-get-tax-resolution-clients/): Steps for tax attorneys, enrolled agents, and CPAs comparing bought leads, CPA referrals, SEO, and Google Ads, with cited vendor prices and a CPA referral checklist.
 - [IRS Notice Pages for Tax Resolution Firms](${SITE.canonicalOrigin}/resources/irs-notice-pages-for-tax-resolution-firms/): Which IRS notices get their own page, what a CP504 page should say versus a CP2000 page, and how callback rules and 31 CFR 10.30 advertising limits differ.
 - [Tax Resolution Leads vs Google Ads and SEO](${SITE.canonicalOrigin}/resources/tax-resolution-leads-vs-google-ads-and-seo/): Compare shared tax resolution leads, exclusive bought leads, tax lien mailing lists, and owned Google Ads plus SEO, with cited vendor prices and the solicitation and calling rules to read first.
+- [Tax Attorney Website Design](${SITE.canonicalOrigin}/resources/tax-attorney-website-design/): What a tax attorney website should include, how a template, a general agency build, and a tax-specific build compare, and how to keep current URLs through a redesign.
 - [About the Bidview Team](${SITE.canonicalOrigin}/about/): Engineering roots, editorial review governance, and senior account accountability.
 - [Contact Bidview](${SITE.canonicalOrigin}/contact/): B2B inquiry form for law firms seeking marketing services.
 `;

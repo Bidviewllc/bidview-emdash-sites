@@ -120,7 +120,7 @@ const STEPS = [
   },
   {
     title: 'Say what the IRS says, then what the firm reviews',
-    body: `On the firm&rsquo;s page, quote the job of the notice in the IRS&rsquo;s words and link the IRS page. Then say who the page is for: a business owner, or the CPA who prepares that person&rsquo;s returns, who has this letter and wants counsel the firm actually provides. Say what the attorney asks for first: which notice, which tax years, and whether a levy has already started. Say how a consultation is booked. Do not tell the reader the legal result of their letter. This guide is for the firm building the page. It is not advice to a taxpayer.`,
+    body: `On the firm&rsquo;s page, quote the job of the notice in the IRS&rsquo;s words and link the IRS page. Then say who the page is for: a business owner, or the CPA who prepares that person&rsquo;s returns, who has this letter and wants counsel the firm actually provides. Say what the attorney asks for first: which notice, which tax years, and whether a levy has already started. Say how a consultation is booked. Do not tell the reader the legal result of their letter. This guide is for the firm building the page. It is not advice to a taxpayer. If the firm is shopping for or redesigning the site those notice pages sit on, see <a href="/resources/tax-attorney-website-design/">tax attorney website design</a>.`,
   },
   {
     title: 'Match the call to action and the callback to the notice',
@@ -321,7 +321,7 @@ export function renderIrsNoticeGuidePage() {
         IRS notice pages were read on December 14, 2026. The IRS can change a notice description. 31 CFR 10.30 is cited from the eCFR. This page does not say whether a particular letter, ad, or referral fee is allowed.
       </p>
       <p class="prose-note" style="margin-top:16px;">
-        Next: <a href="/seo/">SEO for tax attorneys</a>, <a href="/intake-tracking/">intake tracking</a>, or return to <a href="/resources/">all resources</a>.
+        Next: <a href="/seo/">SEO for tax attorneys</a>, <a href="/intake-tracking/">intake tracking</a>, <a href="/resources/tax-attorney-website-design/">tax attorney website design</a>, or return to <a href="/resources/">all resources</a>.
       </p>
     </div>
   </section>

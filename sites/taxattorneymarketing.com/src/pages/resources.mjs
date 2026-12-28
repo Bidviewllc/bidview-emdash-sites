@@ -6,6 +6,14 @@ export const RESOURCES_PATH = '/resources/';
 // Guides published under /resources/. Add new guides here; the index, and nothing else, lists them.
 export const RESOURCE_GUIDES = [
   {
+    href: '/resources/tax-attorney-website-design/',
+    kicker: 'Practical guide',
+    title: 'Tax attorney website design',
+    summary:
+      'For firm owners shopping for or redesigning a website: what a tax attorney website should include, how a template, a general agency build, and a tax-specific build compare, and how to keep current URLs through a redesign. Includes a checklist and FAQs. No prices or build timelines are invented.',
+    updated: 'December 28, 2026',
+  },
+  {
     href: '/resources/tax-resolution-leads-vs-google-ads-and-seo/',
     kicker: 'Practical guide',
     title: 'Tax resolution leads versus Google Ads and SEO',
@@ -61,7 +69,7 @@ export function renderResourcesIndexPage() {
           These guides explain how a tax firm can look for clients, which pages to publish, and how to measure consultations, without treating Bidview as a lead seller or a law firm.
         </p>
         <p>
-          Start with the client-source comparison if you are weighing bought leads against ads and SEO. Use the notice-page guide if the firm wants calls about specific IRS letters.
+          Start with the website-design guide if you are shopping for or redesigning a firm site. Use the client-source comparison if you are weighing bought leads against ads and SEO. Use the notice-page guide if the firm wants calls about specific IRS letters.
         </p>
         <p>
           Each guide cites public sources, stays practical, and leaves legal conclusions to the firm&rsquo;s own counsel.
@@ -77,7 +85,7 @@ export function renderResourcesIndexPage() {
     <div class="wrap">
       <h2 id="resources-guides-heading">Guides</h2>
       <p class="prose-note" style="margin-bottom:28px;">
-        Read the summary, then open the guide that matches the decision in front of the firm. The newest guide compares bought tax resolution leads with owned Google Ads and SEO. The others cover IRS notice pages, getting tax resolution clients, and building SEO pages.
+        Read the summary, then open the guide that matches the decision in front of the firm. The newest guide covers tax attorney website design. The others compare bought tax resolution leads with owned Google Ads and SEO, and cover IRS notice pages, getting tax resolution clients, and building SEO pages.
       </p>
       <ul class="ruled-list">
         ${RESOURCE_GUIDES.map(
@@ -116,7 +124,7 @@ export function renderResourcesIndexPage() {
           <span class="row-num">03</span>
           <h3 class="row-title">Build the page, then measure</h3>
           <p class="row-body">
-            Use <a href="/resources/irs-notice-pages-for-tax-resolution-firms/">IRS notice pages for tax resolution firms</a> when a CP2000, CP504, or levy search needs its own page. Use <a href="/resources/seo-for-tax-attorneys/">SEO for tax attorneys</a> for the full page map. Judge the work by held consultations, not by names purchased or clicks billed.
+            Use <a href="/resources/tax-attorney-website-design/">tax attorney website design</a> when the firm is shopping for or redesigning a site. Use <a href="/resources/irs-notice-pages-for-tax-resolution-firms/">IRS notice pages for tax resolution firms</a> when a CP2000, CP504, or levy search needs its own page. Use <a href="/resources/seo-for-tax-attorneys/">SEO for tax attorneys</a> for the full page map. Judge the work by held consultations, not by names purchased or clicks billed.
           </p>
         </li>
       </ol>
@@ -133,7 +141,7 @@ export function renderResourcesIndexPage() {
     pathname: RESOURCES_PATH,
     title: 'Tax Law Firm Marketing Guides | Bidview',
     description:
-      'Sourced guides for tax law firm owners: tax resolution leads versus ads and SEO, IRS notice pages, getting clients, and SEO for controversy firms.',
+      'Sourced guides for tax law firm owners: website design, IRS notice pages, tax resolution leads, getting clients, and SEO for controversy firms.',
     bodyHtml,
     graphNodes: [
       {
