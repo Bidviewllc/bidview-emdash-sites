@@ -268,6 +268,11 @@ const paid: DepthPage = {
 			label: "Chicago law firm marketing budget",
 			note: "Published survey ranges, and how a firm sets a budget from its own cases. This page does not publish a retainer.",
 		},
+		{
+			href: "/industries/auto-dealers/",
+			label: "Auto dealer marketing",
+			note: "Inventory, service, and the pages a shopper checks before a visit.",
+		},
 		{ href: "/free-seo-audit/", label: "Free audit", note: "Tell us the site. We follow up within one business day." },
 	],
 };
@@ -356,6 +361,11 @@ const content: DepthPage = {
 			note: "A plain-English guide for Chicago business owners.",
 		},
 		{ href: "/blog/", label: "Blog", note: "Notes we have already published." },
+		{
+			href: "/blog/chicago-seo-guide-2026/",
+			label: "Chicago SEO in 2026",
+			note: "What a Chicago SEO program should cover, and which tactics waste budget.",
+		},
 		{ href: "/free-seo-audit/", label: "Free audit", note: "We will tell you which pages are actually missing." },
 	],
 };
@@ -566,9 +576,132 @@ const services: Record<string, DepthPage> = {
 	"content-marketing": content,
 };
 
+const financial: DepthPage = {
+	title: "Financial Services Marketing Agency Chicago",
+	description:
+		"A financial services marketing agency for Chicago advisors, accountants, and insurance agencies. What the work includes, which claims need a reviewer, and how a scope is written. Free audit.",
+	h1: "Financial services marketing agency",
+	eyebrow: "Advisors, accountants, and insurance",
+	lede: "The Chicago Marketing Agency is a financial services marketing agency for advisors, wealth-management firms, accounting practices, and insurance agencies in Chicago. If you are choosing a financial marketing agency or a financial advisor marketing agency, this page says what the work includes, which claims need a reviewer, and how a written scope gets made.",
+	sections: [
+		{
+			heading: "What a financial services marketing agency is hired to do",
+			paragraphs: [
+				"The job is a conversation with a prospect who already checked the firm. Search, the website, and reviews are the usual path. The pages have to say what the firm does, who it is for, and how to make contact, in language the firm can defend.",
+				"A financial advisor marketing agency is doing a narrower version of the same job: pages and campaigns aimed at people looking for advice, planning, or a specific service the advisor actually offers. Accounting and insurance are related, and they are not the same campaign. If a firm does more than one of those, the proposal splits them.",
+			],
+			bullets: [
+				{
+					title: "The search",
+					body: "People look for an advisor, a CPA, or an insurance agency by service and place. The page that should match that search is a service page, not a slogan.",
+				},
+				{
+					title: "The review",
+					body: "Prospects read the site and public reviews before they book. The site has to load on a phone and make the next step obvious.",
+				},
+				{
+					title: "The rules",
+					body: "What the firm may say depends on how it is registered. The firm's compliance reviewer owns the final say on claims.",
+				},
+			],
+		},
+		{
+			heading: "How to choose a financial marketing agency",
+			paragraphs: [
+				"Ask which URL should rank for the firm's main service, and which searches should not get a page. Ask how advisor, accounting, and insurance work would be separated if the firm does more than one.",
+				"Ask where any figure on a proposal comes from. This site does not publish client percentages, assets under management, or lead counts. An agency that cannot point at a source is asking you to trust a graphic.",
+				"Ask who reviews the copy. For a broker-dealer, FINRA Rule 2210 requires an appropriately qualified registered principal to approve retail communications before use, with stated exceptions (FINRA: https://www.finra.org/rules-guidance/rulebooks/finra-rules/2210). For an SEC-registered adviser, the marketing rule prohibits untrue or unsubstantiated statements and sets conditions for testimonials, endorsements, ratings, and performance (SEC: https://www.sec.gov/resources-small-businesses/small-business-compliance-guides/investment-adviser-marketing). An agency should expect that review. It should not publish around it.",
+			],
+		},
+		{
+			heading: "What the pages and ads have to respect",
+			paragraphs: [
+				"Investment-adviser advertisements may not include an untrue statement of a material fact, and they may not discuss potential benefits without a fair and balanced treatment of material risks (SEC marketing-rule guide, same URL). Testimonials and endorsements are allowed only when the rule's disclosure, oversight, and disqualification conditions are met.",
+				"Google Ads treats financial products and services as a restricted category. Advertisers must follow local regulations, and Google requires disclosures such as the business address and associated fees to be clearly visible on the destination, not hidden behind a click (Google: https://support.google.com/adspolicy/answer/2464998). Some locations also require financial-services verification before ads can run (Google: https://support.google.com/adspolicy/answer/12390454). Whether a given Chicago firm needs that verification is a question for the Ads account and the firm's registration, not a claim this page can settle in advance.",
+				"We draft with those constraints in mind. We do not invent performance, ratings, or client results. If a claim cannot be sourced and reviewed, it does not ship.",
+			],
+		},
+		{
+			heading: "Search, the site, and paid ads are separate scopes",
+			paragraphs: [
+				"SEO is the work of matching a service page to a search an advisor's prospect actually types, and of keeping the local profile accurate. Content supports those pages. It is not a monthly post quota.",
+				"Paid search can put the firm in front of a query this week. Google's financial-products policy still applies to the ad and the landing page. Media is paid to the platform. Management, if it is in the scope, is a separate line.",
+				"The free audit is where we say which of those jobs the current site can support, and which should wait.",
+			],
+		},
+	],
+	deliverables: [
+		{
+			title: "A written audit",
+			body: "The site, the local profile, and the searches that should be sending inquiries, with the problems ordered by what they block.",
+		},
+		{
+			title: "A query-to-page map",
+			body: "Which URL should match which search, including searches that should not get their own page.",
+		},
+		{
+			title: "A claims list",
+			body: "The statements that need the firm's reviewer before they are published, and the ones we will not draft.",
+		},
+		{
+			title: "A contact path",
+			body: "The form or call, and what is tracked. An inquiry is not the same as a client the firm wants.",
+		},
+		{
+			title: "A monthly note",
+			body: "What shipped, which queries moved, and the inquiries the tracking can see.",
+		},
+	],
+	pricingHeading: "How financial services marketing is priced",
+	pricing: [
+		"A written scope after the audit. It depends on how many services are in play, whether the site needs structural work, whether paid ads are included, and how much review the copy needs.",
+		"We do not publish a monthly price for financial-services marketing. A range that ignores those differences would be invented. You get a written proposal.",
+		"If ads are included, you pay the platform for the media. Management is a separate line. You can approve the site work and decline the ads, or the other way around.",
+	],
+	pricingLink: {
+		href: "/pricing/",
+		label: "How engagements are scoped",
+		note: "No public retainer. A written scope comes after the audit.",
+	},
+	faqs: [
+		{
+			q: "What does a financial services marketing agency do?",
+			a: "It plans the pages, search work, and ads that help a prospect find the firm and decide whether to make contact. For advisors, accountants, and insurance agencies, that work has to stay inside the rules that apply to the firm's registration. The firm's reviewer has the last word on claims.",
+		},
+		{
+			q: "How do you handle FINRA and SEC marketing rules?",
+			a: "We draft for review. FINRA Rule 2210 requires principal approval of retail communications, with stated exceptions (https://www.finra.org/rules-guidance/rulebooks/finra-rules/2210). The SEC marketing rule prohibits misleading adviser advertisements and sets conditions for testimonials, ratings, and performance (https://www.sec.gov/resources-small-businesses/small-business-compliance-guides/investment-adviser-marketing). We do not publish around the firm's reviewer.",
+		},
+		{
+			q: "Can you market an RIA and a broker-dealer the same way?",
+			a: "No. An SEC-registered adviser is under the Advisers Act marketing rule. A broker-dealer is under FINRA communications rules. Insurance agencies have their own state advertising rules. The proposal says which registration the work is for.",
+		},
+		{
+			q: "Do Google Ads for financial services need extra disclosures?",
+			a: "Google's financial products and services policy requires advertisers to follow local regulations and to show required disclosures, including the business address and associated fees, clearly on the destination (https://support.google.com/adspolicy/answer/2464998). Some locations also require verification (https://support.google.com/adspolicy/answer/12390454). We check the account and the landing page before recommending spend.",
+		},
+		{
+			q: "What does financial advisor marketing cost?",
+			a: "We do not publish a price. After the free audit you get a scope based on the services, the site, whether ads are included, and how much review the copy needs. Media spend, if any, is paid to the ad platform.",
+		},
+		{
+			q: "Will you promise a lead count or a ranking?",
+			a: "No. Rankings and inquiries depend on the site, the offer, and the market. Nothing on this page is a forecast for your firm.",
+		},
+	],
+	links: [
+		{ href: "/services/content-marketing/", label: "Content marketing", note: "Pages a reviewer can actually approve." },
+		{ href: "/services/paid-advertising/", label: "Paid advertising", note: "Search ads, with the media budget kept separate." },
+		{ href: "/services/web-design/", label: "Web design", note: "A site that can take an inquiry on a phone." },
+		{ href: "/pricing/", label: "Pricing", note: "What goes into a written scope." },
+		{ href: "/results/", label: "How we measure results", note: "Calls, form leads, and rankings. No forecast." },
+	],
+};
+
 const industries: Record<string, DepthPage> = {
 	construction,
 	"law-firms": law,
+	"financial-services": financial,
 };
 
 export function serviceDepth(slug: string): DepthPage | undefined {
