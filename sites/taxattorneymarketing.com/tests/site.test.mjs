@@ -11,6 +11,7 @@ import { getRouteManifest } from '../scripts/build.mjs';
 import { GUIDE_FAQS as RESOLUTION_FAQS } from '../src/pages/resources-tax-resolution-clients.mjs';
 import { GUIDE_FAQS as IRS_NOTICE_FAQS } from '../src/pages/resources-irs-notice-pages.mjs';
 import { GUIDE_FAQS as LEADS_FAQS } from '../src/pages/resources-tax-resolution-leads.mjs';
+import { GUIDE_FAQS as WEBSITE_DESIGN_FAQS } from '../src/pages/resources-tax-attorney-website-design.mjs';
 import { VIDEO_FAQS } from '../src/pages/video-content.mjs';
 import { SEO_FAQS } from '../src/pages/seo.mjs';
 import { GOOGLE_ADS_FAQS } from '../src/pages/google-ads.mjs';
@@ -602,4 +603,66 @@ test('google ads and SEO pages publish buyer FAQs, and service pages link the re
   const homeMain = (await fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8'));
   assert.match(homeMain, /href="\/resources\/seo-for-tax-attorneys\//);
   assert.match(homeMain, /href="\/resources\/irs-notice-pages-for-tax-resolution-firms\//);
+  assert.match(homeMain, /href="\/resources\/tax-attorney-website-design\//);
+});
+
+test('tax attorney website design guide is published, sourced, and linked', async () => {
+  const guidePath = 'resources/tax-attorney-website-design/index.html';
+  const guideHtml = await fs.readFile(path.join(PUBLIC_DIR, guidePath), 'utf8');
+  const homeHtml = await fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+  const resourcesHtml = await fs.readFile(path.join(PUBLIC_DIR, 'resources/index.html'), 'utf8');
+  const seoHtml = await fs.readFile(path.join(PUBLIC_DIR, 'seo/index.html'), 'utf8');
+  const noticeHtml = await fs.readFile(
+    path.join(PUBLIC_DIR, 'resources/irs-notice-pages-for-tax-resolution-firms/index.html'),
+    'utf8'
+  );
+  const sitemap = await fs.readFile(path.join(PUBLIC_DIR, 'sitemap.xml'), 'utf8');
+  const llms = await fs.readFile(path.join(PUBLIC_DIR, 'llms.txt'), 'utf8');
+
+  assert.match(homeHtml, /href="\/resources\/tax-attorney-website-design\//);
+  assert.match(resourcesHtml, /href="\/resources\/tax-attorney-website-design\//);
+  assert.match(seoHtml, /href="\/resources\/tax-attorney-website-design\//);
+  assert.match(noticeHtml, /href="\/resources\/tax-attorney-website-design\//);
+  assert.match(sitemap, /https:\/\/taxattorneymarketing\.com\/resources\/tax-attorney-website-design\//);
+  assert.match(llms, /\/resources\/tax-attorney-website-design\//);
+  assert.match(guideHtml, /https:\/\/developers\.google\.com\/search\/docs\/crawling-indexing\/site-move-with-url-changes/);
+  assert.match(guideHtml, /https:\/\/developers\.google\.com\/search\/docs\/crawling-indexing\/301-redirects/);
+  assert.match(guideHtml, /https:\/\/www\.ecfr\.gov\/current\/title-31\/subtitle-A\/part-10\/subpart-B\/section-10\.30/);
+  assert.match(guideHtml, /December 28, 2026/);
+  assert.match(guideHtml, /href="\/seo\//);
+  assert.match(guideHtml, /href="\/intake-tracking\//);
+  assert.match(guideHtml, /href="\/google-ads\//);
+  assert.match(guideHtml, /href="\/resources\/irs-notice-pages-for-tax-resolution-firms\//);
+  assert.match(guideHtml, /Template or DIY/);
+  assert.match(guideHtml, /General agency build/);
+  assert.match(guideHtml, /Tax-specific build/);
+  assert.match(guideHtml, /class="answer-summary"/);
+  assert.match(guideHtml, /class="guide-checklist"/);
+  assert.match(guideHtml, /id="hero-inquiry"/);
+  assert.equal(/\$\d/.test(guideHtml), false, 'Website design guide must not invent prices');
+
+  const title = guideHtml.match(/<title>([^<]+)<\/title>/)[1].trim();
+  const desc = guideHtml.match(/<meta name="description" content="([^"]+)"/)[1].trim();
+  assert.ok(title.length <= 60, `title is ${title.length} characters`);
+  assert.ok(desc.length >= 140 && desc.length <= 155, `description is ${desc.length} characters`);
+
+  const ldMatch = guideHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch, 'Missing JSON-LD on the website design guide');
+  const graph = JSON.parse(ldMatch[1])['@graph'];
+  assert.ok(graph.find((n) => n['@type'] === 'Article'), 'Missing Article node');
+  const faq = graph.find((n) => n['@type'] === 'FAQPage');
+  assert.ok(faq, 'Missing FAQPage node');
+  assert.equal(faq.mainEntity.length, WEBSITE_DESIGN_FAQS.length);
+  assert.equal(graph.filter((n) => n['@type'] === 'Service').length, 0);
+  for (const forbidden of ['LocalBusiness', 'PostalAddress', 'AggregateRating']) {
+    assert.equal(ldMatch[1].includes(`"${forbidden}"`), false, `Forbidden schema ${forbidden}`);
+  }
+
+  assert.equal(WEBSITE_DESIGN_FAQS.length, 5);
+  for (const item of WEBSITE_DESIGN_FAQS) {
+    assert.ok(wordCount(item.a) < 50, `FAQ answer is ${wordCount(item.a)} words: ${item.q}`);
+    assert.match(guideHtml, new RegExp(item.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    const schemaAnswer = faq.mainEntity.find((q) => q.name === item.q);
+    assert.equal(schemaAnswer.acceptedAnswer.text, item.a);
+  }
 });
