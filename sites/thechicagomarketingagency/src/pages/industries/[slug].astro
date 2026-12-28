@@ -356,29 +356,29 @@ const industries: Record<string, {
 		shortName: "Financial Advisors",
 		image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&q=80",
 		intro: [
-			"Financial-services marketing in Chicago means publishing compliance-aware content and building enough trust that a prospect will make contact. People find an advisor in search, then vet the firm on its website and in reviews before they book a conversation. The pages have to be plain, accurate, and consistent with what the firm is allowed to say.",
-			"The Chicago Marketing Agency works with financial advisors, wealth management firms, accounting practices, and insurance agencies across Chicago. We understand the compliance landscape for financial marketing — FINRA, SEC, state insurance regulations — and we build campaigns that grow your book of business without putting your license at risk.",
-			"From content marketing that establishes your expertise to targeted digital advertising that reaches high-net-worth prospects, we help financial professionals in Chicago build the kind of digital authority that attracts ideal clients."
+			"The Chicago Marketing Agency is a financial services marketing agency for advisors, wealth-management firms, accounting practices, and insurance agencies in Chicago. If you are choosing a financial marketing agency or a financial advisor marketing agency, this page says what the work includes, which claims need a reviewer, and how a written scope gets made.",
+			"The job is a conversation with a prospect who already checked the firm. Search, the website, and reviews are the usual path. The pages have to say what the firm does, who it is for, and how to make contact, in language the firm can defend.",
+			"Advisor, accounting, and insurance campaigns are related, and they are not the same. If a firm does more than one of those, the proposal splits them."
 		],
 		services: [
-			{ slug: "seo", name: "Financial Services SEO", desc: "Rank for high-intent searches like 'financial advisor Chicago' and 'CPA near me' with compliance-reviewed content and local optimization." },
-			{ slug: "content-marketing", name: "Financial Content Marketing", desc: "Compliance-reviewed blog posts, market commentary, and educational guides that build trust and improve search rankings for valuable keywords." },
-			{ slug: "web-design", name: "Financial Website Design", desc: "Professional, trust-signaling websites with proper regulatory disclosures, CRD/BrokerCheck links, and lead generation optimized for HNW prospects." },
-			{ slug: "paid-advertising", name: "Financial Paid Advertising", desc: "Targeted digital advertising for financial services with compliant ad copy, proper disclaimers, and audience targeting that reaches qualified prospects." },
+			{ slug: "seo", name: "Financial Services SEO", desc: "Match a service page to the advisor, CPA, or insurance search a prospect actually types, and keep the local profile accurate." },
+			{ slug: "content-marketing", name: "Financial Content Marketing", desc: "Service pages and articles the firm's reviewer can approve. Not a monthly post quota." },
+			{ slug: "web-design", name: "Financial Website Design", desc: "A site that loads on a phone, shows the disclosures the firm must publish, and makes the next step obvious." },
+			{ slug: "paid-advertising", name: "Financial Paid Advertising", desc: "Search ads only after the landing page can carry Google's financial-products disclosures. Media is paid to the platform." },
 		],
 		whyUs: [
-			"Compliance-first approach: we understand FINRA advertising rules, SEC marketing regulations, and state insurance advertising requirements",
-			"High-net-worth audience targeting expertise — reaching affluent prospects requires different strategies than mass-market advertising",
-			"Long sales cycle marketing: financial relationships take time, and we build nurture content that maintains engagement over months-long decision periods",
-			"Practice area specialization: different strategies for RIAs, broker-dealers, CPAs, insurance agents, and mortgage professionals",
+			"Copy is drafted for the firm's reviewer. FINRA Rule 2210 and the SEC marketing rule set the constraints; we do not publish around them.",
+			"Advisor, accounting, and insurance work can be scoped separately when a firm does more than one.",
+			"No invented performance, ratings, lead counts, or assets under management.",
+			"The free audit says which pages and searches the current site can support, and which should wait.",
 		],
 		schemaType: "FinancialService",
 		faqs: [
-			{ q: "How do you ensure financial marketing is compliant with FINRA and SEC rules?", a: "We structure all financial marketing content in compliance with FINRA Rule 2210 and SEC marketing rules. This includes proper performance advertising disclosures, no cherry-picked results without required context, appropriate risk disclosures, and archiving of all communications as required. We work with your compliance officer to review content before publishing." },
-			{ q: "What digital marketing channels work best for financial advisors in Chicago?", a: "For financial advisors, LinkedIn is highly effective for reaching professionals and business owners. Google Search Ads targeting searches like 'financial advisor Chicago' and 'wealth management Illinois' capture high-intent prospects. SEO with educational content builds long-term authority. Social media (especially LinkedIn thought leadership) supports the trust-building that financial relationships require." },
-			{ q: "How do you reach high-net-worth clients through digital marketing?", a: "High-net-worth targeting requires a more sophisticated approach than mass advertising. We use LinkedIn's job title and company targeting, geographic targeting of affluent Chicago neighborhoods, and content marketing that speaks to the specific concerns of wealthy individuals (tax efficiency, estate planning, concentrated stock positions). We avoid mass-market platforms and focus on channels where your ideal client spends professional time." },
-			{ q: "How long does it take for financial services SEO to generate results?", a: "Financial keywords are highly competitive, and citywide terms usually take longer than niche ones. We will not quote a month count. The long-term value is that organic leads can cost less than paid ads over time, which is why we build content pillars that can compound." },
-			{ q: "Can you help with marketing for an independent RIA vs. a broker-dealer?", a: "Yes — and the compliance requirements and messaging are different. RIAs have fiduciary duty which is a major marketing differentiator and we emphasize it prominently. Broker-dealers have different suitability standards and FINRA oversight. Insurance agents have state-by-state regulations. We tailor both the strategy and compliance approach to your specific registration type." },
+			{ q: "What does a financial services marketing agency do?", a: "It plans the pages, search work, and ads that help a prospect find the firm and decide whether to make contact. The firm's reviewer has the last word on claims." },
+			{ q: "How do you handle FINRA and SEC marketing rules?", a: "We draft for review. FINRA Rule 2210 requires principal approval of retail communications, with stated exceptions (https://www.finra.org/rules-guidance/rulebooks/finra-rules/2210). The SEC marketing rule prohibits misleading adviser advertisements (https://www.sec.gov/resources-small-businesses/small-business-compliance-guides/investment-adviser-marketing)." },
+			{ q: "Can you market an RIA and a broker-dealer the same way?", a: "No. An SEC-registered adviser is under the Advisers Act marketing rule. A broker-dealer is under FINRA communications rules. Insurance agencies have their own state advertising rules." },
+			{ q: "Do Google Ads for financial services need extra disclosures?", a: "Google's financial products and services policy requires local-regulation compliance and clearly visible disclosures on the destination (https://support.google.com/adspolicy/answer/2464998)." },
+			{ q: "What does financial advisor marketing cost?", a: "We do not publish a price. After the free audit you get a written scope. Media spend, if any, is paid to the ad platform." },
 		],
 	},
 	"home-services": {
@@ -483,7 +483,7 @@ const siteUrl = "https://thechicagomarketingagency.com";
 		</div>
 	</section>
 
-	{depth && <DepthBody page={depth} />}
+	{depth && <DepthBody page={depth} linkCitations={slug === "financial-services"} />}
 
 	<!-- ── INTRO ── -->
 	{!depth && (
@@ -538,9 +538,9 @@ const siteUrl = "https://thechicagomarketingagency.com";
 	<section class="ind-why">
 		<div class="container ind-why-inner">
 			<div class="ind-why-header">
-				<p class="eyebrow" style="color: var(--red);">Why Choose Us</p>
-				<h2>Why Chicago {industry.shortName} Choose Us</h2>
-				<p class="ind-why-sub">We don't just know marketing — we know your industry. Here's what makes our approach different.</p>
+				<p class="eyebrow" style="color: var(--red);">{slug === "financial-services" ? "How the work is handled" : "Why Choose Us"}</p>
+				<h2>{slug === "financial-services" ? "What a financial firm should expect" : `Why Chicago ${industry.shortName} Choose Us`}</h2>
+				<p class="ind-why-sub">{slug === "financial-services" ? "The pages and ads have to be ones the firm can defend. These are the constraints we work under." : "We don't just know marketing — we know your industry. Here's what makes our approach different."}</p>
 			</div>
 			<ul class="ind-why-list">
 				{industry.whyUs.map((point) => (
@@ -558,9 +558,11 @@ const siteUrl = "https://thechicagomarketingagency.com";
 	</section>
 
 	<WhatNext />
-	<FaqBlock heading={`Questions about ${industry.shortName.toLowerCase()} marketing`} faqs={faqs} />
+	<FaqBlock heading={`Questions about ${industry.shortName.toLowerCase()} marketing`} faqs={faqs} linkCitations={slug === "financial-services"} />
 	<Objections />
 
+	{slug !== "financial-services" && (
+	<>
 	<!-- ── CTA STRIP ── -->
 	<section class="ind-cta-strip">
 		<div class="container ind-cta-strip-inner">
@@ -580,6 +582,8 @@ const siteUrl = "https://thechicagomarketingagency.com";
 			</div>
 		</div>
 	</section>
+	</>
+	)}
 </Base>
 
 <style>
