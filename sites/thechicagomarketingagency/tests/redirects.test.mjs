@@ -160,6 +160,7 @@ test("code lastmod dates are real dates and cover repo pages", () => {
 	assert.equal(CODE_LASTMOD["/suburbs/evanston/"], "2026-11-24");
 	assert.equal(CODE_LASTMOD["/services/seo/"], "2026-12-21");
 	assert.equal(Object.values(CODE_LASTMOD).some((day) => day > "2026-12-28"), false);
+	assert.equal(CODE_LASTMOD["/industries/fitness/"], "2026-12-28");
 	assert.equal(CODE_LASTMOD["/industries/financial-services/"], "2026-12-28");
 
 	const sitemap = readFileSync(new URL("../src/lib/sitemap.ts", import.meta.url), "utf8");

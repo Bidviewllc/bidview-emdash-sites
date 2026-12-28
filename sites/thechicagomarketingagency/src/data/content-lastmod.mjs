@@ -59,7 +59,7 @@ export const CODE_LASTMOD = {
 	"/industries/dentists/": "2026-12-06",
 	"/industries/ecommerce/": "2026-12-01",
 	"/industries/financial-services/": "2026-12-28",
-	"/industries/fitness/": "2026-11-25",
+	"/industries/fitness/": "2026-12-28",
 	"/industries/healthcare/": "2026-11-24",
 	"/industries/home-services/": "2026-12-21",
 	"/industries/hvac/": "2026-12-21",
